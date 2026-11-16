@@ -12,6 +12,8 @@
 // la UI pueda avisar "cobertura parcial: faltan datos de X, Y".
 
 import { computeTeamDefenseProfile } from "../team-builder/utils/defensiveCalculations";
+import { claveEspacios } from "@/components/shared/normalizar";
+import { objetosDisponiblesAntesDe } from "./objetosEvolutivosDisponibles";
 import type { Zone } from "./types";
 import type { PokeType } from "./typeChart";
 import { ALL_TYPES, getEffectiveness } from "./typeChart";
@@ -337,9 +339,8 @@ export type CandidatePoolResult = {
 
 /**
  * Todas las formas a las que llega `especie` sin pasarse del tope del tramo,
- * ella misma incluida. Los pasos que no dependen del nivel (piedras,
- * intercambios) NO los bloquea el tope: se pueden hacer al nivel que sea, así
- * que entran y se marcan aparte con `necesitaAlgoMas` para poder avisar.
+ * ella misma incluida. Cada paso por objeto requiere una fuente disponible
+ * antes del combate. Los pasos sin nivel se marcan con `necesitaAlgoMas`.
  *
  * Anchura antes que profundidad y `vistas` compartido: las cadenas ramifican
  * (Eevee tiene ocho salidas) y hay pares que se repiten por método, así que sin
@@ -348,7 +349,8 @@ export type CandidatePoolResult = {
 function formasAlcanzables(
   especie: string,
   cap: number,
-  pasosDesde: (nombre: string) => PasoEvolucion[]
+  pasosDesde: (nombre: string) => PasoEvolucion[],
+  objetosDisponibles: ReadonlySet<string>
 ): FormaAlcanzable[] {
   const salida: FormaAlcanzable[] = [{ nombre: especie, pasos: [], nivel: null, necesitaAlgoMas: false }];
   const vistas = new Set([especie.toLowerCase()]);
@@ -361,6 +363,7 @@ function formasAlcanzables(
     for (const forma of frontera) {
       for (const paso of pasosDesde(forma.nombre)) {
         if (paso.nivel !== null && paso.nivel > cap) continue;
+        if (paso.objeto && !objetosDisponibles.has(claveEspacios(paso.objeto))) continue;
         if (vistas.has(paso.a.toLowerCase())) continue;
         vistas.add(paso.a.toLowerCase());
         siguiente.push({
@@ -417,6 +420,7 @@ export function buildCaptureCandidates(
   // sirve. Sale de `analyzeRivalTeam`, que lo lee de las notas del entrenador.
   inverso = false
 ): CandidatePoolResult {
+  const objetosDisponibles = objetosDisponiblesAntesDe(zones, toIndexExclusive);
   const seen = new Map<string, CaptureCandidate>();
   const unmatched = new Set<string>();
   const weaknessTypes = new Set(rivalWeaknesses.map((w) => w.type));
@@ -534,7 +538,7 @@ export function buildCaptureCandidates(
       const esVariante = Boolean(p.tipos?.length || p.spriteBase);
       const formas = esVariante
         ? [{ nombre: p.nombre, pasos: [], nivel: null, necesitaAlgoMas: false } as FormaAlcanzable]
-        : formasAlcanzables(p.nombre, cap, pasosDesde);
+        : formasAlcanzables(p.nombre, cap, pasosDesde, objetosDisponibles);
 
       // Se queda la forma que mejor le venga al combate. A igualdad de puntos
       // gana la que menos pida (nada de mandar a por una piedra si el bicho de

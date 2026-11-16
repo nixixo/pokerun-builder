@@ -2449,24 +2449,10 @@
     },
     {
       "de": "Slowpoke",
-      "a": "Slowbro",
-      "nivel": null,
-      "metodo": "Brazal Galanuez",
-      "objeto": "Brazal Galanuez"
-    },
-    {
-      "de": "Slowpoke",
       "a": "Slowking",
       "nivel": null,
       "metodo": "intercambio con Roca del Rey",
       "objeto": "Roca del Rey"
-    },
-    {
-      "de": "Slowpoke",
-      "a": "Slowking",
-      "nivel": null,
-      "metodo": "Corona Galanuez",
-      "objeto": "Corona Galanuez"
     },
     {
       "de": "Slugma",

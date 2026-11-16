@@ -38,6 +38,8 @@ export type ZoneItem = {
   nombre: string;
   detalle: string;
   requisitos?: Requisito[];
+  /** Zona que desbloquea la recompensa si se recoge en un lugar anterior. */
+  disponibleDesde?: string;
 };
 
 export type ZoneMT = {

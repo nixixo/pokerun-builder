@@ -8,8 +8,9 @@
 // muda a su propio archivo las necesita igual, y no tiene sentido que las
 // importe del componente del que acaba de salir.
 
+import { Checkbox } from "@/components/shared/booleanControls";
 import type React from "react";
-import { CheckSquare, History, KeyRound, Lock, Square } from "lucide-react";
+import { History, KeyRound, Lock } from "lucide-react";
 import type { Requisito } from "../types";
 import { REQUISITO_COMO, REQUISITO_LABEL } from "../requisitos";
 
@@ -46,19 +47,15 @@ export function CollectCheck({
   label: string;
 }) {
   return (
-    <button
-      type="button"
-      onClick={(e) => {
-        e.stopPropagation();
-        onToggle();
-      }}
+    <Checkbox
+      checked={checked}
+      onChange={onToggle}
+      onClick={(event) => event.stopPropagation()}
+      label={label}
       title={checked ? `Desmarcar ${label}` : `Marcar ${label} como conseguido`}
-      className={`flex shrink-0 items-center justify-center rounded-md p-0.5 transition ${
-        checked ? "text-emerald-400" : "text-slate-600 hover:text-slate-400"
-      }`}
-    >
-      {checked ? <CheckSquare className="h-4 w-4" /> : <Square className="h-4 w-4" />}
-    </button>
+      tone="progress"
+      className="shrink-0 justify-center px-1.5"
+    />
   );
 }
 

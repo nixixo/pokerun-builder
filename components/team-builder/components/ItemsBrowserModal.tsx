@@ -1,3 +1,4 @@
+import { FilterCheckbox } from "@/components/shared/booleanControls";
 import { Modal } from "@/components/shared/Modal";
 import { useMemo, useCallback } from "react";
 import type { Lang } from "../types";
@@ -98,56 +99,26 @@ export function ItemsBrowserModal({
 
         {isStandardDex && (
         <div className="mt-2 flex flex-wrap justify-end gap-2">
-          <label
-            className={`inline-flex cursor-pointer select-none items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition ${
-              hideBerries
-                ? "border-rose-500 bg-rose-950/40 text-rose-300"
-                : "border-slate-700 bg-slate-900/70 text-slate-300 hover:border-slate-500"
-            }`}
-          >
-            <input
-              type="checkbox"
-              checked={hideBerries}
-              onChange={onToggleHideBerries}
-              className="h-3.5 w-3.5 rounded accent-rose-500"
-            />
+          <FilterCheckbox checked={hideBerries} onChange={() => onToggleHideBerries?.()}>
+
             {lang === "es" ? "Ocultar bayas" : "Hide berries"}
-          </label>
+
+          </FilterCheckbox>
         </div>
         )}
 
         {!isStandardDex && (
         <div className="mt-2 flex flex-wrap justify-end gap-2">
-          <label
-            className={`inline-flex cursor-pointer select-none items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition ${
-              onlyCombat
-                ? "border-emerald-500 bg-emerald-950/40 text-emerald-300"
-                : "border-slate-700 bg-slate-900/70 text-slate-300 hover:border-slate-500"
-            }`}
-          >
-            <input
-              type="checkbox"
-              checked={onlyCombat}
-              onChange={onToggleOnlyCombat}
-              className="h-3.5 w-3.5 rounded accent-emerald-500"
-            />
+          <FilterCheckbox checked={onlyCombat} onChange={onToggleOnlyCombat}>
+
             {lang === "es" ? "⚔ Solo objetos de combate" : "⚔ Only battle items"}
-          </label>
-          <label
-            className={`inline-flex cursor-pointer select-none items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition ${
-              onlyZOriginals
-                ? "border-amber-500 bg-amber-950/40 text-amber-300"
-                : "border-slate-700 bg-slate-900/70 text-slate-300 hover:border-slate-500"
-            }`}
-          >
-            <input
-              type="checkbox"
-              checked={onlyZOriginals}
-              onChange={onToggleOnlyZOriginals}
-              className="h-3.5 w-3.5 rounded accent-amber-500"
-            />
+
+          </FilterCheckbox>
+          <FilterCheckbox checked={onlyZOriginals} onChange={onToggleOnlyZOriginals}>
+
             {lang === "es" ? "Solo originales Z" : "Only Z originals"}
-          </label>
+
+          </FilterCheckbox>
         </div>
         )}
 

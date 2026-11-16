@@ -74,6 +74,63 @@ import {
 // El diff sale gratis y volver atrás es borrar la salida y repetir.
 const GUIA_RAW = join(process.cwd(), "data-src", "pokemon_z_guia.raw.json");
 const GUIA = join(process.cwd(), "data-src", "pokemon_z_guia.json");
+
+// Objetos descritos en la historia que el volcado no incluyó en sus tablas.
+// Cada entrada indica la zona de obtención, la condición y los objetos.
+const OBJETOS_DOCUMENTADOS_EN_NOTAS = [
+  ["PUEBLO LIENZO", "Tras el primer combate con Crisanto, la Profesora Olivier te las entrega antes de salir hacia Pueblo Vinilo.", "Poké Ball (x5)"],
+  ["PUEBLO VINILO", "Resuelve los tres acertijos del señor de la casa a la izquierda del pueblo. Las respuestas son 4, Magikarp y Kadabra.", "Pañuelo Seda"],
+  ["CIUDAD GRISALLA", "Recompensa del Cuartel Mosquetero por derrotar a la bruja del segundo piso de Cueva Grisalla.", "Pepita (x2)"],
+  ["CIUDAD GRISALLA", "Recompensa del Cuartel Mosquetero por derrotar al alquimista del Team Azoth en Viejo Vánitas.", "Chapa Radiante"],
+  ["CIUDAD GRISALLA", "El hombre junto al Honedge, cerca del centro, te da un solo objeto según el tipo de inicial que le digas. Si dices Planta, te da este.", "Semilla Milagro"],
+  ["CIUDAD GRISALLA", "El hombre junto al Honedge, cerca del centro, te da un solo objeto según el tipo de inicial que le digas. Si dices Fuego, te da este.", "Carbón"],
+  ["CIUDAD GRISALLA", "El hombre junto al Honedge, cerca del centro, te da un solo objeto según el tipo de inicial que le digas. Si dices Agua, te da este.", "Agua Mística"],
+  ["BASTIÓN DE LA REGENTE CANOLA (1º MEDALLA)", "Habla con el ayudante de la entrada antes de completar el desafío.", "Agua Fresca"],
+  ["Ruta 2", "Una chica en la Granja Gogoat, en la segunda parte de Ruta 2, te la cambia por una Llave Mercúrica. Vuelve cuando tengas la llave. Sirve para escalar paredes de roca.", "Montura Gogoat"],
+  ["BASTIÓN DEL REGENTE HISOPO (2º MEDALLA)", "Habla con el ayudante de la entrada.", "Agua Fresca"],
+  ["Ruta 5", "Te la dan dentro de la Guardería Pokémon.", "Incubadora"],
+  ["CIUDAD ÓLEO", "La Profesora Olivier te la entrega en la plaza tras salir de la Antigua Biblioteca. Sirve para despertar al Snorlax que bloquea la Ruta 6.", "Poké Flauta"],
+  ["CIUDAD NOVARTE", "La Profesora Olivier te la entrega antes de salir hacia Colina de Tormenta.", "Llave del Taller"],
+  ["BASTIÓN DEL REGENTE F3 (3º MEDALLA)", "Derrota a F3 con al menos uno de los interruptores opcionales activado.", "Chapa Robusta", "Chapa Espíritu"],
+  ["BASTIÓN DEL REGENTE F3 (3º MEDALLA)", "Derrota a F3 con los dos interruptores opcionales activados.", "Poción Brillante"],
+  ["SANTUARIO PROSPERIDAD (INTERIOR)", "Mirra te la entrega después de ganar el combate, antes de despedirse.", "Real Plata"],
+  ["2º SUBTRAMA DE PUEBLO BODEGÓN BASTIÓN DE LA REGENTE ZAFRA (4º MEDALLA)", "Zafra te la entrega al salir del bastión, después de invitarte a su restaurante.", "Real Plata"],
+  ["2º SUBTRAMA DE PUEBLO BODEGÓN BASTIÓN DE LA REGENTE ZAFRA (4º MEDALLA)", "Habla con el ayudante de la entrada.", "Leche Pokémon"],
+  ["FORT LEVIATÁN", "Áster Zephir te las entrega al salir de la cueva por la izquierda inferior.", "Chapa Fuerte", "Chapa Sabia"],
+  ["BARCO DEL CAPITÁN LOTO (5º MEDALLA )", "Recíbelas tras vencer al Capitán Loto y hablar con él.", "Chapa Robusta", "Chapa Espíritu"],
+  ["BARCO DEL CAPITÁN LOTO (5º MEDALLA )", "Habla con el ayudante de la entrada.", "Limonada"],
+  ["Ruta 12", "El cazador te la da junto a la verja del norte tras el combate y la conversación con Olivier y Melia.", "Llave Viejo Vánitas"],
+  ["VIEJO VÁNITAS", "Tras vencer a Genos, ve al sur, entra por el hueco de la valla y rodea los árboles hacia la izquierda. Está en la Poké Ball del final.", "Llave Tumba"],
+  ["BASTIÓN DE LA REGENTE BELLADONA (6º MEDALLA)", "Belladona te la entrega después de hablar contigo al salir del bastión.", "Llave Luminalia"],
+  ["BASTIÓN DE LA REGENTE BELLADONA (6º MEDALLA)", "Habla con el ayudante antes de completar el desafío.", "Limonada"],
+  ["CIUDAD LUMINALIA NORTE", "Mirra te lo entrega en la Catedral Señorial, en el banco de la izquierda de la primera fila.", "Polvo de Sueño"],
+  ["PALACIO LUMINALIA (MAZMORRA FINAL PARTE 1)", "Áster Zephir te la entrega después de la conversación en la sala del rey.", "Llave del Palacio"],
+  ["PALACIO LUMINALIA (MAZMORRA FINAL PARTE 1)", "Riega la flor para obtenerlo antes de regresar al Palacio.", "Talismán de Malvo"],
+  ["PALACIO LUMINALIA (MAZMORRA FINAL PARTE 1)", "En el camino del norte, tras usar el teletransportador y derrotar al recluta Azoth.", "Ultra Ball", "Pepita"],
+  ["PALACIO LUMINALIA (MAZMORRA FINAL PARTE 1)", "En la caja de materiales junto al revolucionario, antes del siguiente teletransportador.", "Escama Dura", "Brasa Candente"],
+  ["CÁMARAS DE REFLEXIÓN (INTERIOR)", "En la sala donde hieren a Crisanto.", "Defensa Especial X"],
+  ["CÁMARAS DE REFLEXIÓN (INTERIOR)", "En la pantalla a la izquierda de donde hieren a Crisanto.", "Poción Máxima"],
+  ["CÁMARAS DE REFLEXIÓN (INTERIOR)", "A la izquierda de la segunda revolucionaria.", "Restaurar Todo"],
+  ["CÁMARAS DE REFLEXIÓN (INTERIOR)", "En la zona superior derecha. Sal al jardín por la izquierda y vuelve a entrar por la derecha.", "Poción Máxima"],
+  ["Visitar la Isla Montesanto (Opcional)", "Localiza a los tres Aipom de la isla.", "Grog Añejo"],
+  ["BASTIÓN ROMANTIS (8º MEDALLA)", "Habla con el ayudante antes de completar el desafío.", "Limonada"],
+  ["BASTIÓN ROMANTIS (8º MEDALLA)", "Derrota a Anturia con al menos un incienso de maldiciones encendido.", "Chapa Robusta", "Chapa Espíritu"],
+  ["BASTIÓN ROMANTIS (8º MEDALLA)", "Derrota a Anturia con los dos inciensos de maldiciones encendidos.", "Poción Brillante"],
+  ["BASTIÓN ROMANTIS (8º MEDALLA)", "Te quedas con ella tras volver a la sala del caldero y hablar con Anturia.", "Vasija Castigo"],
+  ["ANTIGUA FORJA INUNDADA", "Recompensa tras vencer a Aure y regresar con Olivier.", "Chapa Fuerte", "Chapa Sabia"],
+  ["BASTIÓN FRACTAL (10º MEDALLA)", "Habla con el ayudante antes de completar el desafío.", "Limonada"],
+  ["Guarida Team Flare", "Se obtiene al terminar el combate de la historia en la guarida.", "Delphoxita Z"],
+  ["PESADILLA DE CIRCO", "Recompensa tras ganar el combate final de la pesadilla. Permite a su portador librarse de la muerte una vez.", "Flor Negra"],
+  ["COSTA SANGUINA(OPCIONAL)", "Melia te la entrega junto con la última medalla después de los acontecimientos de Pesadilla de Circo.", "Greninjita Z"],
+  ["TORRE PRISMA", "Se obtiene en la escena posterior a la captura de Zygarde.", "Chesnaughtita Z"],
+  ["Cueva Talasia (Opcional)", "Mew te lo entrega tras derrotarlo o capturarlo.", "Gen Misterioso"],
+  ["Misión del Campanero (Opcional)", "Reúne las dos partes de la campana y derrota al Campanero en la Catedral Señorial de Luminalia.", "Enteita"],
+  ["Misión del Campanero (Opcional)", "Las dos mitades se consiguen al completar las dos revanchas de los Regentes en la Torre Batalla, una por cada revancha.", "Parte Izquierda de la Campana", "Parte Derecha de la Campana"],
+  ["Postgame", "Después de completar el Arma Definitiva, búscala delante del Palacio de Luminalia.", "Florgesita"],
+  ["Postgame", "Derrota a Crisanto tras hablar con él y Clem delante del bastión de Luminalia. Te dará la megapiedra de Leyendas Z-A de su inicial.", "Chesnaughtita / Delphoxita / Greninjita"],
+  ["Postgame", "Derrota a Melia en la frontera con Paldea, en los Pirineos. Te dará la megapiedra de Leyendas Z-A de su inicial.", "Chesnaughtita / Delphoxita / Greninjita"],
+  ["RUTA 26", "Derrota a EricLostie en la ruta.", "Volcaronita"],
+];
 const DEX = join(process.cwd(), "data-src", "pokemon_z_completo.json");
 const ITEMS = join(process.cwd(), "data-src", "items_pokemon_z.json");
 const ENTRENADORES_PDF = join(process.cwd(), "data-src", "entrenadores-pdf.json");
@@ -2402,6 +2459,43 @@ async function main() {
   const notasEntrenador = limpiarNotasDeEntrenadores(zonas);
   const notasEspurias = limpiarNotasEspuriasDeEntrenador(zonas);
 
+  // La primera pelea con Melia solo está descrita en las notas de Ruta 2.
+  const ruta2 = zonas.find((zona) => zona.zona === "Ruta 2");
+  if (!ruta2) throw new Error("No se encontró Ruta 2 para el primer combate contra Melia.");
+  const equipoMelia = [
+    { especie: "Flabébé", nivel: "4" },
+    { especie: "Fennekin", nivel: "7", condicion: "Si elegiste Chespin" },
+    { especie: "Froakie", nivel: "7", condicion: "Si elegiste Fennekin" },
+    { especie: "Chespin", nivel: "7", condicion: "Si elegiste Froakie" },
+  ].map((miembro) => ({
+    ...miembro,
+    objeto: "No especificado",
+    habilidad: "No especificada",
+    naturaleza: null,
+    movimientos: [],
+  }));
+  ruta2.entrenadores.push({
+    tipo: "importante",
+    nombre: "Rival Melia",
+    equipo: equipoMelia,
+    notas: "El equipo es el mismo en los modos Normal y Radical.",
+    equipo_fuente: "notas_guia",
+  });
+
+  for (const [nombreZona, detalle, ...nombres] of OBJETOS_DOCUMENTADOS_EN_NOTAS) {
+    const zona = zonas.find((entrada) => entrada.zona === nombreZona);
+    if (!zona) throw new Error(`No se encontró la zona de la recompensa: ${nombreZona}`);
+    for (const nombre of nombres) zona.objetos.push({ nombre, detalle });
+  }
+  const grisalla = zonas.find((zona) => zona.zona === "CIUDAD GRISALLA");
+  if (!grisalla) throw new Error("No se encontró Ciudad Grisalla para las recompensas del Cuartel Mosquetero.");
+  for (const nombre of ["Pepita", "Roca del Rey"]) {
+    grisalla.objetos.push({
+      nombre,
+      detalle: "Recompensa del Cuartel Mosquetero por derrotar al cazador de Cueva Lóbrega.",
+      disponibleDesde: "Cueva Lóbrega (Opcional)",
+    });
+  }
   const requisitos = anotarRequisitos(zonas);
 
   informe({

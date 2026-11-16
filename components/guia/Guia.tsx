@@ -8,6 +8,7 @@ import { Search, Loader2, Check, FlaskConical, Disc, Sparkles, UserPlus, BookOpe
 import { useZonesData } from "@/components/guia/useZonesData";
 import { useGlobalSearchIndex } from "@/components/guia/useGlobalSearchIndex";
 import { usePokemonZSprites } from "@/components/guia/usePokemonZSprites";
+import { useItemSprites } from "@/components/guia/useItemSprites";
 import { useZoneProgress } from "@/components/guia/useZoneProgress";
 import { GlobalSearch } from "@/components/guia/globalSearch";
 import { ZoneDetail } from "@/components/guia/zoneDetail";
@@ -34,6 +35,8 @@ import { ZoneSpriteImg } from "@/components/guia/zoneSpriteImage";
 import { fusionarLugar, lugarDeZona, lugarQueContiene, resolverLugares } from "@/components/guia/lugares";
 import { activeZoneCodec } from "./progressIdentity";
 import { ListaPendientes } from "./listaPendientes";
+import { CapturasNuzlocke, useCapturasNuzlocke } from "./capturasNuzlocke";
+import { FilterCheckbox } from "@/components/shared/booleanControls";
 import { usePendientes } from "./usePendientes";
 import { useGuideCollections } from "./useGuideCollections";
 import { codecTexto, usePreferenciaLocal } from "@/components/shared/preferenciaLocal";
@@ -66,6 +69,26 @@ const MODOS: { key: Modo; label: string; icon: React.ComponentType<{ className?:
 ];
 
 type CollectionFilterKey = "paginas" | "mts" | "nidos" | "habitantes";
+type PorMarcar = CollectionFilterKey | "guardados" | "captura";
+
+const POR_MARCAR_LABEL: Record<PorMarcar, string> = {
+  paginas: "Páginas de alquimia",
+  mts: "MTs",
+  nidos: "Nidos Alfa",
+  habitantes: "Habitantes",
+  guardados: "Pendientes guardados",
+  captura: "Captura Nuzlocke",
+};
+
+function AvisoPorMarcar({ tipos }: { tipos: readonly PorMarcar[] }) {
+  if (tipos.length === 0) return null;
+  const detalle = tipos.map((tipo) => POR_MARCAR_LABEL[tipo]).join(", ");
+  return (
+    <span title={detalle} className="shrink-0 rounded-md bg-amber-400/10 px-1.5 py-0.5 text-xs font-medium text-amber-200">
+      Por marcar<span className="sr-only"> {detalle}</span>
+    </span>
+  );
+}
 
 const COLLECTION_FILTERS: {
   key: CollectionFilterKey;
@@ -150,26 +173,27 @@ function zoneMatchesFilter(z: Zone, key: CollectionFilterKey): boolean {
   }
 }
 
-function ZoneBadgeDots({ zone, visited }: { zone: Zone; visited: boolean }) {
+function ZoneBadgeDots({ zone, visited, getItemSidebarCategory }: {
+  zone: Zone;
+  visited: boolean;
+  getItemSidebarCategory: ReturnType<typeof useItemSprites>["getItemSidebarCategory"];
+}) {
+  const categorias = new Set(zone.objetos.map(({ nombre }) => getItemSidebarCategory(nombre)));
+  const marcas = [
+    { visible: zone.entrenadores.some((t) => t.tipo === "importante"), label: "Batalla importante", color: "bg-red-400" },
+    { visible: zone.pagina_alquimia?.presente, label: "Página de alquimia", color: "bg-fuchsia-400" },
+    { visible: zone.mts.length > 0, label: "MT", color: "bg-sky-400" },
+    { visible: zone.nido_alfa, label: "Nido Alfa", color: "bg-orange-400" },
+    { visible: zone.habitante_acrilico, label: "Habitante de Pueblo Acrílico", color: "bg-indigo-400" },
+    { visible: categorias.has("clave"), label: "Objeto clave", color: "bg-amber-400" },
+    { visible: categorias.has("combate"), label: "Objeto de combate", color: "bg-teal-400" },
+  ];
   return (
     <span className="flex items-center gap-1 shrink-0">
       {visited && <Check className="h-3.5 w-3.5 text-emerald-400" />}
-      {zone.pokemon_salvajes.length > 0 && (
-        <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 shadow-[0_0_4px_#34d399]" title="Pokémon salvajes" />
-      )}
-      {zone.objetos.length > 0 && (
-        <span className="h-1.5 w-1.5 rounded-full bg-amber-400 shadow-[0_0_4px_#fbbf24]" title="Objetos" />
-      )}
-      {zone.entrenadores.length > 0 && (
-        <span className="h-1.5 w-1.5 rounded-full bg-red-400 shadow-[0_0_4px_#f87171]" title="Entrenadores" />
-      )}
-      {zone.pagina_alquimia?.presente && (
-        <span className="h-1.5 w-1.5 rounded-full bg-fuchsia-400 shadow-[0_0_4px_#e879f9]" title="Página de alquimia" />
-      )}
-      {zone.nido_alfa && <span className="h-1.5 w-1.5 rounded-full bg-orange-400 shadow-[0_0_4px_#fb923c]" title="Nido Alfa" />}
-      {zone.habitante_acrilico && (
-        <span className="h-1.5 w-1.5 rounded-full bg-indigo-400 shadow-[0_0_4px_#818cf8]" title="Habitante de Pueblo Acrílico" />
-      )}
+      {marcas.map(({ visible, label, color }) => visible && (
+        <span key={label} role="img" aria-label={label} title={label} className={`size-1.5 rounded-full ${color}`} />
+      ))}
     </span>
   );
 }
@@ -249,6 +273,7 @@ export default function GuiaPage() {
   const { zones, loading, error } = useZonesData();
   const { search: globalSearch } = useGlobalSearchIndex(zones);
   const { getSpriteUrl } = usePokemonZSprites();
+  const { getItemSidebarCategory } = useItemSprites();
   const { isVisited, toggleVisited, visitedCount } = useZoneProgress();
 
   const { collection, paginasProgress, mtsProgress, nidosProgress, habitantesProgress } = useGuideCollections(zones);
@@ -262,6 +287,30 @@ export default function GuiaPage() {
   const [view, setView] = usePreferenciaLocal(LS_KEY_VIEW, "lista", codecVista);
   const [modo, setModo] = usePreferenciaLocal(LS_KEY_MODO, "historia", codecModo);
   const [activeFilters, setActiveFilters] = useState<Set<CollectionFilterKey>>(new Set());
+  const [soloVisitadasIncompletas, setSoloVisitadasIncompletas] = useState(false);
+  const nuzlocke = useCapturasNuzlocke();
+  const lugares = useMemo(() => resolverLugares(zones), [zones]);
+  const pendientesGuardados = new Set(pendientes.entries.map((entry) => entry.zonaId));
+  const capturasPendientes = new Set(
+    nuzlocke.activo
+      ? lugares.filter(({ clave }) => !nuzlocke.estados.has(clave)).flatMap(({ entradas }) => entradas)
+      : [],
+  );
+  const porMarcar = zones.map((zona, index): PorMarcar[] => {
+    if (zona.arco || zona.separador || !isVisited(zona.id)) return [];
+    const tipos: PorMarcar[] = [];
+    const pagina = zona.pagina_alquimia;
+    if (pagina?.presente && [pagina.descripcion, ...(pagina.adicionales ?? [])].some((_, i) => !collection.isPaginaChecked(index, i))) tipos.push("paginas");
+    if (zona.mts.some((_, i) => !collection.isMtChecked(index, i))) tipos.push("mts");
+    if (zona.nido_alfa && !collection.isNidoChecked(index)) tipos.push("nidos");
+    if (zona.habitante_acrilico && !collection.isHabitanteChecked(index)) tipos.push("habitantes");
+    if (pendientesGuardados.has(zona.id)) tipos.push("guardados");
+    if (capturasPendientes.has(index) && zona.pokemon_salvajes.length > 0) tipos.push("captura");
+    return tipos;
+  });
+  const coincidePendiente = (index: number) => porMarcar[index].some((tipo) =>
+    activeFilters.size === 0 || (tipo !== "guardados" && tipo !== "captura" && activeFilters.has(tipo))
+  );
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
   function toggleFilter(key: CollectionFilterKey) {
@@ -275,10 +324,11 @@ export default function GuiaPage() {
 
   // Lista filtrada, conservando el índice original de cada zona (clave
   // real de identidad) junto al objeto.
-  const filteredZones = useMemo(() => {
+  const filteredZones = (() => {
     const f = search.trim().toLowerCase();
     let withIndex = zones.map((z, index) => ({ z, index })).filter(({ z }) => !sinNadaQueMostrar(z));
     if (f) withIndex = withIndex.filter(({ z }) => z.zona.toLowerCase().includes(f));
+    if (soloVisitadasIncompletas) return withIndex.filter(({ index }) => coincidePendiente(index));
     if (activeFilters.size > 0) {
       withIndex = withIndex.filter(({ z }) => {
         for (const key of activeFilters) {
@@ -288,7 +338,7 @@ export default function GuiaPage() {
       });
     }
     return withIndex;
-  }, [zones, search, activeFilters]);
+  })();
 
   // Los arcos narrativos no son sitios que visitar, y las entradas vacías ni
   // siquiera se listan, así que ninguno cuenta para el porcentaje de
@@ -298,11 +348,7 @@ export default function GuiaPage() {
   const activeIndex = activeZoneIndex !== null && zones[activeZoneIndex] ? activeZoneIndex : zones.length > 0 ? 0 : -1;
   const activeZone = activeIndex >= 0 ? zones[activeIndex] : null;
 
-  // Cada sitio una sola vez, en el mismo orden de historia: el de su primera
-  // visita. Ver components/guia/lugares.ts.
-  const lugares = useMemo(() => resolverLugares(zones), [zones]);
-
-  const lugaresFiltrados = useMemo(() => {
+  const lugaresFiltrados = (() => {
     const f = search.trim().toLowerCase();
     return lugares.filter((l) => {
       // Se busca por el nombre del lugar Y por el de sus entradas: quien
@@ -314,6 +360,7 @@ export default function GuiaPage() {
       ) {
         return false;
       }
+      if (soloVisitadasIncompletas) return l.entradas.some(coincidePendiente);
       if (activeFilters.size === 0) return true;
       return l.entradas.some((i) => {
         for (const key of activeFilters) {
@@ -322,7 +369,7 @@ export default function GuiaPage() {
         return false;
       });
     });
-  }, [lugares, zones, search, activeFilters]);
+  })();
 
   // En la vista de Zonas lo que se enseña es el LUGAR que contiene la entrada
   // activa. La navegación usa su primera visita; al persistir se convierte
@@ -428,6 +475,20 @@ export default function GuiaPage() {
           }}
         />
 
+        {!loading && !error && zones.length > 0 && (
+          <CapturasNuzlocke
+            lugares={lugares}
+            zonas={zones}
+            progreso={nuzlocke}
+            onNavigate={(index) => {
+              irAZona(index);
+              setModo("zonas");
+              setView("lista");
+              requestAnimationFrame(() => document.getElementById("guide-zone-detail")?.scrollIntoView());
+            }}
+          />
+        )}
+
         {loading && (
           <div className="flex items-center justify-center gap-2 rounded-2xl border border-slate-700/50 bg-slate-900/40 py-24 text-slate-400">
             <Loader2 className="h-5 w-5 animate-spin" />
@@ -521,6 +582,11 @@ export default function GuiaPage() {
                   );
                 })}
               </div>
+              <div className="mb-2">
+                <FilterCheckbox checked={soloVisitadasIncompletas} onChange={setSoloVisitadasIncompletas}>
+                  Visitadas con pendientes
+                </FilterCheckbox>
+              </div>
               <p className="mb-2 text-sm text-slate-500">
                 {modo === "zonas"
                   ? `Mostrando ${lugaresFiltrados.length} de ${lugares.length} lugares`
@@ -541,6 +607,9 @@ export default function GuiaPage() {
                 ref={listaRef}
                 className="flex-1 space-y-1 overflow-y-auto overscroll-contain pr-1 max-h-[35vh] md:max-h-[62vh] [&>*]:[content-visibility:auto] [&>*]:[contain-intrinsic-size:auto_36px]"
               >
+                {soloVisitadasIncompletas && (modo === "zonas" ? lugaresFiltrados.length : filteredZones.length) === 0 && (
+                  <p className="px-2 py-3 text-sm text-slate-400">No hay zonas visitadas con pendientes para estos filtros.</p>
+                )}
                 {modo === "zonas" &&
                   lugaresFiltrados.map((lugar) => {
                     const isActive = lugar.principal === indiceMostrado;
@@ -573,7 +642,10 @@ export default function GuiaPage() {
                           )}
                           {fusionada.opcional && <ChipOpcional />}
                         </span>
-                        <ZoneBadgeDots zone={fusionada} visited={visitado} />
+                        <span className="flex shrink-0 items-center gap-1.5">
+                          <AvisoPorMarcar tipos={[...new Set(lugar.entradas.flatMap((i) => porMarcar[i]))]} />
+                          <ZoneBadgeDots zone={fusionada} visited={visitado} getItemSidebarCategory={getItemSidebarCategory} />
+                        </span>
                       </button>
                     );
                   })}
@@ -641,7 +713,10 @@ export default function GuiaPage() {
                         <EtiquetaFila nombre={nombreZona(z.zona)} zone={z} getSpriteUrl={getSpriteUrl} />
                         {z.opcional && <ChipOpcional />}
                       </span>
-                      <ZoneBadgeDots zone={z} visited={isVisited(z.id)} />
+                      <span className="flex shrink-0 items-center gap-1.5">
+                        <AvisoPorMarcar tipos={porMarcar[index]} />
+                        <ZoneBadgeDots zone={z} visited={isVisited(z.id)} getItemSidebarCategory={getItemSidebarCategory} />
+                      </span>
                     </button>
                     )
                   );

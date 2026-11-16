@@ -84,6 +84,10 @@
       {
         "nombre": "Poción (x2)",
         "detalle": "Utensilio básico curativo."
+      },
+      {
+        "nombre": "Poké Ball (x5)",
+        "detalle": "Tras el primer combate con Crisanto, la Profesora Olivier te las entrega antes de salir hacia Pueblo Vinilo."
       }
     ],
     "mts": [],
@@ -335,6 +339,10 @@
         "requisitos": [
           "corte"
         ]
+      },
+      {
+        "nombre": "Pañuelo Seda",
+        "detalle": "Resuelve los tres acertijos del señor de la casa a la izquierda del pueblo. Las respuestas son 4, Magikarp y Kadabra."
       }
     ],
     "mts": [
@@ -565,6 +573,10 @@
       {
         "nombre": "Super Ball",
         "detalle": "Entre dos montículos al final de la ruta, al lado de la entrada a la cueva."
+      },
+      {
+        "nombre": "Montura Gogoat",
+        "detalle": "Una chica en la Granja Gogoat, en la segunda parte de Ruta 2, te la cambia por una Llave Mercúrica. Vuelve cuando tengas la llave. Sirve para escalar paredes de roca."
       }
     ],
     "mts": [
@@ -659,6 +671,49 @@
           }
         ],
         "equipo_fuente": "pdf_guia_oficial"
+      },
+      {
+        "tipo": "importante",
+        "nombre": "Rival Melia",
+        "equipo": [
+          {
+            "especie": "Flabébé",
+            "nivel": "4",
+            "objeto": "No especificado",
+            "habilidad": "No especificada",
+            "naturaleza": null,
+            "movimientos": []
+          },
+          {
+            "especie": "Fennekin",
+            "nivel": "7",
+            "condicion": "Si elegiste Chespin",
+            "objeto": "No especificado",
+            "habilidad": "No especificada",
+            "naturaleza": null,
+            "movimientos": []
+          },
+          {
+            "especie": "Froakie",
+            "nivel": "7",
+            "condicion": "Si elegiste Fennekin",
+            "objeto": "No especificado",
+            "habilidad": "No especificada",
+            "naturaleza": null,
+            "movimientos": []
+          },
+          {
+            "especie": "Chespin",
+            "nivel": "7",
+            "condicion": "Si elegiste Froakie",
+            "objeto": "No especificado",
+            "habilidad": "No especificada",
+            "naturaleza": null,
+            "movimientos": []
+          }
+        ],
+        "notas": "El equipo es el mismo en los modos Normal y Radical.",
+        "equipo_fuente": "notas_guia"
       }
     ],
     "pagina_alquimia": {
@@ -1004,6 +1059,36 @@
       {
         "nombre": "Garra rápida",
         "detalle": "En la parte inferior derecha de la ciudad, pasando un laberinto de arbustos."
+      },
+      {
+        "nombre": "Pepita (x2)",
+        "detalle": "Recompensa del Cuartel Mosquetero por derrotar a la bruja del segundo piso de Cueva Grisalla."
+      },
+      {
+        "nombre": "Chapa Radiante",
+        "detalle": "Recompensa del Cuartel Mosquetero por derrotar al alquimista del Team Azoth en Viejo Vánitas."
+      },
+      {
+        "nombre": "Semilla Milagro",
+        "detalle": "El hombre junto al Honedge, cerca del centro, te da un solo objeto según el tipo de inicial que le digas. Si dices Planta, te da este."
+      },
+      {
+        "nombre": "Carbón",
+        "detalle": "El hombre junto al Honedge, cerca del centro, te da un solo objeto según el tipo de inicial que le digas. Si dices Fuego, te da este."
+      },
+      {
+        "nombre": "Agua Mística",
+        "detalle": "El hombre junto al Honedge, cerca del centro, te da un solo objeto según el tipo de inicial que le digas. Si dices Agua, te da este."
+      },
+      {
+        "nombre": "Pepita",
+        "detalle": "Recompensa del Cuartel Mosquetero por derrotar al cazador de Cueva Lóbrega.",
+        "disponibleDesde": "Cueva Lóbrega (Opcional)"
+      },
+      {
+        "nombre": "Roca del Rey",
+        "detalle": "Recompensa del Cuartel Mosquetero por derrotar al cazador de Cueva Lóbrega.",
+        "disponibleDesde": "Cueva Lóbrega (Opcional)"
       }
     ],
     "mts": [],
@@ -1653,7 +1738,12 @@
       "CIUDAD GRISALLA (2º VISITA)"
     ],
     "pokemon_salvajes": [],
-    "objetos": [],
+    "objetos": [
+      {
+        "nombre": "Agua Fresca",
+        "detalle": "Habla con el ayudante de la entrada antes de completar el desafío."
+      }
+    ],
     "mts": [
       {
         "numero": "MT94",
@@ -2969,6 +3059,10 @@
         "requisitos": [
           "corte"
         ]
+      },
+      {
+        "nombre": "Incubadora",
+        "detalle": "Te la dan dentro de la Guardería Pokémon."
       }
     ],
     "mts": [
@@ -3405,6 +3499,10 @@
       {
         "nombre": "Baya Zanama",
         "detalle": "Te la da una Mosquetera montada en un Gogoat en la parte superior de la ciudad."
+      },
+      {
+        "nombre": "Poké Flauta",
+        "detalle": "La Profesora Olivier te la entrega en la plaza tras salir de la Antigua Biblioteca. Sirve para despertar al Snorlax que bloquea la Ruta 6."
       }
     ],
     "mts": [
@@ -3463,7 +3561,12 @@
       "CIUDAD ÓLEO"
     ],
     "pokemon_salvajes": [],
-    "objetos": [],
+    "objetos": [
+      {
+        "nombre": "Agua Fresca",
+        "detalle": "Habla con el ayudante de la entrada."
+      }
+    ],
     "mts": [
       {
         "numero": "MT65",
@@ -6037,6 +6140,10 @@
       {
         "nombre": "Madera",
         "detalle": "En una caja, en la planta alta de la casa inferior derecha de la ciudad."
+      },
+      {
+        "nombre": "Llave del Taller",
+        "detalle": "La Profesora Olivier te la entrega antes de salir hacia Colina de Tormenta."
       }
     ],
     "mts": [
@@ -6491,7 +6598,20 @@
       "CIUDAD NOVARTE (2º VISITA)"
     ],
     "pokemon_salvajes": [],
-    "objetos": [],
+    "objetos": [
+      {
+        "nombre": "Chapa Robusta",
+        "detalle": "Derrota a F3 con al menos uno de los interruptores opcionales activado."
+      },
+      {
+        "nombre": "Chapa Espíritu",
+        "detalle": "Derrota a F3 con al menos uno de los interruptores opcionales activado."
+      },
+      {
+        "nombre": "Poción Brillante",
+        "detalle": "Derrota a F3 con los dos interruptores opcionales activados."
+      }
+    ],
     "mts": [
       {
         "numero": "MT72",
@@ -7939,6 +8059,10 @@
       {
         "nombre": "Super Mineral Evolutivo",
         "detalle": "Tras puerta sellada al este de la Cámara Druídica, requiere Llave Mercúrica para abrirla."
+      },
+      {
+        "nombre": "Real Plata",
+        "detalle": "Mirra te la entrega después de ganar el combate, antes de despedirse."
       }
     ],
     "mts": [],
@@ -8063,7 +8187,16 @@
       "SANTUARIO PROSPERIDAD (INTERIOR)"
     ],
     "pokemon_salvajes": [],
-    "objetos": [],
+    "objetos": [
+      {
+        "nombre": "Real Plata",
+        "detalle": "Zafra te la entrega al salir del bastión, después de invitarte a su restaurante."
+      },
+      {
+        "nombre": "Leche Pokémon",
+        "detalle": "Habla con el ayudante de la entrada."
+      }
+    ],
     "mts": [
       {
         "numero": "MT68",
@@ -9634,6 +9767,14 @@
         "requisitos": [
           "lente"
         ]
+      },
+      {
+        "nombre": "Chapa Fuerte",
+        "detalle": "Áster Zephir te las entrega al salir de la cueva por la izquierda inferior."
+      },
+      {
+        "nombre": "Chapa Sabia",
+        "detalle": "Áster Zephir te las entrega al salir de la cueva por la izquierda inferior."
       }
     ],
     "mts": [],
@@ -10495,6 +10636,18 @@
       {
         "nombre": "Perla Grande",
         "detalle": "Tras entrar en la zona del agua, subir la escalera del norte."
+      },
+      {
+        "nombre": "Chapa Robusta",
+        "detalle": "Recíbelas tras vencer al Capitán Loto y hablar con él."
+      },
+      {
+        "nombre": "Chapa Espíritu",
+        "detalle": "Recíbelas tras vencer al Capitán Loto y hablar con él."
+      },
+      {
+        "nombre": "Limonada",
+        "detalle": "Habla con el ayudante de la entrada."
       }
     ],
     "mts": [
@@ -11138,6 +11291,10 @@
       {
         "nombre": "Piedra Lunar",
         "detalle": "En una isla en la zona inferior, deberemos acceder desde una de las salidas derechas de la Gruta Tierraunida, concretamente desde la salida inferior."
+      },
+      {
+        "nombre": "Llave Viejo Vánitas",
+        "detalle": "El cazador te la da junto a la verja del norte tras el combate y la conversación con Olivier y Melia."
       }
     ],
     "mts": [],
@@ -11556,6 +11713,10 @@
       {
         "nombre": "Polvo de Hueso",
         "detalle": "En las alcantarillas, en la esquina inferior derecha del todo."
+      },
+      {
+        "nombre": "Llave Tumba",
+        "detalle": "Tras vencer a Genos, ve al sur, entra por el hueco de la valla y rodea los árboles hacia la izquierda. Está en la Poké Ball del final."
       }
     ],
     "mts": [
@@ -12315,7 +12476,16 @@
         "metodo": "nubes de polvo - Son atrapables"
       }
     ],
-    "objetos": [],
+    "objetos": [
+      {
+        "nombre": "Llave Luminalia",
+        "detalle": "Belladona te la entrega después de hablar contigo al salir del bastión."
+      },
+      {
+        "nombre": "Limonada",
+        "detalle": "Habla con el ayudante antes de completar el desafío."
+      }
+    ],
     "mts": [
       {
         "numero": "MT36",
@@ -13350,6 +13520,10 @@
         "requisitos": [
           "lente"
         ]
+      },
+      {
+        "nombre": "Polvo de Sueño",
+        "detalle": "Mirra te lo entrega en la Catedral Señorial, en el banco de la izquierda de la primera fila."
       }
     ],
     "mts": [],
@@ -13628,6 +13802,30 @@
       {
         "nombre": "Chapa Ímpetu",
         "detalle": "Deberemos ir por la esquina superior derecha desde la zona inicial, después entraremos en la última sala que encontremos."
+      },
+      {
+        "nombre": "Llave del Palacio",
+        "detalle": "Áster Zephir te la entrega después de la conversación en la sala del rey."
+      },
+      {
+        "nombre": "Talismán de Malvo",
+        "detalle": "Riega la flor para obtenerlo antes de regresar al Palacio."
+      },
+      {
+        "nombre": "Ultra Ball",
+        "detalle": "En el camino del norte, tras usar el teletransportador y derrotar al recluta Azoth."
+      },
+      {
+        "nombre": "Pepita",
+        "detalle": "En el camino del norte, tras usar el teletransportador y derrotar al recluta Azoth."
+      },
+      {
+        "nombre": "Escama Dura",
+        "detalle": "En la caja de materiales junto al revolucionario, antes del siguiente teletransportador."
+      },
+      {
+        "nombre": "Brasa Candente",
+        "detalle": "En la caja de materiales junto al revolucionario, antes del siguiente teletransportador."
       }
     ],
     "mts": [],
@@ -13953,7 +14151,24 @@
       "CRIPTAS DE LUMINALIA (Opcional)"
     ],
     "pokemon_salvajes": [],
-    "objetos": [],
+    "objetos": [
+      {
+        "nombre": "Defensa Especial X",
+        "detalle": "En la sala donde hieren a Crisanto."
+      },
+      {
+        "nombre": "Poción Máxima",
+        "detalle": "En la pantalla a la izquierda de donde hieren a Crisanto."
+      },
+      {
+        "nombre": "Restaurar Todo",
+        "detalle": "A la izquierda de la segunda revolucionaria."
+      },
+      {
+        "nombre": "Poción Máxima",
+        "detalle": "En la zona superior derecha. Sal al jardín por la izquierda y vuelve a entrar por la derecha."
+      }
+    ],
     "mts": [],
     "entrenadores": [
       {
@@ -17194,6 +17409,10 @@
       {
         "nombre": "Perla",
         "detalle": "En el islote solitario de la derecha en el mapa de la derecha."
+      },
+      {
+        "nombre": "Grog Añejo",
+        "detalle": "Localiza a los tres Aipom de la isla."
       }
     ],
     "mts": [],
@@ -17953,7 +18172,28 @@
       "FÁBRICA DE POKÉBALL (INTERIOR)"
     ],
     "pokemon_salvajes": [],
-    "objetos": [],
+    "objetos": [
+      {
+        "nombre": "Limonada",
+        "detalle": "Habla con el ayudante antes de completar el desafío."
+      },
+      {
+        "nombre": "Chapa Robusta",
+        "detalle": "Derrota a Anturia con al menos un incienso de maldiciones encendido."
+      },
+      {
+        "nombre": "Chapa Espíritu",
+        "detalle": "Derrota a Anturia con al menos un incienso de maldiciones encendido."
+      },
+      {
+        "nombre": "Poción Brillante",
+        "detalle": "Derrota a Anturia con los dos inciensos de maldiciones encendidos."
+      },
+      {
+        "nombre": "Vasija Castigo",
+        "detalle": "Te quedas con ella tras volver a la sala del caldero y hablar con Anturia."
+      }
+    ],
     "mts": [
       {
         "numero": "MT58",
@@ -20879,6 +21119,14 @@
       {
         "nombre": "Activar el segundo cristal",
         "detalle": "Desde la sala donde activamos el primero, deberemos ir todo a la derecha, sobrepasar al druida ya vencido, e ir lo más arriba y a la derecha que podamos. Habrá una flecha que marca la dirección a la derecha, la pisaremos, tras ello, deberemos pisar una flecha que mira hacia arriba y otra que mira hacia la derecha. Tras ello, habrá dos flechas que miran hacia abajo justo debajo nuestra, deberemos tomar la de la derecha y acabaremos en una zona con un interruptor y otras dos flechas que bajan. Tomaremos la de la derecha y bajaremos levemente. Debemos ver a un druida y un interruptor detrás de él, para llegar, avanzaremos."
+      },
+      {
+        "nombre": "Chapa Fuerte",
+        "detalle": "Recompensa tras vencer a Aure y regresar con Olivier."
+      },
+      {
+        "nombre": "Chapa Sabia",
+        "detalle": "Recompensa tras vencer a Aure y regresar con Olivier."
       }
     ],
     "mts": [
@@ -22714,7 +22962,12 @@
       "CIUDAD FRACTAL"
     ],
     "pokemon_salvajes": [],
-    "objetos": [],
+    "objetos": [
+      {
+        "nombre": "Limonada",
+        "detalle": "Habla con el ayudante antes de completar el desafío."
+      }
+    ],
     "mts": [
       {
         "numero": "MT14",
@@ -24765,7 +25018,12 @@
       "Villa Pokémon"
     ],
     "pokemon_salvajes": [],
-    "objetos": [],
+    "objetos": [
+      {
+        "nombre": "Delphoxita Z",
+        "detalle": "Se obtiene al terminar el combate de la historia en la guarida."
+      }
+    ],
     "mts": [],
     "entrenadores": [
       {
@@ -25554,6 +25812,10 @@
       {
         "nombre": "Ectoplasma",
         "detalle": "En un Islote a la izquierda."
+      },
+      {
+        "nombre": "Greninjita Z",
+        "detalle": "Melia te la entrega junto con la última medalla después de los acontecimientos de Pesadilla de Circo."
       }
     ],
     "mts": [],
@@ -25635,6 +25897,10 @@
       {
         "nombre": "Gafas Elección",
         "detalle": "En la habitación secreta, que se encuentra en el pasillo con puertas rojas. Es la puerta roja de la izquierda."
+      },
+      {
+        "nombre": "Flor Negra",
+        "detalle": "Recompensa tras ganar el combate final de la pesadilla. Permite a su portador librarse de la muerte una vez."
       }
     ],
     "mts": [
@@ -26495,6 +26761,10 @@
       {
         "nombre": "Restaurar todo",
         "detalle": "En el séptimo piso de la Torre Prisma."
+      },
+      {
+        "nombre": "Chesnaughtita Z",
+        "detalle": "Se obtiene en la escena posterior a la captura de Zygarde."
       }
     ],
     "mts": [
@@ -27684,7 +27954,12 @@
       "Torre Maestra"
     ],
     "pokemon_salvajes": [],
-    "objetos": [],
+    "objetos": [
+      {
+        "nombre": "Gen Misterioso",
+        "detalle": "Mew te lo entrega tras derrotarlo o capturarlo."
+      }
+    ],
     "mts": [],
     "entrenadores": [],
     "pagina_alquimia": {
@@ -27710,7 +27985,20 @@
       "Torre Maestra"
     ],
     "pokemon_salvajes": [],
-    "objetos": [],
+    "objetos": [
+      {
+        "nombre": "Enteita",
+        "detalle": "Reúne las dos partes de la campana y derrota al Campanero en la Catedral Señorial de Luminalia."
+      },
+      {
+        "nombre": "Parte Izquierda de la Campana",
+        "detalle": "Las dos mitades se consiguen al completar las dos revanchas de los Regentes en la Torre Batalla, una por cada revancha."
+      },
+      {
+        "nombre": "Parte Derecha de la Campana",
+        "detalle": "Las dos mitades se consiguen al completar las dos revanchas de los Regentes en la Torre Batalla, una por cada revancha."
+      }
+    ],
     "mts": [],
     "entrenadores": [
       {
@@ -30419,7 +30707,20 @@
       "Torre Maestra"
     ],
     "pokemon_salvajes": [],
-    "objetos": [],
+    "objetos": [
+      {
+        "nombre": "Florgesita",
+        "detalle": "Después de completar el Arma Definitiva, búscala delante del Palacio de Luminalia."
+      },
+      {
+        "nombre": "Chesnaughtita / Delphoxita / Greninjita",
+        "detalle": "Derrota a Crisanto tras hablar con él y Clem delante del bastión de Luminalia. Te dará la megapiedra de Leyendas Z-A de su inicial."
+      },
+      {
+        "nombre": "Chesnaughtita / Delphoxita / Greninjita",
+        "detalle": "Derrota a Melia en la frontera con Paldea, en los Pirineos. Te dará la megapiedra de Leyendas Z-A de su inicial."
+      }
+    ],
     "mts": [],
     "entrenadores": [
       {
@@ -30857,6 +31158,10 @@
       {
         "nombre": "Baya Zidra (x4)",
         "detalle": "Hay 2 arbustos de bayas en la ruta, ambos tras pasar el arco, uno a la izquierda y otro a la derecha."
+      },
+      {
+        "nombre": "Volcaronita",
+        "detalle": "Derrota a EricLostie en la ruta."
       }
     ],
     "mts": [],

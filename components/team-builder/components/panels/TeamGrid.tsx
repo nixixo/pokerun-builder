@@ -1,3 +1,4 @@
+import { Checkbox, Switch } from "@/components/shared/booleanControls";
 import React, { useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import type { Dispatch, RefObject, SetStateAction } from "react";
@@ -294,20 +295,9 @@ export function TeamGrid(props: TeamGridProps) {
               >
                 {t.clearTeam}
               </button>
-              <div className="fm-switch-wrap rounded-full border border-slate-700/60 bg-slate-900/60 px-2.5 sm:px-3 py-1.5 sm:py-2">
-                <span className="text-xs sm:text-sm font-semibold text-slate-300 whitespace-nowrap">{t.fakemonModeLabel}</span>
-                <button
-                  type="button"
-                  role="switch"
-                  aria-checked={fakemonModeOn}
-                  aria-label={t.fakemonModeLabel}
-                  data-on={fakemonModeOn}
-                  onClick={() => setFakemonModeOn((v) => !v)}
-                  className="fm-switch"
-                >
-                  <span className="fm-switch-thumb" />
-                </button>
-              </div>
+              <Switch checked={fakemonModeOn} onChange={setFakemonModeOn} className="whitespace-nowrap rounded-full border border-slate-700/60 bg-slate-900/60 px-2.5 text-xs font-semibold text-slate-300 sm:px-3 sm:text-sm">
+                {t.fakemonModeLabel}
+              </Switch>
             </>
           }
         >
@@ -699,32 +689,27 @@ export function TeamGrid(props: TeamGridProps) {
                   )}
                   <div className="inline-flex items-center gap-2 sm:gap-3">
                     {fakemonModeOn && (
-                      <label className="inline-flex items-center gap-1.5 whitespace-nowrap text-xs sm:text-sm cursor-pointer select-none">
-                        <span className="pr-checkbox">
-                          <input
-                            type="checkbox"
-                            checked={slot.isFake}
-                            onChange={(e) => {
-                              const checked = e.target.checked;
-                              if (!checked) {
-                                // Al dejar de ser Fakemon, los movimientos inventados
-                                // ya no aplican: se limpian para que no queden
-                                // "escondidos" con isFake=true fuera de contexto.
-                                updateSlot(idx, {
-                                  isFake: false,
-                                  moves: slot.moves.map((m) =>
-                                    m.isFake ? EMPTY_MOVE() : m
-                                  ),
-                                });
-                              } else {
-                                updateSlot(idx, { isFake: true });
-                              }
-                            }}
-                          />
-                          <span className="pr-checkbox-box" />
-                        </span>
+                      <Checkbox
+                        className="whitespace-nowrap text-xs sm:text-sm"
+                        checked={slot.isFake}
+                        onChange={(checked) => {
+                          if (!checked) {
+                            // Al dejar de ser Fakemon, los movimientos inventados
+                            // ya no aplican: se limpian para que no queden
+                            // "escondidos" con isFake=true fuera de contexto.
+                            updateSlot(idx, {
+                              isFake: false,
+                              moves: slot.moves.map((m) =>
+                                m.isFake ? EMPTY_MOVE() : m
+                              ),
+                            });
+                          } else {
+                            updateSlot(idx, { isFake: true });
+                          }
+                        }}
+                      >
                         {t.checkFakemon}
-                      </label>
+                      </Checkbox>
                     )}
                     {slot.isFake ? (
                       <button
@@ -851,17 +836,9 @@ export function TeamGrid(props: TeamGridProps) {
                             <div className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-400">{t.attackSlot} {mi + 1}</div>
                           </div>
                           {slot.isFake && (
-                            <label className="flex items-center gap-2 text-sm text-slate-400 cursor-pointer select-none">
-                              <span className="pr-checkbox">
-                                <input
-                                  type="checkbox"
-                                  checked={!!m.isFake}
-                                  onChange={(e) => updateMove(idx, mi, { isFake: e.target.checked })}
-                                />
-                                <span className="pr-checkbox-box" />
-                              </span>
+                            <Checkbox checked={!!m.isFake} onChange={(checked) => updateMove(idx, mi, { isFake: checked })} className="text-sm text-slate-400">
                               {t.moveInvented}
-                            </label>
+                            </Checkbox>
                           )}
                         </div>
 

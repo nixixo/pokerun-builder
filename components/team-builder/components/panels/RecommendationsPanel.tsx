@@ -1,3 +1,4 @@
+import { Switch } from "@/components/shared/booleanControls";
 import { memo, useState } from "react";
 import dynamic from "next/dynamic";
 import type { Dispatch, SetStateAction } from "react";
@@ -207,22 +208,11 @@ function RecommendationsPanelImpl(props: RecommendationsPanelProps) {
                         ]
                           .filter((sw) => isAdvanced || (sw.key !== "noDup" && sw.key !== "prioritizeCoverage"))
                           .map(({ key, Icon, label, value, setter }) => (
-                          <label key={key} className="flex items-center gap-1.5 cursor-pointer select-none">
-                            <button
-                              type="button"
-                              role="switch"
-                              aria-checked={value}
-                              onClick={() => setter(!value)}
-                              className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors duration-200 ${value ? "bg-gradient-to-r from-sky-500 to-sky-400" : "bg-slate-700"}`}
-                            >
-                              <span
-                                className={`inline-block h-[18px] w-[18px] rounded-full bg-white shadow-sm transition-transform duration-200 ${value ? "translate-x-[22px]" : "translate-x-1"}`}
-                              />
-                            </button>
+                          <Switch key={key} checked={value} onChange={setter}>
                             <span className="text-[15px] text-slate-300 leading-none whitespace-nowrap flex items-center gap-1">
-                              <Icon className="h-3.5 w-3.5 shrink-0" />{label}
+                              <Icon aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />{label}
                             </span>
-                          </label>
+                          </Switch>
                         ))}
                       </div>
 

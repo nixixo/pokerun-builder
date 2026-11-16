@@ -16,6 +16,7 @@ type ItemEntry = {
   id: number;
   internalName: string;
   name: string;
+  pocket: number;
   description?: string;
   sprite: string;
 };
@@ -187,5 +188,13 @@ export function useItemSprites() {
     return alias ? mapa.get(normalize(alias)) ?? null : null;
   }
 
-  return { getItemSpriteUrl, getItemDescription, getItemHighlight, loaded: items !== null };
+  function getItemSidebarCategory(itemName: string): "clave" | "combate" | null {
+    const item = buscarEntrada(itemName);
+    if (!item) return null;
+    if (item.pocket === 8 || /^efigie\b/i.test(item.name)) return "clave";
+    if (utilesCombate?.[String(item.id)] || /megaevolucionar/i.test(item.description ?? "")) return "combate";
+    return null;
+  }
+
+  return { getItemSpriteUrl, getItemDescription, getItemHighlight, getItemSidebarCategory, loaded: items !== null };
 }

@@ -1,3 +1,4 @@
+import { FilterCheckbox } from "@/components/shared/booleanControls";
 import { Modal } from "@/components/shared/Modal";
 import { useMemo } from "react";
 import type { Lang } from "../types";
@@ -237,21 +238,11 @@ export function MoveFilterModal({
           </span>
           <div className="flex flex-1 flex-wrap items-center justify-end gap-2">
             {showOnlyZFilter && (
-              <label
-                className={`inline-flex cursor-pointer select-none items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition ${
-                  onlyZOriginals
-                    ? "border-amber-500 bg-amber-950/40 text-amber-300"
-                    : "border-slate-700 bg-slate-900/70 text-slate-300 hover:border-slate-500"
-                }`}
-              >
-                <input
-                  type="checkbox"
-                  checked={onlyZOriginals}
-                  onChange={onToggleOnlyZOriginals}
-                  className="h-3.5 w-3.5 rounded accent-amber-500"
-                />
+              <FilterCheckbox checked={onlyZOriginals} onChange={onToggleOnlyZOriginals}>
+
                 {lang === "es" ? "Solo originales Z" : "Only Z originals"}
-              </label>
+
+              </FilterCheckbox>
             )}
             <input
               type="text"

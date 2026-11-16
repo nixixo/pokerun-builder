@@ -334,6 +334,10 @@ async function main() {
     const trigger = triggerPorId.get(num(fila.evolution_trigger_id)) ?? "other";
     const { nivel, metodo, objeto } = describir(fila, trigger, itemPorId, movPorId);
 
+    // PokéAPI agrupa las formas regionales bajo la especie base. El Slowpoke
+    // de Galar y sus evoluciones no son los Slowpoke, Slowbro y Slowking base.
+    if (slugPadre === "slowpoke" && (objeto === "Brazal Galanuez" || objeto === "Corona Galanuez")) continue;
+
     const clave = `${de}>${a}>${metodo}`;
     const previo = pares.get(clave);
     // Con varias entradas para el mismo método (una por generación) se queda la
