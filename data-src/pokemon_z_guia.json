@@ -1755,285 +1755,67 @@
     "entrenadores": [
       {
         "tipo": "menor",
-        "nombre": "Mosquetera del centro.",
+        "nombre": "Mosquetera María",
         "equipo": [
           {
+            "especie": "Riolu",
             "nivel": "14",
-            "objeto": "Baya Payapa",
-            "habilidad": "Toque Tóxico",
-            "naturaleza": "Neutra",
-            "movimientos": [
-              "Sorpresa",
-              "Golpe Roca",
-              "Golpe Bajo",
-              "Carga Tóxica"
-            ],
-            "especie": "Croagunk"
-          },
-          {
-            "nivel": "14",
-            "objeto": "Cinta Fuerte",
-            "habilidad": "Energía Pura",
-            "naturaleza": "Neutra",
-            "movimientos": [
-              "Tumba Rocas",
-              "Psicorrayo",
-              "Golpe Roca",
-              "Reflejo"
-            ],
-            "especie": "Meditite"
-          },
-          {
-            "nivel": "15",
-            "objeto": "Baya Aranja",
-            "habilidad": "Contraguardia",
-            "naturaleza": "Neutra",
-            "movimientos": [
-              "Mofa",
-              "Golpe Roca",
-              "Brinco",
-              "Canto"
-            ],
-            "especie": "Kricketune"
+            "objeto": "Ninguno",
+            "habilidad": "No especificada",
+            "naturaleza": null,
+            "movimientos": []
           }
         ],
-        "notas": "",
-        "equipo_fuente": "tabla_docx"
+        "equipo_fuente": "pbs_pokemon_z_2_19",
+        "procedencia": "PBS/trainers.txt, MOSQUETERA María y MOSQUETERO Alexandre/Micael sin sufijo de variante. El DOCX duplicaba sus rótulos de posición y les asignaba la tabla de Canola."
       },
       {
         "tipo": "menor",
-        "nombre": "Mosquetera María.",
+        "nombre": "Mosquetero Alexandre",
         "equipo": [
           {
-            "nivel": "14",
-            "objeto": "Baya Payapa",
-            "habilidad": "Toque Tóxico",
-            "naturaleza": "Neutra",
-            "movimientos": [
-              "Sorpresa",
-              "Golpe Roca",
-              "Golpe Bajo",
-              "Carga Tóxica"
-            ],
-            "especie": "Croagunk"
+            "especie": "Kricketot",
+            "nivel": "13",
+            "objeto": "Ninguno",
+            "habilidad": "No especificada",
+            "naturaleza": null,
+            "movimientos": []
           },
           {
-            "nivel": "14",
-            "objeto": "Cinta Fuerte",
-            "habilidad": "Energía Pura",
-            "naturaleza": "Neutra",
-            "movimientos": [
-              "Tumba Rocas",
-              "Psicorrayo",
-              "Golpe Roca",
-              "Reflejo"
-            ],
-            "especie": "Meditite"
-          },
-          {
-            "nivel": "15",
-            "objeto": "Baya Aranja",
-            "habilidad": "Contraguardia",
-            "naturaleza": "Neutra",
-            "movimientos": [
-              "Mofa",
-              "Golpe Roca",
-              "Brinco",
-              "Canto"
-            ],
-            "especie": "Kricketune"
+            "especie": "Mienfoo",
+            "nivel": "13",
+            "objeto": "Ninguno",
+            "habilidad": "No especificada",
+            "naturaleza": null,
+            "movimientos": []
           }
         ],
-        "notas": "",
-        "equipo_fuente": "tabla_docx"
-      },
-      {
-        "tipo": "menor",
-        "nombre": "Mosquetero de la izquierda.",
-        "equipo": [
-          {
-            "nivel": "14",
-            "objeto": "Baya Payapa",
-            "habilidad": "Toque Tóxico",
-            "naturaleza": "Neutra",
-            "movimientos": [
-              "Sorpresa",
-              "Golpe Roca",
-              "Golpe Bajo",
-              "Carga Tóxica"
-            ],
-            "especie": "Croagunk"
-          },
-          {
-            "nivel": "14",
-            "objeto": "Cinta Fuerte",
-            "habilidad": "Energía Pura",
-            "naturaleza": "Neutra",
-            "movimientos": [
-              "Tumba Rocas",
-              "Psicorrayo",
-              "Golpe Roca",
-              "Reflejo"
-            ],
-            "especie": "Meditite"
-          },
-          {
-            "nivel": "15",
-            "objeto": "Baya Aranja",
-            "habilidad": "Contraguardia",
-            "naturaleza": "Neutra",
-            "movimientos": [
-              "Mofa",
-              "Golpe Roca",
-              "Brinco",
-              "Canto"
-            ],
-            "especie": "Kricketune"
-          }
-        ],
-        "notas": "",
-        "equipo_fuente": "tabla_docx"
-      },
-      {
-        "tipo": "menor",
-        "nombre": "Mosquetero Alexander.",
-        "equipo": [
-          {
-            "nivel": "14",
-            "objeto": "Baya Payapa",
-            "habilidad": "Toque Tóxico",
-            "naturaleza": "Neutra",
-            "movimientos": [
-              "Sorpresa",
-              "Golpe Roca",
-              "Golpe Bajo",
-              "Carga Tóxica"
-            ],
-            "especie": "Croagunk"
-          },
-          {
-            "nivel": "14",
-            "objeto": "Cinta Fuerte",
-            "habilidad": "Energía Pura",
-            "naturaleza": "Neutra",
-            "movimientos": [
-              "Tumba Rocas",
-              "Psicorrayo",
-              "Golpe Roca",
-              "Reflejo"
-            ],
-            "especie": "Meditite"
-          },
-          {
-            "nivel": "15",
-            "objeto": "Baya Aranja",
-            "habilidad": "Contraguardia",
-            "naturaleza": "Neutra",
-            "movimientos": [
-              "Mofa",
-              "Golpe Roca",
-              "Brinco",
-              "Canto"
-            ],
-            "especie": "Kricketune"
-          }
-        ],
-        "notas": "",
-        "equipo_fuente": "tabla_docx"
-      },
-      {
-        "tipo": "menor",
-        "nombre": "Mosquetero de la derecha.",
-        "equipo": [
-          {
-            "nivel": "14",
-            "objeto": "Baya Payapa",
-            "habilidad": "Toque Tóxico",
-            "naturaleza": "Neutra",
-            "movimientos": [
-              "Sorpresa",
-              "Golpe Roca",
-              "Golpe Bajo",
-              "Carga Tóxica"
-            ],
-            "especie": "Croagunk"
-          },
-          {
-            "nivel": "14",
-            "objeto": "Cinta Fuerte",
-            "habilidad": "Energía Pura",
-            "naturaleza": "Neutra",
-            "movimientos": [
-              "Tumba Rocas",
-              "Psicorrayo",
-              "Golpe Roca",
-              "Reflejo"
-            ],
-            "especie": "Meditite"
-          },
-          {
-            "nivel": "15",
-            "objeto": "Baya Aranja",
-            "habilidad": "Contraguardia",
-            "naturaleza": "Neutra",
-            "movimientos": [
-              "Mofa",
-              "Golpe Roca",
-              "Brinco",
-              "Canto"
-            ],
-            "especie": "Kricketune"
-          }
-        ],
-        "notas": "",
-        "equipo_fuente": "tabla_docx"
+        "equipo_fuente": "pbs_pokemon_z_2_19",
+        "procedencia": "PBS/trainers.txt, MOSQUETERA María y MOSQUETERO Alexandre/Micael sin sufijo de variante. El DOCX duplicaba sus rótulos de posición y les asignaba la tabla de Canola."
       },
       {
         "tipo": "menor",
         "nombre": "Mosquetero Micael",
         "equipo": [
           {
-            "nivel": "14",
-            "objeto": "Baya Payapa",
-            "habilidad": "Toque Tóxico",
-            "naturaleza": "Neutra",
-            "movimientos": [
-              "Sorpresa",
-              "Golpe Roca",
-              "Golpe Bajo",
-              "Carga Tóxica"
-            ],
-            "especie": "Croagunk"
+            "especie": "Machop",
+            "nivel": "13",
+            "objeto": "Ninguno",
+            "habilidad": "No especificada",
+            "naturaleza": null,
+            "movimientos": []
           },
           {
-            "nivel": "14",
-            "objeto": "Cinta Fuerte",
-            "habilidad": "Energía Pura",
-            "naturaleza": "Neutra",
-            "movimientos": [
-              "Tumba Rocas",
-              "Psicorrayo",
-              "Golpe Roca",
-              "Reflejo"
-            ],
-            "especie": "Meditite"
-          },
-          {
-            "nivel": "15",
-            "objeto": "Baya Aranja",
-            "habilidad": "Contraguardia",
-            "naturaleza": "Neutra",
-            "movimientos": [
-              "Mofa",
-              "Golpe Roca",
-              "Brinco",
-              "Canto"
-            ],
-            "especie": "Kricketune"
+            "especie": "Kricketot",
+            "nivel": "13",
+            "objeto": "Ninguno",
+            "habilidad": "No especificada",
+            "naturaleza": null,
+            "movimientos": []
           }
         ],
-        "notas": "",
-        "equipo_fuente": "tabla_docx"
+        "equipo_fuente": "pbs_pokemon_z_2_19",
+        "procedencia": "PBS/trainers.txt, MOSQUETERA María y MOSQUETERO Alexandre/Micael sin sufijo de variante. El DOCX duplicaba sus rótulos de posición y les asignaba la tabla de Canola."
       },
       {
         "tipo": "importante",
@@ -4484,21 +4266,15 @@
             "naturaleza": null,
             "movimientos": [
               "Bomba Ácida",
-              "Luz Decadente (Hada)"
+              "Luz Decadente (Hada)",
+              "Psicorrayo"
             ],
             "tipos": [
               "Psíquico",
               "Veneno"
             ],
             "spriteBase": "Solosis"
-          }
-        ],
-        "equipo_fuente": "pdf_guia_oficial"
-      },
-      {
-        "tipo": "menor",
-        "nombre": "Psicorrayo",
-        "equipo": [
+          },
           {
             "especie": "Dottler",
             "nivel": "25",
@@ -4526,21 +4302,15 @@
             "naturaleza": null,
             "movimientos": [
               "Bomba Ácida",
-              "Luz Decadente (Hada)"
+              "Luz Decadente (Hada)",
+              "Psicorrayo"
             ],
             "tipos": [
               "Psíquico",
               "Veneno"
             ],
             "spriteBase": "Solosis"
-          }
-        ],
-        "equipo_fuente": "pdf_guia_oficial"
-      },
-      {
-        "tipo": "menor",
-        "nombre": "Psicorrayo",
-        "equipo": [
+          },
           {
             "especie": "Golbat",
             "nivel": "25",

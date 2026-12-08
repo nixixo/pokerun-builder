@@ -1,0 +1,15 @@
+.aviso {
+  animation: aparecer 500ms ease-out both, desaparecer 500ms ease-in 2800ms forwards;
+  /* El aviso solicitado solo cambia opacidad, incluso con movimiento reducido. */
+  animation-duration: 500ms !important;
+}
+
+@keyframes aparecer {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes desaparecer {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}

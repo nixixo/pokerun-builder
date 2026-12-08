@@ -24,6 +24,10 @@ import { join } from "node:path";
 const PDF = process.argv[2] ?? "Guía Oficial de Pokémon Z.pdf";
 const GUIA = join(process.cwd(), "data-src", "pokemon_z_guia.json");
 const SALIDA = join(process.cwd(), "data-src", "entrenadores-pdf.json");
+const NOMBRES_MOVIMIENTOS = new Set(
+  JSON.parse(readFileSync(join(process.cwd(), "data-src", "moves_z_completo.json"), "utf8"))
+    .map((move) => move.name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase())
+);
 
 /**
  * Secciones cuyo título no se parece al nombre de la zona en el JSON. El resto
@@ -101,6 +105,14 @@ function parsearSecciones(lineas) {
       if (TITULO_ZONA.test(lineas[j])) break;
       const linea = lineas[j].trim();
       if (!linea) continue;
+
+      // Un movimiento que continúa un bullet partido no abre un entrenador.
+      // En Ruta 6, «Psicorrayo» separaba a Dottler/Golbat de Amicia/Hugo.
+      const ultimo = actual?.equipo.at(-1);
+      if (ultimo?.endsWith(",") && NOMBRES_MOVIMIENTOS.has(linea.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase())) {
+        actual.equipo[actual.equipo.length - 1] = `${ultimo} ${linea}`;
+        continue;
+      }
 
       const b = linea.match(BULLET);
       if (b) {

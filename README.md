@@ -154,8 +154,10 @@ requiere red y se ejecuta manualmente cuando hay que actualizar esos datos.
   y `zoneId`). La web los muestra como puntos fijos para navegar: no permite
   editarlos ni toma marcadores del almacenamiento local. Para corregir un punto,
   edita este archivo y vuelve a publicar el proyecto.
-- La Guía **lee** el equipo del Builder (`pokerun-builder-team-*`) pero nunca
-  escribe en esas claves.
+- La Guía lee el equipo del Builder para el análisis. Al pulsar **Capturar**,
+  añade el Pokémon al primer espacio vacío del equipo de Pokémon Z y selecciona
+  ese catálogo en el Builder. Con Nuzlocke activo también registra la captura de
+  la localidad, incluso si el equipo está completo.
 - Los nombres de zona se arreglan solo para mostrar (`components/guia/formato.ts`);
   el dato queda como está porque es la clave de media docena de tablas.
 

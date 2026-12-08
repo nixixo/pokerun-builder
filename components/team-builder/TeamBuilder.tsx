@@ -1,5 +1,6 @@
 "use client";
 
+import { catalogSlotData } from "./utils/catalogSlotData";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import type {
@@ -869,58 +870,9 @@ export default function TeamBuilder() {
             catalogRules.displayName(p).toLowerCase() === needle
         );
       if (zEntry) {
-        // Tipos del JSON vienen en español → convertir a slugs de API
-        const types = (zEntry.types as string[])
-          .map((t) => normalizeTypeToApi(t))
-          .filter(Boolean)
-          .slice(0, 2);
-        const stats: BaseStats = zEntry.stats ?? null;
-        // Corregir URL: usar id con padding de 3 dígitos (001.png en vez de 1.png),
-        // salvo las 8 entradas Mega Z (id 90001-90008), cuyo sprite real tiene un
-        // sufijo "_N" distinto del dexId base (ver Z_MEGA_SPRITE_SUFFIX).
-        const rawSprite = catalogRules.spriteUrl(zEntry);
-        // Recortar primer frame del spritesheet
-        const sprite = rawSprite ? await cropFirstFrame(rawSprite) : null;
-        // Nombre final centralizado en getZDisplayName: Z_FORM_SPECIES lleva
-        // sufijo " Z", Z_MEGA_ONLY_SPECIES no, Megas llevan "Mega X Z", y
-        // Raichu base se muestra como "Raichu Alola" (ver definición arriba).
-        const displayName = catalogRules.displayName(zEntry);
-        const abilities: string[] | null = Array.isArray(zEntry.abilities) && zEntry.abilities.length > 0 ? zEntry.abilities : null;
-        const hiddenAbility: string | null = zEntry.hiddenAbility ?? null;
-        // Learnset real: movimientos por nivel + tutor + huevo, como
-        // internalNames (ej. "THUNDERBOLT"), para poder filtrar el
-        // autocompletado contra movesZData (que también trae internalName).
-        const learnableMoves: string[] = Array.from(new Set([
-          ...(Array.isArray(zEntry.moves) ? zEntry.moves.map((mv) => mv?.move).filter(Boolean) : []),
-          ...(Array.isArray(zEntry.tutorMoves) ? zEntry.tutorMoves : []),
-          ...(Array.isArray(zEntry.eggMoves) ? zEntry.eggMoves : []),
-          ...(Array.isArray(zEntry.tmMoves) ? zEntry.tmMoves : []),
-        ]));
-        const learnMethods: Record<string, { type: "level" | "mt" | "tutor" | "egg"; level?: number }> = {};
-        if (Array.isArray(zEntry.moves)) {
-          zEntry.moves.forEach((mv) => {
-            const mname = mv?.move;
-            if (!mname) return;
-            // El JSON escribe siempre `level` (comprobado sobre los 1225
-            // registros). Aquí había además un `?? mv?.lvl` que no se evaluaba
-            // nunca; se va, junto con el `any` que lo dejaba pasar.
-            const rawLevel: unknown = mv?.level;
-            const lvl = typeof rawLevel === "number" ? rawLevel : (typeof rawLevel === "string" ? parseInt(rawLevel, 10) : undefined);
-            learnMethods[mname] = { type: "level", level: Number.isFinite(lvl) ? lvl : undefined };
-          });
-        }
-        // Movimientos por MT: vienen en el arreglo "tmMoves" del JSON.
-        (zEntry.tmMoves ?? []).forEach?.((mname: string) => {
-          if (mname && !learnMethods[mname]) learnMethods[mname] = { type: "mt" };
-        });
-        (zEntry.tutorMoves ?? []).forEach?.((mname: string) => {
-          if (mname && !learnMethods[mname]) learnMethods[mname] = { type: "tutor" };
-        });
-        (zEntry.eggMoves ?? []).forEach?.((mname: string) => {
-          if (mname && !learnMethods[mname]) learnMethods[mname] = { type: "egg" };
-        });
+        const data = await catalogSlotData(zEntry, catalogRules);
         if (!isCurrent()) return;
-        updateSlot(idx, { name: displayName, types, sprite, stats, abilities, hiddenAbility, learnableMoves, learnMethods });
+        updateSlot(idx, data);
         return;
       }
       // Si no está en el JSON Z, cae al fetch normal de la API

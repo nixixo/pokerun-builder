@@ -2459,6 +2459,57 @@ async function main() {
   const notasEntrenador = limpiarNotasDeEntrenadores(zonas);
   const notasEspurias = limpiarNotasEspuriasDeEntrenador(zonas);
 
+  // PBS/trainers.txt de Pokémon Z v2.19, equipos sin sufijo de variante.
+  // El volcado del DOCX repitió la tabla de Canola bajo los nombres de los
+  // tres mosqueteros y sus tres rótulos de posición. Son tres combates.
+  const bastionCanola = zonas.find((zona) => zona.zona === "BASTIÓN DE LA REGENTE CANOLA (1º MEDALLA)");
+  if (!bastionCanola) throw new Error("No se encontró el bastión de Canola.");
+  const equiposMosqueteros = [
+    { nombre: "Mosquetera María", equipo: [["Riolu", 14]] },
+    { nombre: "Mosquetero Alexandre", equipo: [["Kricketot", 13], ["Mienfoo", 13]] },
+    { nombre: "Mosquetero Micael", equipo: [["Machop", 13], ["Kricketot", 13]] },
+  ];
+  bastionCanola.entrenadores = [
+    ...equiposMosqueteros.map(({ nombre, equipo }) => ({
+      tipo: "menor",
+      nombre,
+      equipo: equipo.map(([especie, nivel]) => ({
+        especie,
+        nivel: String(nivel),
+        objeto: "Ninguno",
+        habilidad: "No especificada",
+        naturaleza: null,
+        movimientos: [],
+      })),
+      equipo_fuente: "pbs_pokemon_z_2_19",
+      procedencia: "PBS/trainers.txt, MOSQUETERA María y MOSQUETERO Alexandre/Micael sin sufijo de variante. El DOCX duplicaba sus rótulos de posición y les asignaba la tabla de Canola.",
+    })),
+    ...bastionCanola.entrenadores.filter((t) => t.tipo === "importante"),
+  ];
+
+  // La copia histórica del PDF ya estaba incorporada al volcado original.
+  // Actualiza también esos equipos y retira los dos movimientos que se
+  // habían interpretado como nombres de entrenador.
+  const ruta6 = zonas.find((zona) => zona.zona === "Ruta 6");
+  const entrenadoresRuta6 = entrenadoresPdf.get("Ruta 6");
+  if (!ruta6 || !entrenadoresRuta6) throw new Error("Faltan las fuentes de entrenadores de Ruta 6.");
+  ruta6.entrenadores = ruta6.entrenadores.filter((t) =>
+    !(t.nombre === "Psicorrayo" && t.equipo.length === 1 && ["Dottler", "Golbat"].includes(t.equipo[0].especie))
+  );
+  for (const nombre of ["Recluta Azoth Amicia", "Recluta Azoth Hugo"]) {
+    const entrenador = ruta6.entrenadores.find((t) => t.nombre === nombre);
+    const fuente = entrenadoresRuta6.entrenadores.find((t) => t.nombre === nombre);
+    if (!entrenador || !fuente) throw new Error(`Falta el entrenador de Ruta 6: ${nombre}`);
+    entrenador.equipo = fuente.equipo.map((linea) => {
+      const mon = monDesdeLineaPdf(linea, dexIndex);
+      if (mon.especie === "Solosis Z") {
+        mon.tipos = ["Psíquico", "Veneno"];
+        mon.spriteBase = "Solosis";
+      }
+      return mon;
+    });
+  }
+
   // La primera pelea con Melia solo está descrita en las notas de Ruta 2.
   const ruta2 = zonas.find((zona) => zona.zona === "Ruta 2");
   if (!ruta2) throw new Error("No se encontró Ruta 2 para el primer combate contra Melia.");

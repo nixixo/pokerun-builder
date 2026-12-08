@@ -30,7 +30,7 @@ import {
   CornerRightDown,
   History,
 } from "lucide-react";
-import type { Requisito, Zone, ZoneTrainer } from "./types";
+import type { Requisito, Zone, ZoneTrainer, WildPokemon } from "./types";
 import type { Origen, ZonaFusionada } from "./lugares";
 import { esFusionada, resolverLugares } from "./lugares";
 import { ZoneSpriteImg } from "./zoneSpriteImage";
@@ -114,6 +114,7 @@ export function ZoneDetail({
   onToggleVisited,
   collection,
   pendientes,
+  capturas,
 }: {
   // Puede ser una entrada de la guía o un LUGAR entero ya fusionado. Lo segundo
   // trae `fusion`, que dice de qué entrada salió cada cosa.
@@ -138,6 +139,13 @@ export function ZoneDetail({
   // también las secciones.
   collection?: ProgresoColeccion;
   pendientes?: AccionesPendientes;
+  capturas?: {
+    activo: boolean;
+    enCurso: boolean;
+    estado: (index: number) => "capturado" | "perdido" | undefined;
+    capturar: (pokemon: WildPokemon, index: number) => Promise<void>;
+    perder: (index: number) => void;
+  };
 }) {
   const activeIndex = zoneIndex;
   // Cuando la zona es un lugar fusionado, cada cosa arrastra la entrada de la
@@ -381,6 +389,24 @@ export function ZoneDetail({
       {/* Pokémon salvajes */}
       <div className="mb-6">
         <SectionHead icon={<Leaf className="h-3.5 w-3.5" />} color="text-emerald-400" title="Pokémon salvajes" count={zone.pokemon_salvajes.length} />
+        {capturas && (
+          <div className="mb-3 space-y-2">
+            {capturas.activo && zone.pokemon_salvajes.length > 0 && (
+              <div className="flex flex-wrap items-center gap-2 text-sm">
+                <span className="text-slate-300">
+                  {capturas.estado(zoneIndex) === "capturado" ? "Captura registrada en esta localidad"
+                    : capturas.estado(zoneIndex) === "perdido" ? "Captura perdida en esta localidad" : "Captura Nuzlocke pendiente"}
+                </span>
+                <button type="button"
+                  disabled={capturas.enCurso || !!capturas.estado(zoneIndex)}
+                  onClick={() => capturas.perder(zoneIndex)}
+                  className="min-h-8 rounded-md border border-rose-400/30 bg-rose-400/10 px-2.5 text-xs font-semibold text-rose-200 disabled:cursor-default disabled:opacity-50">
+                  Marcar captura perdida
+                </button>
+              </div>
+            )}
+          </div>
+        )}
         {zone.pokemon_salvajes.length > 0 ? (
           <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
             {zone.pokemon_salvajes.map((p, i) => {
@@ -477,6 +503,15 @@ export function ZoneDetail({
                   {p.drop && <p className="relative z-10 text-xs leading-snug text-slate-400">{p.drop}</p>}
                   {p.nota && <p className="relative z-10 mt-1 text-[13px] leading-snug text-slate-500">{p.nota}</p>}
                   <div className="relative z-10">
+                    {capturas && (
+                      <button type="button"
+                        aria-label={`Capturar ${p.nombre}`}
+                        disabled={capturas.enCurso || (capturas.activo && !!capturas.estado(o.zona))}
+                        onClick={() => void capturas.capturar(p, o.zona)}
+                        className="mt-2 inline-flex min-h-8 items-center rounded-md border border-emerald-400/30 bg-emerald-400/10 px-2.5 text-xs font-semibold text-emerald-200 hover:border-emerald-300 disabled:cursor-default disabled:opacity-50">
+                        Capturar
+                      </button>
+                    )}
                     <RequisitoChips requisitos={p.requisitos} pendientes={pendientesDe(p.requisitos, o.zona)} />
                     {pendientes && p.requisitos?.length ? (
                       <BotonPendiente actions={pendientes} entry={crearPendiente(zones[o.zona], "Encuentro", p.nombre, [p.metodo, p.nota].filter(Boolean).join(" · "), p.requisitos)} />
@@ -537,6 +572,51 @@ export function ZoneDetail({
         </div>
       )}
 
+      {/* MTs */}
+      {zone.mts.length > 0 && (
+        <div className="mb-6">
+          <SectionHead icon={<Disc className="h-3.5 w-3.5" />} color="text-sky-300" title="MTs" count={zone.mts.length} />
+          <div className="flex flex-col gap-1.5">
+            {zone.mts.map((m, i) => {
+              const o = origen(fusion?.mts, i);
+              const mtChecked = collection?.isMtChecked(o.zona, o.i) ?? false;
+              return (
+                <div
+                  key={`${m.numero}-${i}`}
+                  className={`flex items-center gap-2 rounded-lg border px-3 py-2 text-[13px] transition ${
+                    mtChecked
+                      ? "border-emerald-500/30 bg-emerald-500/5 text-slate-300"
+                      : "border-slate-700/50 bg-slate-950/40 text-slate-300"
+                  }`}
+                >
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-sky-500/10 ring-1 ring-sky-500/20">
+                    <Disc className="h-4 w-4 text-sky-300" />
+                  </span>
+                  <div className="flex-1">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="rounded-md bg-sky-500/15 px-1.5 py-0.5 text-[12px] font-bold uppercase tracking-wide text-sky-300">
+                        {/* `numero` ya viene como "MT59": anteponer "MT" a pelo
+                            imprimía "MT MT59" en todas las zonas. */}
+                        {/^MT/i.test(String(m.numero)) ? m.numero : `MT ${m.numero}`}
+                      </span>
+                      <span className="font-semibold">{m.movimiento}</span>
+                    </div>
+                    {m.contexto && <span className="mt-0.5 block text-xs text-slate-500">{m.contexto}</span>}
+                    <RequisitoChips requisitos={m.requisitos} pendientes={pendientesDe(m.requisitos, o.zona)} />
+                    {pendientes && m.requisitos?.length ? (
+                      <BotonPendiente actions={pendientes} entry={crearPendiente(zones[o.zona], "MT", `${m.numero} · ${m.movimiento}`, m.contexto, m.requisitos)} />
+                    ) : null}
+                  </div>
+                  {collection && (
+                    <CollectCheck checked={mtChecked} onToggle={() => collection.toggleMt(o.zona, o.i)} label={m.numero} />
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
       {/* Entrenadores — sin el que ya ocupa el banner de arriba */}
       {entrenadoresListados.length > 0 && (
         <div className="mb-6">
@@ -587,51 +667,6 @@ export function ZoneDetail({
                 {t.notas && <p className="mt-2.5 text-xs leading-snug text-slate-400">{t.notas}</p>}
               </div>
             ))}
-          </div>
-        </div>
-      )}
-
-      {/* MTs */}
-      {zone.mts.length > 0 && (
-        <div className="mb-6">
-          <SectionHead icon={<Disc className="h-3.5 w-3.5" />} color="text-sky-300" title="MTs" count={zone.mts.length} />
-          <div className="flex flex-col gap-1.5">
-            {zone.mts.map((m, i) => {
-              const o = origen(fusion?.mts, i);
-              const mtChecked = collection?.isMtChecked(o.zona, o.i) ?? false;
-              return (
-                <div
-                  key={`${m.numero}-${i}`}
-                  className={`flex items-center gap-2 rounded-lg border px-3 py-2 text-[13px] transition ${
-                    mtChecked
-                      ? "border-emerald-500/30 bg-emerald-500/5 text-slate-300"
-                      : "border-slate-700/50 bg-slate-950/40 text-slate-300"
-                  }`}
-                >
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-sky-500/10 ring-1 ring-sky-500/20">
-                    <Disc className="h-4 w-4 text-sky-300" />
-                  </span>
-                  <div className="flex-1">
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="rounded-md bg-sky-500/15 px-1.5 py-0.5 text-[12px] font-bold uppercase tracking-wide text-sky-300">
-                        {/* `numero` ya viene como "MT59": anteponer "MT" a pelo
-                            imprimía "MT MT59" en todas las zonas. */}
-                        {/^MT/i.test(String(m.numero)) ? m.numero : `MT ${m.numero}`}
-                      </span>
-                      <span className="font-semibold">{m.movimiento}</span>
-                    </div>
-                    {m.contexto && <span className="mt-0.5 block text-xs text-slate-500">{m.contexto}</span>}
-                    <RequisitoChips requisitos={m.requisitos} pendientes={pendientesDe(m.requisitos, o.zona)} />
-                    {pendientes && m.requisitos?.length ? (
-                      <BotonPendiente actions={pendientes} entry={crearPendiente(zones[o.zona], "MT", `${m.numero} · ${m.movimiento}`, m.contexto, m.requisitos)} />
-                    ) : null}
-                  </div>
-                  {collection && (
-                    <CollectCheck checked={mtChecked} onToggle={() => collection.toggleMt(o.zona, o.i)} label={m.numero} />
-                  )}
-                </div>
-              );
-            })}
           </div>
         </div>
       )}

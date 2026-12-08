@@ -2,9 +2,8 @@
 //
 // El equipo que tengas armado en el Builder, leído desde la Guía.
 //
-// SOLO LECTURA, y eso es una regla, no una casualidad: la Guía nunca escribe en
-// las claves del Builder. Mientras se cumpla, esto no puede corromper un equipo
-// ni pelearse con el autoguardado del Builder pase lo que pase aquí.
+// Este hook lee el equipo para analizarlo. La acción explícita de captura de
+// la Guía escribe en el equipo de Pokémon Z mediante capturarParaBuilder.ts.
 //
 // Por localStorage y no por un contexto compartido: Builder y Guía son dos rutas
 // distintas ("/" y "/guia") que no comparten árbol de React, y localStorage ya

@@ -1,13 +1,12 @@
 import { Checkbox, Switch } from "@/components/shared/booleanControls";
 import { Check, ChevronDown, MapPin, Target } from "lucide-react";
-import { useId, useState } from "react";
 import { codecBooleano, codecJson, usePreferenciaLocal } from "@/components/shared/preferenciaLocal";
 import type { Lugar } from "./lugares";
 import type { Zone } from "./types";
 import styles from "./capturasNuzlocke.module.css";
 
 type Resultado = "capturado" | "perdido";
-type Registro = [clave: string, resultado: Resultado];
+type Registro = [clave: string, resultado: Resultado, pokemon?: string];
 
 const ESTILOS_ESTADO = {
   pendiente: "border-amber-400/30 bg-amber-400/10 text-amber-200",
@@ -18,13 +17,22 @@ const ESTILOS_ESTADO = {
 const REGISTRO_VACIO: Registro[] = [];
 const codecRegistro = codecJson<Registro[]>((value) => Array.isArray(value)
   ? value.filter((entry): entry is Registro => Array.isArray(entry) &&
-    typeof entry[0] === "string" && (entry[1] === "capturado" || entry[1] === "perdido"))
+    typeof entry[0] === "string" && (entry[1] === "capturado" || entry[1] === "perdido") &&
+    (entry[2] === undefined || typeof entry[2] === "string"))
   : null);
 
 export function useCapturasNuzlocke() {
   const [activo, setActivo] = usePreferenciaLocal("guia:nuzlocke:activo:v1", false, codecBooleano);
   const [registro, setRegistro] = usePreferenciaLocal("guia:nuzlocke:capturas:v1", REGISTRO_VACIO, codecRegistro);
-  return { activo, setActivo, estados: new Map(registro), setRegistro };
+  function registrar(clave: string, resultado: Resultado | "pendiente", pokemon?: string) {
+    setRegistro((previo) => {
+      const restantes = previo.filter(([id]) => id !== clave);
+      if (resultado === "pendiente") return restantes;
+      const nuevo: Registro = pokemon ? [clave, resultado, pokemon] : [clave, resultado];
+      return [...restantes, nuevo];
+    });
+  }
+  return { activo, setActivo, estados: new Map(registro.map(([id, estado]) => [id, estado])), registro, registrar };
 }
 
 export function CapturasNuzlocke({ lugares, zonas, onNavigate, progreso }: {
@@ -33,10 +41,9 @@ export function CapturasNuzlocke({ lugares, zonas, onNavigate, progreso }: {
   onNavigate: (index: number) => void;
   progreso: ReturnType<typeof useCapturasNuzlocke>;
 }) {
-  const { activo, setActivo, estados, setRegistro } = progreso;
+  const { activo, setActivo, estados, registrar, registro } = progreso;
   const [plegado, setPlegado] = usePreferenciaLocal("guia:nuzlocke:plegado:v1", false, codecBooleano);
-  const [verTodas, setVerTodas] = useState(false);
-  const panelId = useId();
+  const [verTodas, setVerTodas] = usePreferenciaLocal("guia:nuzlocke:resueltas:v1", false, codecBooleano);
   const capturables = activo
     ? lugares.filter(({ entradas }) => entradas.some((index) => zonas[index].pokemon_salvajes.length > 0))
     : [];
@@ -44,28 +51,20 @@ export function CapturasNuzlocke({ lugares, zonas, onNavigate, progreso }: {
   const visibles = verTodas ? capturables : pendientes;
 
   return (
-    <section aria-label="Capturas Nuzlocke" className="mb-4 rounded-xl border border-slate-700/60 bg-slate-900/70">
-      <div className="flex min-h-11 flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-2">
-        <h2 className="flex items-center gap-2 font-semibold">
+    <details aria-label="Capturas Nuzlocke" open={!plegado}
+      onToggle={(event) => setPlegado(!event.currentTarget.open)}
+      className="group mb-4 rounded-xl border border-slate-700/60 bg-slate-900/70">
+      <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 px-4 py-2 font-semibold [&::-webkit-details-marker]:hidden">
           <Target size={16} aria-hidden="true" className="text-emerald-300" />
           Capturas Nuzlocke
-        </h2>
-        <div className="flex flex-wrap items-center gap-2">
+          <ChevronDown size={16} aria-hidden="true" className="ml-auto group-open:rotate-180" />
+      </summary>
+      <div className="border-t border-slate-700/50 px-4 py-3">
           <Switch checked={activo} onChange={setActivo} className="text-sm text-slate-200">
             Modo Nuzlocke
           </Switch>
-          {activo && (
-            <button type="button" aria-expanded={!plegado} aria-controls={panelId}
-              onClick={() => setPlegado((anterior) => !anterior)}
-              className="inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-950/40 px-2.5 text-xs font-medium text-slate-200 hover:border-slate-500 focus-visible:outline-2 focus-visible:outline-emerald-300">
-              {plegado ? "Desplegar" : "Plegar"}
-              <ChevronDown size={14} aria-hidden="true" className={plegado ? "" : "rotate-180"} />
-            </button>
-          )}
-        </div>
-      </div>
       {activo && (
-        <div id={panelId} hidden={plegado} className="border-t border-slate-700/50 px-4 py-3">
+        <div className="pt-2">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p aria-live="polite" className="text-sm tabular-nums text-slate-200">
               {pendientes.length} de {capturables.length} localidades pendientes
@@ -87,6 +86,9 @@ export function CapturasNuzlocke({ lugares, zonas, onNavigate, progreso }: {
                       <MapPin size={14} aria-hidden="true" className="shrink-0" />
                       <span className="min-w-0 break-words">{nombre}</span>
                     </button>
+                    {registro.find(([id]) => id === clave)?.[2] && (
+                      <span className="text-xs text-emerald-300">{registro.find(([id]) => id === clave)?.[2]}</span>
+                    )}
                     <div className={`relative my-1 shrink-0 rounded-full border ${ESTILOS_ESTADO[estado]}`}>
                       <span aria-hidden="true" className="pointer-events-none absolute left-2 top-1/2 size-1.5 -translate-y-1/2 rounded-full bg-current" />
                       <ChevronDown size={13} aria-hidden="true" className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2" />
@@ -96,12 +98,7 @@ export function CapturasNuzlocke({ lugares, zonas, onNavigate, progreso }: {
                         value={estado}
                         onChange={(event) => {
                           const resultado = event.target.value;
-                          setRegistro((previo) => {
-                            const restantes = previo.filter(([id]) => id !== clave);
-                            return resultado === "capturado" || resultado === "perdido"
-                              ? [...restantes, [clave, resultado]]
-                              : restantes;
-                          });
+                          if (resultado === "capturado" || resultado === "perdido" || resultado === "pendiente") registrar(clave, resultado);
                         }}
                       >
                           <option value="pendiente">Pendiente</option>
@@ -119,6 +116,7 @@ export function CapturasNuzlocke({ lugares, zonas, onNavigate, progreso }: {
           )}
         </div>
       )}
-    </section>
+      </div>
+    </details>
   );
 }

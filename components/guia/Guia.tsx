@@ -4,7 +4,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
-import { Search, Loader2, Check, FlaskConical, Disc, Sparkles, UserPlus, BookOpen, MapPin, History } from "lucide-react";
+import { Search, Loader2, Check, FlaskConical, Disc, Sparkles, UserPlus, BookOpen, MapPin, History, Bookmark } from "lucide-react";
 import { useZonesData } from "@/components/guia/useZonesData";
 import { useGlobalSearchIndex } from "@/components/guia/useGlobalSearchIndex";
 import { usePokemonZSprites } from "@/components/guia/usePokemonZSprites";
@@ -27,7 +27,8 @@ const ZoneMapImageView = dynamic(
 );
 import { GuiaHeader } from "@/components/guia/guiaHeader";
 import { NextImportantBattle } from "@/components/guia/nextImportantBattle";
-import type { Zone } from "@/components/guia/types";
+import type { Zone, WildPokemon } from "@/components/guia/types";
+import { capturarParaBuilder } from "./capturarParaBuilder";
 import { COLLECTION_TOTALS } from "@/components/guia/collectionTotals";
 import { nombreZona, sinSufijoOpcional } from "@/components/guia/formato";
 import { ChipOpcional } from "@/components/guia/zona/opcional";
@@ -37,6 +38,7 @@ import { activeZoneCodec } from "./progressIdentity";
 import { ListaPendientes } from "./listaPendientes";
 import { CapturasNuzlocke, useCapturasNuzlocke } from "./capturasNuzlocke";
 import { FilterCheckbox } from "@/components/shared/booleanControls";
+import { Toast } from "@/components/shared/Toast";
 import { usePendientes } from "./usePendientes";
 import { useGuideCollections } from "./useGuideCollections";
 import { codecTexto, usePreferenciaLocal } from "@/components/shared/preferenciaLocal";
@@ -84,8 +86,8 @@ function AvisoPorMarcar({ tipos }: { tipos: readonly PorMarcar[] }) {
   if (tipos.length === 0) return null;
   const detalle = tipos.map((tipo) => POR_MARCAR_LABEL[tipo]).join(", ");
   return (
-    <span title={detalle} className="shrink-0 rounded-md bg-amber-400/10 px-1.5 py-0.5 text-xs font-medium text-amber-200">
-      Por marcar<span className="sr-only"> {detalle}</span>
+    <span title={detalle} role="img" aria-label={`Pendientes: ${detalle}`} className="shrink-0 text-amber-300">
+      <Bookmark size={16} aria-hidden="true" />
     </span>
   );
 }
@@ -289,6 +291,38 @@ export default function GuiaPage() {
   const [activeFilters, setActiveFilters] = useState<Set<CollectionFilterKey>>(new Set());
   const [soloVisitadasIncompletas, setSoloVisitadasIncompletas] = useState(false);
   const nuzlocke = useCapturasNuzlocke();
+  const [capturando, setCapturando] = useState(false);
+  const capturaEnCurso = useRef(false);
+  const [mensajeCaptura, setMensajeCaptura] = useState("");
+  function estadoCaptura(index: number) {
+    const lugar = lugarQueContiene(zones, index);
+    return lugar ? nuzlocke.estados.get(lugar.clave) : undefined;
+  }
+  async function capturarPokemon(pokemon: WildPokemon, index: number) {
+    if (capturaEnCurso.current || (nuzlocke.activo && estadoCaptura(index))) return;
+    capturaEnCurso.current = true;
+    setCapturando(true);
+    setMensajeCaptura("");
+    try {
+      const resultado = await capturarParaBuilder(pokemon);
+      const lugar = lugarQueContiene(zones, index);
+      if (nuzlocke.activo && lugar) nuzlocke.registrar(lugar.clave, "capturado", pokemon.nombre);
+      setMensajeCaptura(resultado === "agregado"
+        ? `${pokemon.nombre} añadido al Builder.`
+        : nuzlocke.activo ? "Equipo completo · Captura Nuzlocke registrada." : "Equipo completo · Libera un hueco para añadirlo.");
+    } catch (error) {
+      setMensajeCaptura(error instanceof Error ? error.message : "No se pudo añadir la captura. Inténtalo de nuevo.");
+    } finally {
+      capturaEnCurso.current = false;
+      setCapturando(false);
+    }
+  }
+  function perderCaptura(index: number) {
+    const lugar = lugarQueContiene(zones, index);
+    if (!nuzlocke.activo || !lugar || capturaEnCurso.current || estadoCaptura(index)) return;
+    nuzlocke.registrar(lugar.clave, "perdido");
+    setMensajeCaptura(`Captura perdida en ${lugar.nombre}.`);
+  }
   const lugares = useMemo(() => resolverLugares(zones), [zones]);
   const pendientesGuardados = new Set(pendientes.entries.map((entry) => entry.zonaId));
   const capturasPendientes = new Set(
@@ -297,18 +331,17 @@ export default function GuiaPage() {
       : [],
   );
   const porMarcar = zones.map((zona, index): PorMarcar[] => {
-    if (zona.arco || zona.separador || !isVisited(zona.id)) return [];
-    const tipos: PorMarcar[] = [];
+    const tipos: PorMarcar[] = pendientesGuardados.has(zona.id) ? ["guardados"] : [];
+    if (zona.arco || zona.separador || !isVisited(zona.id)) return tipos;
     const pagina = zona.pagina_alquimia;
     if (pagina?.presente && [pagina.descripcion, ...(pagina.adicionales ?? [])].some((_, i) => !collection.isPaginaChecked(index, i))) tipos.push("paginas");
     if (zona.mts.some((_, i) => !collection.isMtChecked(index, i))) tipos.push("mts");
     if (zona.nido_alfa && !collection.isNidoChecked(index)) tipos.push("nidos");
     if (zona.habitante_acrilico && !collection.isHabitanteChecked(index)) tipos.push("habitantes");
-    if (pendientesGuardados.has(zona.id)) tipos.push("guardados");
     if (capturasPendientes.has(index) && zona.pokemon_salvajes.length > 0) tipos.push("captura");
     return tipos;
   });
-  const coincidePendiente = (index: number) => porMarcar[index].some((tipo) =>
+  const coincidePendiente = (index: number) => isVisited(zones[index].id) && porMarcar[index].some((tipo) =>
     activeFilters.size === 0 || (tipo !== "guardados" && tipo !== "captura" && activeFilters.has(tipo))
   );
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
@@ -443,6 +476,7 @@ export default function GuiaPage() {
     // `pantalla-segura` (globals.css): laterales e inferior respetando la
     // muesca y la barra de gestos del móvil. El superior lo pone Tailwind.
     <div className="min-h-screen pantalla-segura pt-4 sm:pt-6 bg-linear-to-b from-slate-900 via-[#041229] to-[#031022] text-slate-100">
+      <Toast message={mensajeCaptura} onDismiss={setMensajeCaptura} />
       <div className="w-full">
         <GuiaHeader
           visitedCount={visitedCount}
@@ -628,6 +662,7 @@ export default function GuiaPage() {
                         }`}
                       >
                         <span className="flex min-w-0 items-center gap-1.5">
+                          <AvisoPorMarcar tipos={[...new Set(lugar.entradas.flatMap((i) => porMarcar[i]))]} />
                           <EtiquetaFila nombre={lugar.nombre} zone={fusionada} getSpriteUrl={getSpriteUrl} />
                           {/* Cuántas veces pasa la historia por aquí. Es lo que
                               explica que este sitio traiga más cosas de las que
@@ -643,7 +678,6 @@ export default function GuiaPage() {
                           {fusionada.opcional && <ChipOpcional />}
                         </span>
                         <span className="flex shrink-0 items-center gap-1.5">
-                          <AvisoPorMarcar tipos={[...new Set(lugar.entradas.flatMap((i) => porMarcar[i]))]} />
                           <ZoneBadgeDots zone={fusionada} visited={visitado} getItemSidebarCategory={getItemSidebarCategory} />
                         </span>
                       </button>
@@ -705,6 +739,7 @@ export default function GuiaPage() {
                       }`}
                     >
                       <span className="flex min-w-0 items-center gap-1.5">
+                        <AvisoPorMarcar tipos={porMarcar[index]} />
                         {/* Las zonas de dentro de un arco van sangradas con un
                             raíl a la izquierda, para que se lea la pertenencia
                             sin tener que repetir el nombre del arco en cada
@@ -714,7 +749,6 @@ export default function GuiaPage() {
                         {z.opcional && <ChipOpcional />}
                       </span>
                       <span className="flex shrink-0 items-center gap-1.5">
-                        <AvisoPorMarcar tipos={porMarcar[index]} />
                         <ZoneBadgeDots zone={z} visited={isVisited(z.id)} getItemSidebarCategory={getItemSidebarCategory} />
                       </span>
                     </button>
@@ -819,6 +853,13 @@ export default function GuiaPage() {
                       onToggleVisited={lugarActivo ? toggleLugarVisitado : toggleVisited}
                       collection={collection}
                       pendientes={pendientes}
+                      capturas={{
+                        activo: nuzlocke.activo,
+                        enCurso: capturando,
+                        estado: estadoCaptura,
+                        capturar: capturarPokemon,
+                        perder: perderCaptura,
+                      }}
                     />
                   </>
                 )}
