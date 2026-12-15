@@ -102,7 +102,7 @@ export function MonCard({
     ) : null;
 
   return (
-    <div className="flex gap-3 rounded-lg border border-slate-700/50 bg-slate-900/70 p-2.5">
+    <div className="flex min-w-0 gap-3 rounded-lg border border-slate-700/50 bg-slate-900/70 p-2.5">
       {/* Panel del sprite: ocupa todo el alto de la tarjeta, centrado — el foco
           visual pasa a ser el Pokémon, no un ícono chico al lado del nombre. */}
       <div className="flex w-16 shrink-0 items-center justify-center self-stretch rounded-md bg-slate-950/60 ring-1 ring-slate-700/40">
@@ -124,12 +124,12 @@ export function MonCard({
             {mon.condicion}
           </span>
         )}
-        <div className="flex items-baseline justify-between gap-2">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1">
           {/* El hover de stats va en TODOS los entrenadores, no solo en los
               importantes: la tarjeta es la misma y el dato sirve igual contra
               un campesino con un Gogoat que contra un Regente. */}
           <StatsHover stats={getSpeciesInfo(mon.especie, { spriteBase: mon.spriteBase })?.stats ?? null}>
-            <span className="truncate text-[13px] font-bold">{mon.especie}</span>
+            <span className="break-words text-[13px] font-bold">{mon.especie}</span>
           </StatsHover>
           <span className="shrink-0 rounded-md bg-violet-500/15 px-1.5 py-0.5 text-[13px] font-extrabold tabular-nums text-violet-300 ring-1 ring-violet-500/30">
             Nv. {mon.nivel}

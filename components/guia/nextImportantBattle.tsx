@@ -31,6 +31,7 @@ import { equipoSegunInicial, tieneRanuraCondicional, useStarterChoice } from "./
 import { nombreZona } from "./formato";
 import { getTrainerSpriteUrl } from "./trainerSprites";
 import type { PokeType } from "./typeChart";
+import styles from "./nextImportantBattle.module.css";
 
 // Nombres en español para los badges de tipo de esta sección — no hay
 // un helper de i18n de tipos disponible en la Guía (a diferencia del
@@ -90,6 +91,63 @@ const VEREDICTO_MOTIVO: Record<Veredicto, string> = {
   banquillo: "Ni ventaja de tipo ni riesgo: aquí no cambia nada.",
   peligro: "El rival le pega x4 y él no devuelve nada. Sacarlo es regalar un turno.",
 };
+
+function ResumenEquipo({ resumen, nombreAs }: {
+  resumen: ReturnType<typeof analizarEquipoContraRival>["resumen"];
+  nombreAs: string | null;
+}) {
+  return (
+    <section aria-label="Resumen de tu equipo" className="mt-3 overflow-hidden rounded-xl border border-slate-700/60 bg-slate-900/65">
+      {resumen.sinRespuesta.length > 0 && (
+        <div className="flex items-start gap-3 border-b border-amber-400/20 bg-amber-400/10 px-3.5 py-3">
+          <ShieldAlert aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-amber-300" />
+          <div>
+            <h3 className="text-sm font-semibold text-amber-200">Sin resistencia frente a sus ataques</h3>
+            <p className="mt-1 text-[13px] leading-relaxed text-slate-300">Nadie de tu equipo resiste <span className="font-semibold text-amber-200">{resumen.sinRespuesta.map((t) => TYPE_LABEL_ES[t]).join(", ")}</span>.</p>
+          </div>
+        </div>
+      )}
+      {resumen.debilidades.length > 0 && (
+        <div className="px-3.5 py-3">
+          <h3 className="mb-2 flex items-center gap-2 text-[13px] font-semibold text-slate-200"><ShieldAlert aria-hidden="true" className="size-4 text-rose-300" />Debilidades compartidas</h3>
+          <div className="flex flex-wrap gap-1.5">
+            {resumen.debilidades.map(({ tipo, cuantos, loTieneElRival }) => (
+              <span key={tipo} title={loTieneElRival ? "Este rival ataca de este tipo." : "Este rival no ataca de este tipo."}
+                className={`inline-flex items-center gap-1.5 rounded-md border px-2 py-1 text-xs font-medium ${loTieneElRival ? "border-rose-400/35 bg-rose-400/10 text-rose-200" : "border-slate-700 bg-slate-950/40 text-slate-400"}`}>
+                {loTieneElRival && <Skull aria-hidden="true" className="size-3" />}
+                {TYPE_LABEL_ES[tipo]} <span className="border-l border-current/20 pl-1.5 font-bold tabular-nums">×{cuantos}</span>
+              </span>
+            ))}
+          </div>
+        </div>
+      )}
+      {(resumen.statsFlojas.length > 0 || (nombreAs && resumen.masLentosQueAs > 0)) && (
+        <div className={`grid divide-y divide-slate-700/60 border-t border-slate-700/60 ${resumen.statsFlojas.length > 0 && nombreAs && resumen.masLentosQueAs > 0 ? "sm:grid-cols-2 sm:divide-x sm:divide-y-0" : ""}`}>
+          {resumen.statsFlojas.length > 0 && (
+            <div className="px-3.5 py-3">
+              <h3 className="flex items-center gap-2 text-[13px] font-semibold text-slate-200"><TrendingDown aria-hidden="true" className="size-4 text-sky-300" />Stats base más bajas</h3>
+              <div className="mt-2.5 flex flex-wrap gap-x-6 gap-y-2">
+                {resumen.statsFlojas.map((stat) => (
+                  <div key={stat.key}>
+                    <span className="block text-xl font-semibold tabular-nums text-slate-100"><span className="text-sm text-slate-500">~</span>{stat.avg}</span>
+                    <span className="text-xs text-slate-400">{stat.label}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+          {nombreAs && resumen.masLentosQueAs > 0 && (
+            <div className="px-3.5 py-3">
+              <h3 className="flex items-center gap-2 text-[13px] font-semibold text-slate-200"><ArrowUpNarrowWide aria-hidden="true" className="size-4 text-amber-300" />Velocidad base</h3>
+              <p className="mt-2.5 text-xl font-semibold tabular-nums text-slate-100">{resumen.masLentosQueAs}<span className="ml-1 text-sm font-normal text-slate-400">de {resumen.conStats}</span></p>
+              <p className="mt-0.5 text-xs leading-relaxed text-slate-400">Por debajo de <NombreAs nombre={nombreAs} /></p>
+            </div>
+          )}
+        </div>
+      )}
+    </section>
+  );
+}
 
 /**
  * El as del rival, nombrado y destacado. Antes ponía "el as" en gris, igual que
@@ -427,7 +485,7 @@ export function NextImportantBattle({
 
   return (
     <div
-      className={`relative mb-5 overflow-hidden rounded-2xl border border-red-500/30 bg-gradient-to-br from-red-950/40 via-slate-950/60 to-slate-950/60 transition-[padding] duration-200 ease-out motion-reduce:transition-none ${
+      className={`${styles.battle} relative mb-5 overflow-hidden rounded-2xl border border-red-500/30 bg-gradient-to-br from-red-950/40 via-slate-950/60 to-slate-950/60 transition-[padding] duration-200 ease-out motion-reduce:transition-none ${
         plegado ? "px-4 py-2.5" : "p-4"
       }`}
     >
@@ -571,7 +629,7 @@ export function NextImportantBattle({
           ranura que depende del inicial. */}
       {tieneRanuraCondicional(trainer.equipo) && <StarterPicker getSpriteUrl={getSpriteUrl} />}
 
-      <div className="flex items-stretch gap-3">
+      <div className={styles.roster}>
         {/* Sprite del entrenador — placeholder de prueba (mismo para
             todos) hasta tener una fuente real de sprites de
             entrenadores. Se estira (items-stretch del padre) para
@@ -581,7 +639,7 @@ export function NextImportantBattle({
             En los combates contra un Pokémon suelto no hay entrenador al que
             enseñarle la cara: se pone una calavera y la etiqueta "Jefe". */}
         <div
-          className={`flex w-24 shrink-0 flex-col items-center justify-center gap-1.5 rounded-xl border bg-slate-950/60 ${
+          className={`${styles.trainer} flex shrink-0 items-center justify-center gap-1.5 rounded-xl border bg-slate-950/60 ${
             esBoss ? "border-amber-500/25" : "border-red-500/20"
           }`}
         >
@@ -592,7 +650,7 @@ export function NextImportantBattle({
             <img
               src={spriteEntrenador}
               alt={trainer.nombre}
-              className="h-24 w-full object-contain [image-rendering:pixelated]"
+              className={`${styles.trainerSprite} object-contain [image-rendering:pixelated]`}
             />
           ) : (
             <span
@@ -612,7 +670,7 @@ export function NextImportantBattle({
           </span>
         </div>
 
-        <div className="grid flex-1 grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+        <div className={styles.cards}>
         {equipoSegunInicial(trainer.equipo, inicial).map((m, j) => (
           <MonCard key={`${m.especie}-${j}`} mon={m} getSpriteUrl={getSpriteUrl} variante="banner" />
         ))}
@@ -765,7 +823,7 @@ export function NextImportantBattle({
 
           {pestanaActiva === "equipo" && equipoAnalisis && (
             <>
-              <div className="grid grid-cols-1 items-stretch gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+              <div className={styles.cards}>
                 {equipoAnalisis.orden.map((a) => (
                   <TarjetaMiembro
                     key={a.miembro.indice}
@@ -776,71 +834,13 @@ export function NextImportantBattle({
                 ))}
               </div>
 
-              {/* ── El conjunto: lo que no se ve mirando a los seis por separado ── */}
-              <div className="mt-2.5 flex flex-col gap-1.5 border-t border-slate-800/70 pt-2.5 text-xs">
-                {equipoAnalisis.resumen.debilidades.length > 0 && (
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="flex items-center gap-1 text-slate-500">
-                      <ShieldAlert className="h-3 w-3 shrink-0" />
-                      Debilidades del equipo:
-                    </span>
-                    {equipoAnalisis.resumen.debilidades.map(({ tipo, cuantos, loTieneElRival }) => (
-                      <span
-                        key={tipo}
-                        title={
-                          loTieneElRival
-                            ? `${cuantos} de los tuyos reciben x2, y este rival ataca de ese tipo.`
-                            : `${cuantos} de los tuyos reciben x2, pero este rival no ataca de ese tipo.`
-                        }
-                        className={`flex items-center gap-1 rounded-full border px-1.5 py-0.5 font-semibold ${
-                          loTieneElRival
-                            ? "border-rose-400/40 bg-rose-400/15 text-rose-300"
-                            : "border-slate-700/60 bg-slate-800/40 text-slate-500"
-                        }`}
-                      >
-                        {TYPE_LABEL_ES[tipo]} ×{cuantos}
-                        {loTieneElRival && <Skull className="h-2.5 w-2.5" />}
-                      </span>
-                    ))}
-                  </div>
-                )}
-
-                {equipoAnalisis.resumen.sinRespuesta.length > 0 && (
-                  <div className="flex flex-wrap items-center gap-1 text-amber-300/80">
-                    <TrendingDown className="h-3 w-3 shrink-0" />
-                    <span>
-                      Nadie resiste{" "}
-                      {equipoAnalisis.resumen.sinRespuesta.map((t) => TYPE_LABEL_ES[t]).join(", ")} — y es
-                      con lo que pega.
-                    </span>
-                  </div>
-                )}
-
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-slate-500">
-                  {equipoAnalisis.resumen.statsFlojas.length > 0 && (
-                    <span className="flex items-center gap-1">
-                      <TrendingDown className="h-3 w-3 shrink-0" />
-                      Lo más flojo del equipo:{" "}
-                      {equipoAnalisis.resumen.statsFlojas
-                        .map((s) => `${s.label} (~${s.avg})`)
-                        .join(" y ")}
-                    </span>
-                  )}
-                  {rivalAnalysis?.ace && equipoAnalisis.resumen.masLentosQueAs > 0 && (
-                    <span className="flex items-center gap-1">
-                      {equipoAnalisis.resumen.masLentosQueAs} de los tuyos{" "}
-                      {equipoAnalisis.resumen.masLentosQueAs === 1 ? "es más lento" : "son más lentos"} que{" "}
-                      <NombreAs nombre={rivalAnalysis.ace.name} />
-                    </span>
-                  )}
-                </div>
-              </div>
+              <ResumenEquipo resumen={equipoAnalisis.resumen} nombreAs={rivalAnalysis?.ace?.name ?? null} />
             </>
           )}
 
           {pestanaActiva === "atrapar" && candidatePool && (
             <>
-          <div className="grid grid-cols-1 items-stretch gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+          <div className={styles.cards}>
             {candidatePool.candidates.map((c) => {
               // El protagonista de la tarjeta es la forma con la que vas a
               // pelear, no la que atrapas: los tipos y la puntuación ya son los
@@ -1008,7 +1008,7 @@ export function NextImportantBattle({
         </div>
       )}
 
-      {trainer.notas && <p className="mt-2.5 text-xs leading-snug text-slate-400">{trainer.notas}</p>}
+      {trainer.notas && <div className="mt-3 flex items-start gap-2 border-t border-slate-700/50 pt-3 text-[13px] leading-relaxed text-slate-300"><InfoIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-slate-500" /><p>{trainer.notas}</p></div>}
         </div>
       )}
     </div>

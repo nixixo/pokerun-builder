@@ -2547,6 +2547,20 @@ async function main() {
       disponibleDesde: "Cueva Lóbrega (Opcional)",
     });
   }
+  // Ruta 5 tiene dos tablas de hierba alta que suman 100% cada una.
+  // Espurr y Ditto aparecen en ambas. Conserva los dos hábitats.
+  const ruta5 = zonas.find((zona) => zona.zona === "Ruta 5");
+  if (!ruta5) throw new Error("No se encontró Ruta 5.");
+  const hierbaRuta5 = ruta5.pokemon_salvajes.filter((p) => p.metodo === "hierba alta");
+  const tablaZona1 = ["Lillipup", "Tinkatink", "Toxel", "Espurr", "Sunkern", "Sunflora", "Ditto"];
+  const tablaZona2 = ["Sandshrew", "Fletchinder", "Tangela", "Grubbin", "Espurr", "Ditto"];
+  const esperados = [...tablaZona1, ...tablaZona2];
+  if (hierbaRuta5.length !== esperados.length || hierbaRuta5.some((p, i) => p.nombre !== esperados[i])) {
+    throw new Error("Revisar las tablas de encuentros de las dos zonas de Ruta 5.");
+  }
+  hierbaRuta5.forEach((pokemon, i) => {
+    pokemon.metodo = i < tablaZona1.length ? "hierba alta - Zona 1" : "hierba alta - Zona 2";
+  });
   const requisitos = anotarRequisitos(zonas);
 
   informe({
