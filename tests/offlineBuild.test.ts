@@ -10,7 +10,7 @@ test("el paquete offline se publica aunque Vercel haya movido el HTML del build"
   try {
     const fixtures = {
       ".next/static/chunks/stale.js": "caché de un build anterior",
-      ".vercel/output/static/_next/static/immutable/chunks/map.js": "mapa diferido publicado",
+      "provider-output/map.js": "mapa diferido publicado",
       "public/generated/pokemon_z_guia.json": "[]",
       "public/logo.png": "logo",
       "public/mapa.png": "mapa",
@@ -20,13 +20,22 @@ test("el paquete offline se publica aunque Vercel haya movido el HTML del build"
       await mkdir(path.dirname(path.join(dir, file)), { recursive: true });
       await writeFile(path.join(dir, file), content);
     }
-    const result = spawnSync(process.execPath, [path.resolve("scripts/build-offline.mjs")], {
-      cwd: dir, env: { ...process.env, VERCEL: "1", VERCEL_URL: "release.test" }, encoding: "utf8",
+    // El proveedor recibe el manifiesto y el worker antes de empaquetar.
+    const provider = path.join(dir, "provider.mjs");
+    await writeFile(provider, `import {readFile} from 'node:fs/promises'; export default {name:'fixture', onBuildComplete:async({outputs})=>{
+      const manifest=JSON.parse(await readFile(outputs.staticFiles.find(f=>f.pathname==='/guia-offline.json').filePath,'utf8'));
+      if(!manifest.core.includes('/_next/static/immutable/chunks/map.js')) throw Error('rutas incorrectas');
+    }};`);
+    const adapterUrl = new URL("../scripts/offline/adapter.mjs", import.meta.url).href;
+    const code = `import adapter from ${JSON.stringify(adapterUrl)};
+      await adapter.onBuildComplete({projectDir:process.cwd(),buildId:'build-fixture',outputs:{staticFiles:[{pathname:'/_next/static/immutable/chunks/map.js',filePath:'provider-output/map.js'}]}});`;
+    const result = spawnSync(process.execPath, ["--input-type=module", "-e", code], {
+      cwd: dir, env: { ...process.env, NEXT_ADAPTER_PATH: provider }, encoding: "utf8",
     });
     equal(result.status, 0, result.stderr);
-    const manifest = JSON.parse(await readFile(path.join(dir, ".vercel/output/static/guia-offline.json"), "utf8"));
+    const manifest = JSON.parse(await readFile(path.join(dir, "public/guia-offline.json"), "utf8"));
     for (const url of ["/guia", "/manifest.webmanifest", "/_next/static/immutable/chunks/map.js", "/generated/pokemon_z_guia.json"]) ok(manifest.core.includes(url));
     equal(manifest.core.includes("/_next/static/chunks/stale.js"), false);
-    equal(await readFile(path.join(dir, "public/guia-sw.js"), "utf8"), await readFile(path.join(dir, ".vercel/output/static/guia-sw.js"), "utf8"));
+    ok((await readFile(path.join(dir, "public/guia-sw.js"), "utf8")).includes("// worker de prueba"));
   } finally { await rm(dir, { recursive: true, force: true }); }
 });

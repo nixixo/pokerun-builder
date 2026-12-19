@@ -1,7 +1,9 @@
 import type { NextConfig } from "next";
+import path from "node:path";
 
 const nextConfig: NextConfig = {
   reactCompiler: true,
+  adapterPath: process.env.NEXT_ADAPTER_PATH ? path.resolve("scripts/offline/adapter.mjs") : undefined,
   async headers() {
     return [{ source: "/guia-sw.js", headers: [
       { key: "Cache-Control", value: "no-cache, no-store, must-revalidate" },

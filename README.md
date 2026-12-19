@@ -177,6 +177,8 @@ requiere red y se ejecuta manualmente cuando hay que actualizar esos datos.
   datos y recursos locales. No copies esos archivos entre builds. Las descargas
   se versionan y una actualización fallida conserva la anterior. El Builder
   completo aún requiere conexión; las capturas desde la Guía sí se guardan offline.
+  En Vercel, `scripts/offline/adapter.mjs` conserva el adaptador del proveedor y
+  genera el paquete a partir de sus rutas definitivas antes de empaquetarlo.
 
 ---
 
