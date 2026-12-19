@@ -1,4 +1,4 @@
-import { readdir, readFile, writeFile, stat } from "node:fs/promises";
+import { readdir, readFile, writeFile, stat, mkdir, copyFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import path from "node:path";
 
@@ -13,8 +13,6 @@ const assets = [
   ...(await files(".next/static")).filter((f) => /\.(js|css|woff2?)$/.test(f)).map((file) => ({ file, url: `/_next/static/${path.relative(".next/static", file).replaceAll("\\", "/")}` })),
   ...(await files("public/generated")).map((file) => ({ file, url: `/${file.replaceAll("\\", "/").replace(/^public\//, "")}` })),
   ...["logo.png", "mapa.png"].map((name) => ({ file: `public/${name}`, url: `/${name}` })),
-  { file: ".next/server/app/guia.html", url: "/guia" },
-  { file: ".next/server/app/manifest.webmanifest.body", url: "/manifest.webmanifest" },
 ];
 const hash = createHash("sha256");
 let bytes = 0;
@@ -24,7 +22,20 @@ for (const asset of assets) {
 }
 const worker = await readFile("scripts/offline/service-worker.js", "utf8");
 hash.update(worker);
+// El adaptador de Vercel mueve las páginas de .next/server antes de postbuild.
+// Usa la identidad del build sin depender de su ubicación final en el proveedor.
+const buildId = await readFile(".next/BUILD_ID").catch((error) => {
+  if (error.code !== "ENOENT") throw error;
+  return process.env.VERCEL_URL ?? new Date().toISOString();
+});
+hash.update(buildId);
 const version = hash.digest("hex").slice(0, 20);
-await writeFile("public/guia-offline.json", JSON.stringify({ version, bytes, core: assets.map(({ url }) => url) }));
+const core = [...assets.map(({ url }) => url), "/guia", "/manifest.webmanifest"];
+await writeFile("public/guia-offline.json", JSON.stringify({ version, bytes, core }));
 await writeFile("public/guia-sw.js", `// Build ${version}\n${worker}`);
-console.log(`Guía offline: ${assets.length} archivos, ${(bytes / 1024 / 1024).toFixed(1)} MB, versión ${version}.`);
+if (process.env.VERCEL === "1") {
+  // onBuildComplete ya copió public/: añade los dos archivos que genera postbuild.
+  await mkdir(".vercel/output/static", { recursive: true });
+  for (const name of ["guia-offline.json", "guia-sw.js"]) await copyFile(`public/${name}`, `.vercel/output/static/${name}`);
+}
+console.log(`Guía offline: ${core.length} archivos, ${(bytes / 1024 / 1024).toFixed(1)} MB aprox., versión ${version}.`);
