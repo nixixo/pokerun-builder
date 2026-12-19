@@ -32,7 +32,7 @@ export function crearPendiente(
   };
 }
 
-function esPendiente(value: unknown): value is Pendiente {
+export function esPendiente(value: unknown): value is Pendiente {
   if (typeof value !== "object" || value === null) return false;
   const p = value as Partial<Pendiente>;
   return typeof p.id === "string" && typeof p.zonaId === "string" &&

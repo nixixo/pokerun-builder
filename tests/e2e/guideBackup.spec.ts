@@ -1,0 +1,42 @@
+import { test, expect } from "@playwright/test";
+
+test("exporta, valida y restaura progreso desde el diálogo sin perder datos al cancelar", async ({ page }) => {
+  await page.addInitScript(() => {
+    if (sessionStorage.getItem("backup-test-seeded")) return;
+    sessionStorage.setItem("backup-test-seeded", "1");
+    localStorage.setItem("guia:nuzlocke:activo:v1", "1");
+    localStorage.setItem("guia:nuzlocke:capturas:v1", JSON.stringify([["ruta 1", "capturado", "Pikachu"]]));
+    localStorage.setItem("pokemon-z-guia-inicial", "Chespin");
+  });
+  await page.goto("/guia");
+  await page.getByRole("button", { name: "Progreso", exact: true }).click();
+  const dialog = page.getByRole("dialog", { name: "Guardar o restaurar progreso" });
+  const downloadPromise = page.waitForEvent("download");
+  await dialog.getByRole("button", { name: "Exportar JSON" }).click();
+  const download = await downloadPromise;
+  const stream = await download.createReadStream();
+  const chunks = [];
+  for await (const chunk of stream!) chunks.push(chunk);
+  const copia = JSON.parse(Buffer.concat(chunks).toString());
+  expect(copia.progreso.capturasNuzlocke).toEqual([["ruta 1", "capturado", "Pikachu"]]);
+  const input = dialog.getByLabel("Archivo de progreso");
+  await input.setInputFiles({ name: "invalido.json", mimeType: "application/json", buffer: Buffer.from('{}') });
+  await expect(dialog.getByRole("alert")).toBeVisible();
+  copia.progreso.inicial = "Froakie";
+  copia.progreso.capturasNuzlocke = [["ruta 1", "perdido"]];
+  const archivo = { name: "progreso.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(copia)) };
+  await input.setInputFiles(archivo);
+  await dialog.getByRole("button", { name: "Cancelar", exact: true }).click();
+  expect(await page.evaluate(() => localStorage.getItem("pokemon-z-guia-inicial"))).toBe("Chespin");
+  await input.setInputFiles(archivo);
+  await dialog.getByRole("button", { name: "Restaurar progreso" }).click();
+  await expect(dialog.getByRole("status")).toContainText("importado y guardado");
+  expect(await page.evaluate(() => localStorage.getItem("pokemon-z-guia-inicial"))).toBe("Froakie");
+  await dialog.getByRole("button", { name: "Cerrar", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Progreso", exact: true })).toBeFocused();
+  await page.reload();
+  expect(await page.evaluate(() => localStorage.getItem("guia:nuzlocke:capturas:v1"))).toBe(JSON.stringify([["ruta 1", "perdido"]]));
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByRole("button", { name: "Progreso", exact: true }).click();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});

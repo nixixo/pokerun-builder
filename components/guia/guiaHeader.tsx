@@ -20,6 +20,7 @@ import { ArrowLeft, List, Map as MapIcon, BookOpen, Sparkles, Users, Disc3, Egg,
 import { POKEDEX_KEY } from "../team-builder/utils/constants";
 
 import { COLLECTION_TOTALS } from "./collectionTotals";
+import { ProgresoTransfer } from "./progresoTransfer";
 
 export function GuiaHeader({
   visitedCount,
@@ -166,6 +167,8 @@ export function GuiaHeader({
           </Link>
         </div>
       </div>
+
+      <div className="mb-3 flex justify-end"><ProgresoTransfer /></div>
 
       {/* Hero block — idéntico en técnica decorativa al de BuilderHeader */}
       <div className="relative overflow-hidden rounded-2xl border border-slate-700/50 bg-gradient-to-br from-slate-900 via-[#050f1f] to-[#03091a] px-4 py-3 sm:px-8 sm:py-4 shadow-xl shadow-black/40">

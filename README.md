@@ -160,6 +160,11 @@ requiere red y se ejecuta manualmente cuando hay que actualizar esos datos.
   la localidad, incluso si el equipo está completo.
 - Los nombres de zona se arreglan solo para mostrar (`components/guia/formato.ts`);
   el dato queda como está porque es la clave de media docena de tablas.
+- **Progreso**, en la cabecera de la Guía, exporta una copia JSON de zonas visitadas,
+  colecciones, pendientes, capturas Nuzlocke, inicial y preferencias. Para trasladarla
+  a otro navegador, usa **Importar JSON** y confirma **Restaurar progreso**.
+  La restauración sustituye el progreso de la Guía; el equipo del Builder usa su
+  propia exportación. Los archivos se validan antes de modificar el progreso.
 
 ---
 
