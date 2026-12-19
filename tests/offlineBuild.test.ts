@@ -9,7 +9,8 @@ test("el paquete offline se publica aunque Vercel haya movido el HTML del build"
   const dir = await mkdtemp(path.join(tmpdir(), "pokerun-offline-build-"));
   try {
     const fixtures = {
-      ".next/static/chunks/map.js": "mapa diferido",
+      ".next/static/chunks/stale.js": "caché de un build anterior",
+      ".vercel/output/static/_next/static/immutable/chunks/map.js": "mapa diferido publicado",
       "public/generated/pokemon_z_guia.json": "[]",
       "public/logo.png": "logo",
       "public/mapa.png": "mapa",
@@ -24,7 +25,8 @@ test("el paquete offline se publica aunque Vercel haya movido el HTML del build"
     });
     equal(result.status, 0, result.stderr);
     const manifest = JSON.parse(await readFile(path.join(dir, ".vercel/output/static/guia-offline.json"), "utf8"));
-    for (const url of ["/guia", "/manifest.webmanifest", "/_next/static/chunks/map.js", "/generated/pokemon_z_guia.json"]) ok(manifest.core.includes(url));
+    for (const url of ["/guia", "/manifest.webmanifest", "/_next/static/immutable/chunks/map.js", "/generated/pokemon_z_guia.json"]) ok(manifest.core.includes(url));
+    equal(manifest.core.includes("/_next/static/chunks/stale.js"), false);
     equal(await readFile(path.join(dir, "public/guia-sw.js"), "utf8"), await readFile(path.join(dir, ".vercel/output/static/guia-sw.js"), "utf8"));
   } finally { await rm(dir, { recursive: true, force: true }); }
 });

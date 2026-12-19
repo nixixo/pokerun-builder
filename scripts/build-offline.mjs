@@ -9,8 +9,11 @@ async function files(dir) {
 
 // Incluye los chunks diferidos: mapa, búsquedas y paneles deben abrirse aunque
 // nunca se hayan visitado antes de desconectar el teléfono.
+// Vercel publica sus archivos con rutas immutable y puede conservar chunks de
+// builds anteriores en .next/static. Indiza la salida que realmente se sirve.
+const staticDirectory = process.env.VERCEL === "1" ? ".vercel/output/static/_next/static" : ".next/static";
 const assets = [
-  ...(await files(".next/static")).filter((f) => /\.(js|css|woff2?)$/.test(f)).map((file) => ({ file, url: `/_next/static/${path.relative(".next/static", file).replaceAll("\\", "/")}` })),
+  ...(await files(staticDirectory)).filter((f) => /\.(js|css|woff2?)$/.test(f)).map((file) => ({ file, url: `/_next/static/${path.relative(staticDirectory, file).replaceAll("\\", "/")}` })),
   ...(await files("public/generated")).map((file) => ({ file, url: `/${file.replaceAll("\\", "/").replace(/^public\//, "")}` })),
   ...["logo.png", "mapa.png"].map((name) => ({ file: `public/${name}`, url: `/${name}` })),
 ];
