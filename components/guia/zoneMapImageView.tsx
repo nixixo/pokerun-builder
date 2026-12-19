@@ -173,6 +173,7 @@ export function ZoneMapImageView({
       >
         <Image
           src="/mapa.png"
+          unoptimized
           alt="Mapa de Pokémon Z"
           width={480}
           height={320}

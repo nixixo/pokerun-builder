@@ -21,6 +21,7 @@ import { POKEDEX_KEY } from "../team-builder/utils/constants";
 
 import { COLLECTION_TOTALS } from "./collectionTotals";
 import { ProgresoTransfer } from "./progresoTransfer";
+import { OfflineGuia } from "./offlineGuia";
 
 export function GuiaHeader({
   visitedCount,
@@ -97,6 +98,7 @@ export function GuiaHeader({
         <div className="flex items-center gap-2 shrink-0">
           <Image
             src="/logo.png"
+            unoptimized
             alt="Pokerun Builder"
             width={512}
             height={512}
@@ -168,7 +170,7 @@ export function GuiaHeader({
         </div>
       </div>
 
-      <div className="mb-3 flex justify-end"><ProgresoTransfer /></div>
+      <div className="mb-3 flex flex-wrap justify-end gap-2"><OfflineGuia /><ProgresoTransfer /></div>
 
       {/* Hero block — idéntico en técnica decorativa al de BuilderHeader */}
       <div className="relative overflow-hidden rounded-2xl border border-slate-700/50 bg-gradient-to-br from-slate-900 via-[#050f1f] to-[#03091a] px-4 py-3 sm:px-8 sm:py-4 shadow-xl shadow-black/40">

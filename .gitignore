@@ -42,6 +42,8 @@ next-env.d.ts
 
 # datos derivados de data-src/ — los regenera `npm run build` (prebuild)
 /public/generated/
+/public/guia-offline.json
+/public/guia-sw.js
 
 # Configuración local de Claude Code
 /.claude/

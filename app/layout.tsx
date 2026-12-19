@@ -16,6 +16,8 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "Pokerun Builder",
   description: "¡Crea tu equipo y balancealo para tu run de Pokemon!",
+  appleWebApp: { capable: true, title: "PokéRun Guía", statusBarStyle: "black-translucent" },
+  icons: { apple: "/logo.png" },
 };
 
 /**

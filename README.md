@@ -165,6 +165,18 @@ requiere red y se ejecuta manualmente cuando hay que actualizar esos datos.
   a otro navegador, usa **Importar JSON** y confirma **Restaurar progreso**.
   La restauración sustituye el progreso de la Guía; el equipo del Builder usa su
   propia exportación. Los archivos se validan antes de modificar el progreso.
+- **Sin conexión**, junto a Progreso, descarga la Guía y el mapa. Después permite
+  descargar o reintentar los sprites. La Guía descargada se abre desde `/guia`
+  incluso sin red; búsquedas, colecciones, pendientes y capturas siguen funcionando.
+  Puede instalarse desde el navegador o añadirse a la pantalla de inicio de iPhone.
+  La descarga pertenece a ese navegador y puede ser eliminada por el sistema:
+  conserva también tu respaldo JSON del progreso.
+- El modo offline requiere HTTPS (o localhost) y un build de producción:
+  `npm run build` genera `public/guia-offline.json` y `public/guia-sw.js` en
+  `postbuild`. El manifiesto incluye todos los chunks, incluidos los diferidos,
+  datos y recursos locales. No copies esos archivos entre builds. Las descargas
+  se versionan y una actualización fallida conserva la anterior. El Builder
+  completo aún requiere conexión; las capturas desde la Guía sí se guardan offline.
 
 ---
 

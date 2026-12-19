@@ -1,0 +1,127 @@
+import { useEffect, useRef, useState } from "react";
+import { Download, WifiOff, X } from "lucide-react";
+import { Modal } from "../shared/Modal";
+import { imagenesGuia } from "./offlineImages";
+
+type Estado = { ready: boolean; version?: string; images?: number; totalImages?: number };
+type Avance = { done: number; total: number; failed?: number };
+type Instalacion = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> };
+const boton = "inline-flex items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-slate-200 hover:border-sky-500 hover:text-sky-300 focus-visible:outline-2 focus-visible:outline-sky-400 disabled:opacity-50 disabled:cursor-wait";
+
+function pedir(worker: ServiceWorker, command: string, onProgress?: (value: Avance) => void, urls?: string[]): Promise<Estado> {
+  return new Promise((resolve, reject) => {
+    const channel = new MessageChannel();
+    // Si el sistema mata una descarga en segundo plano, permite reintentar.
+    let timeout: ReturnType<typeof setTimeout>;
+    const terminar = () => { clearTimeout(timeout); channel.port1.close(); };
+    const renovar = () => { clearTimeout(timeout); timeout = setTimeout(() => { terminar(); reject(new Error("La descarga se interrumpió. Mantén la Guía abierta y vuelve a intentarlo.")); }, 60000); };
+    channel.port1.onmessage = ({ data }) => {
+      renovar();
+      if (data.type === "progress") onProgress?.(data);
+      else if (data.type === "done") { terminar(); resolve(data.result); }
+      else if (data.type === "error") { terminar(); reject(new Error(data.message)); }
+    };
+    renovar();
+    worker.postMessage({ command, urls }, [channel.port2]);
+  });
+}
+
+export function OfflineGuia() {
+  const [abierto, setAbierto] = useState(false);
+  const [estado, setEstado] = useState<Estado>({ ready: false });
+  const [latest, setLatest] = useState<{ version: string; bytes: number } | null>(null);
+  const [preparado, setPreparado] = useState(false);
+  const [online, setOnline] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const [avance, setAvance] = useState<Avance | null>(null);
+  const [error, setError] = useState("");
+  const [mensaje, setMensaje] = useState("");
+  const [recargar, setRecargar] = useState(false);
+  const [install, setInstall] = useState<Instalacion | null>(null);
+  const worker = useRef<ServiceWorker | null>(null);
+
+  useEffect(() => {
+    let alive = true;
+    const conexion = () => setOnline(navigator.onLine);
+    const instalable = (event: Event) => { event.preventDefault(); setInstall(event as Instalacion); };
+    conexion();
+    window.addEventListener("online", conexion);
+    window.addEventListener("offline", conexion);
+    window.addEventListener("beforeinstallprompt", instalable);
+    if (process.env.NODE_ENV === "production" && "serviceWorker" in navigator && window.isSecureContext) {
+      void (async () => {
+        const registered = await navigator.serviceWorker.register("/guia-sw.js", { scope: "/", updateViaCache: "none" });
+        const installing = registered.installing ?? registered.waiting;
+        if (installing && installing.state !== "activated") await new Promise<void>((resolve, reject) => {
+          const timeout = setTimeout(() => { installing.removeEventListener("statechange", changed); reject(new Error("No se pudo activar la descarga.")); }, 20000);
+          function changed() {
+            if (installing!.state === "activated" || installing!.state === "redundant") {
+              clearTimeout(timeout); installing!.removeEventListener("statechange", changed); resolve();
+            }
+          }
+          installing.addEventListener("statechange", changed);
+          changed();
+        });
+        const registration = await navigator.serviceWorker.ready;
+        if (!alive || !registration.active) return;
+        worker.current = registration.active;
+        const result = await pedir(registration.active, "status");
+        if (alive) { setEstado(result); setPreparado(true); }
+      })().catch(() => { if (alive) setError("No se pudo preparar el modo sin conexión. Recarga con conexión para reintentarlo."); });
+      void fetch("/guia-offline.json", { cache: "no-store" }).then((r) => r.ok ? r.json() : null).then((value) => { if (alive) setLatest(value); }).catch(() => {});
+    }
+    return () => {
+      alive = false;
+      window.removeEventListener("online", conexion);
+      window.removeEventListener("offline", conexion);
+      window.removeEventListener("beforeinstallprompt", instalable);
+    };
+  }, []);
+
+  async function ejecutar(command: "download" | "images" | "remove") {
+    if (!worker.current) return;
+    setBusy(true); setError(""); setMensaje(""); setAvance(null);
+    try {
+      worker.current = (await navigator.serviceWorker.ready).active ?? worker.current;
+      if (command === "download") {
+        // Es una petición; el navegador puede denegar almacenamiento persistente.
+        await navigator.storage?.persist?.().catch(() => false);
+      }
+      const urls = command === "images" ? await imagenesGuia() : undefined;
+      const result = await pedir(worker.current, command, setAvance, urls);
+      setEstado(result);
+      if (command === "download") { setMensaje("Guía y mapa descargados. Ya puedes abrirlos sin internet."); setRecargar(true); }
+      else if (command === "images") setMensaje(result.images === result.totalImages ? "Imágenes descargadas para usar sin conexión." : `Se guardaron ${result.images} de ${result.totalImages} imágenes. Puedes reintentar las que faltan.`);
+      else { setMensaje("Descarga eliminada. Tu progreso se conserva."); setRecargar(false); }
+    } catch (e) { setError(e instanceof Error ? e.message : "No se pudo completar la descarga."); }
+    finally { setBusy(false); setAvance(null); }
+  }
+  const actualizacion = estado.ready && latest && estado.version !== latest.version;
+  return <>
+    <button type="button" className={`${boton} rounded-full text-xs`} onClick={() => setAbierto(true)}><WifiOff className="size-4" />Sin conexión{estado.ready && <span className="text-emerald-300" aria-label="Descargada">✓</span>}</button>
+    {abierto && <Modal label="Guía sin conexión" onClose={() => { if (!busy) setAbierto(false); }} className="flex items-center justify-center bg-slate-950/80 p-4">
+      <div className="max-h-full w-full max-w-lg overflow-y-auto rounded-2xl border border-slate-700 bg-slate-950 p-5 shadow-xl">
+        <div className="flex items-start justify-between gap-3"><h2 className="text-lg font-bold text-slate-100">Guía sin conexión</h2><button type="button" className={boton} disabled={busy} onClick={() => setAbierto(false)} aria-label="Cerrar"><X className="size-4" /></button></div>
+        <p className="mt-3 text-sm leading-relaxed text-slate-300">Descarga la Guía completa para navegar, buscar, consultar el mapa y marcar progreso sin internet. Mantén esta ventana abierta hasta terminar.</p>
+        <p className="mt-3 text-sm font-semibold text-emerald-300">{estado.ready ? "Guía y mapa disponibles sin conexión ✓" : "La Guía aún no está descargada."}</p>
+        {!online && <p className="mt-2 text-sm text-amber-200">Estás sin conexión.{estado.ready ? " Puedes seguir usando tu copia descargada." : " Necesitas conexión para la primera descarga."}</p>}
+        {actualizacion && <p className="mt-2 text-sm text-sky-300">Hay una actualización disponible. Se conservará tu progreso.</p>}
+        {process.env.NODE_ENV !== "production" && <p className="mt-2 text-sm text-amber-200">El modo sin conexión se habilita en la versión de producción.</p>}
+        <div className="mt-4 flex flex-wrap gap-2">
+          <button type="button" className={boton} disabled={!preparado || !online || busy} onClick={() => void ejecutar("download")}><Download className="size-4" />{estado.ready ? "Actualizar descarga" : "Descargar Guía"}{latest && ` · ${(latest.bytes / 1024 / 1024).toFixed(1)} MB`}</button>
+          {estado.ready && <button type="button" className={boton} disabled={!online || busy} onClick={() => void ejecutar("images")}>Descargar / reintentar imágenes</button>}
+        </div>
+        {estado.ready && <p className="mt-2 text-xs leading-relaxed text-slate-400">Los sprites de Pokémon, objetos y entrenadores se descargan por separado. Son muchas imágenes; puedes usar Wi-Fi. Guardadas: {estado.images ?? 0}{estado.totalImages ? ` / ${estado.totalImages}` : ""}.</p>}
+        {busy && <div className="mt-4" role="status"><p className="text-sm text-sky-300">{avance ? `Descargando ${avance.done} de ${avance.total}…` : "Preparando descarga…"}</p><progress aria-label="Descarga de la Guía" className="mt-2 h-2 w-full accent-sky-400" value={avance?.done ?? 0} max={avance?.total || 1} /></div>}
+        {error && <p role="alert" className="mt-3 text-sm text-rose-300">{error}</p>}
+        {mensaje && <p role="status" className="mt-3 text-sm text-emerald-300">{mensaje}</p>}
+        {recargar && <button type="button" disabled={busy} className={`${boton} mt-3`} onClick={() => window.location.reload()}>Abrir versión descargada</button>}
+        <div className="mt-5 border-t border-slate-700 pt-4 text-sm text-slate-300">
+          {install ? <button type="button" className={boton} onClick={() => { void install.prompt().then(() => install.userChoice).catch(() => setError("Usa el menú del navegador para instalar la Guía.")).finally(() => setInstall(null)); }}>Instalar en este dispositivo</button> : <p>Para añadirla a la pantalla de inicio: usa «Instalar aplicación» en el menú del navegador. En iPhone: Compartir → Añadir a pantalla de inicio.</p>}
+          <p className="mt-2 text-xs leading-relaxed text-slate-400">Este modo cubre la Guía. La descarga se guarda en este navegador; el sistema puede liberar espacio. Conserva una copia de tu progreso desde «Progreso → Exportar JSON».</p>
+          {estado.ready && <button type="button" className={`${boton} mt-3`} disabled={busy} onClick={() => void ejecutar("remove")}>Eliminar descarga</button>}
+        </div>
+      </div>
+    </Modal>}
+  </>;
+}
