@@ -26,7 +26,7 @@ export function BotonPendiente({ entry, actions }: { entry: Pendiente; actions: 
 
 export function ListaPendientes({ entries, onNavigate, onRemove, getSpriteUrl }: {
   entries: Pendiente[];
-  onNavigate: (zoneId: string) => void;
+  onNavigate: (zoneId: string, tipo?: Pendiente["tipo"]) => void;
   onRemove: (id: string) => void;
   getSpriteUrl: (species: string) => string | null;
 }) {
@@ -68,7 +68,7 @@ export function ListaPendientes({ entries, onNavigate, onRemove, getSpriteUrl }:
                     )}
                   </div>
                   <div className="mt-auto flex flex-wrap gap-2 pt-2">
-                    <button type="button" onClick={() => onNavigate(entry.zonaId)} aria-label={`Ir a la zona de ${entry.nombre}`}
+                    <button type="button" onClick={() => onNavigate(entry.zonaId, entry.tipo)} aria-label={`Ir a la zona de ${entry.nombre}`}
                       className="inline-flex min-h-8 items-center gap-1.5 rounded-md border border-slate-700 px-2 text-xs text-sky-200 hover:border-sky-400">
                       <MapPin size={14} aria-hidden="true" /> Ir a la zona
                     </button>

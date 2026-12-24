@@ -49,7 +49,7 @@ export function GlobalSearch({
   onSelect,
 }: {
   onSearch: (query: string) => SearchHit[];
-  onSelect: (zoneIndex: number) => void;
+  onSelect: (zoneIndex: number, kind?: SearchHit["kind"]) => void;
 }) {
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
@@ -94,7 +94,7 @@ export function GlobalSearch({
                 key={hit.key}
                 type="button"
                 onClick={() => {
-                  onSelect(hit.zoneIndex);
+                  onSelect(hit.zoneIndex, hit.kind);
                   setOpen(false);
                 }}
                 className="flex w-full items-start gap-2.5 rounded-lg px-2.5 py-2 text-left transition hover:bg-slate-800/60"

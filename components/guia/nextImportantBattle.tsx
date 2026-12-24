@@ -32,6 +32,7 @@ import { nombreZona } from "./formato";
 import { getTrainerSpriteUrl } from "./trainerSprites";
 import type { PokeType } from "./typeChart";
 import styles from "./nextImportantBattle.module.css";
+import { useMobile } from "../shared/useMobile";
 
 // Nombres en español para los badges de tipo de esta sección — no hay
 // un helper de i18n de tipos disponible en la Guía (a diferencia del
@@ -347,6 +348,8 @@ export function NextImportantBattle({
 }) {
   const encontrado = findNextImportantBattle(zones, activeIndex);
   const [colapsado, setColapsado] = usePreferenciaLocal(LS_KEY_COLAPSO, false, codecBooleano);
+  const mobile = useMobile();
+  const [mobileExpanded, setMobileExpanded] = useState<string | null>(null);
   const { inicial } = useStarterChoice();
 
   // Cuál de las batallas importantes de la zona se está mostrando. Vuelve a la
@@ -471,11 +474,10 @@ export function NextImportantBattle({
   const hayVarias = importantes.length > 1;
   const siguienteBatalla = importantes[indiceActual + 1];
 
-  // Plegado: la ficha entera ocupa media pantalla y estorba cuando solo quieres
-  // leer la zona. Se puede plegar y la preferencia se recuerda, PERO cuando el
-  // combate es de la zona que estás mirando se despliega igual: es justo el
-  // momento en que hace falta.
-  const plegado = colapsado && !enEstaZona;
+  // En móvil empieza resumido y se abre por batalla. En escritorio se conserva
+  // la preferencia anterior y el combate de esta zona se muestra completo.
+  const battleKey = `${zone.id}:${indiceActual}`;
+  const plegado = mobile ? mobileExpanded !== battleKey : colapsado && !enEstaZona;
 
   const hayCandidatos = Boolean(candidatePool && candidatePool.candidates.length > 0);
   const hayEquipo = Boolean(equipoAnalisis && equipoAnalisis.orden.length > 0);
@@ -600,12 +602,11 @@ export function NextImportantBattle({
           {!enEstaZona && <ChevronRight className="h-3 w-3" />}
         </button>
 
-          {/* En la zona del combate no se ofrece plegar: es cuando hace falta
-              tenerlo delante, y ocultarlo sería justo lo contrario. */}
-          {!enEstaZona && (
+          {/* En móvil también se puede plegar el combate de esta zona. */}
+          {(!enEstaZona || mobile) && (
             <button
               type="button"
-              onClick={alternarColapso}
+              onClick={() => mobile ? setMobileExpanded(plegado ? battleKey : null) : alternarColapso()}
               title={plegado ? "Mostrar la ficha completa" : "Plegar la ficha"}
               aria-expanded={!plegado}
               className="flex items-center gap-1 rounded-full border border-slate-700/60 bg-slate-900/60 px-2 py-1.5 text-[13px] font-semibold text-slate-400 transition hover:border-slate-500 hover:text-slate-200"

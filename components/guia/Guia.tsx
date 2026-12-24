@@ -12,6 +12,7 @@ import { useItemSprites } from "@/components/guia/useItemSprites";
 import { useZoneProgress } from "@/components/guia/useZoneProgress";
 import { GlobalSearch } from "@/components/guia/globalSearch";
 import { ZoneDetail } from "@/components/guia/zoneDetail";
+import { categoriaBusqueda, type SectionRequest } from "./zona/zoneSections";
 // La vista de mapa arrastra la librería `motion` (~45 KB) y solo se muestra
 // cuando el usuario cambia a view === "mapa", así que se carga bajo demanda.
 const ZoneMapImageView = dynamic(
@@ -281,6 +282,7 @@ export default function GuiaPage() {
   const { collection, paginasProgress, mtsProgress, nidosProgress, habitantesProgress } = useGuideCollections(zones);
 
   const pendientes = usePendientes();
+  const [sectionRequest, setSectionRequest] = useState<SectionRequest | null>(null);
 
   const [search, setSearch] = useState("");
   const [activeZoneId, setActiveZoneId] = usePreferenciaLocal(`${LS_KEY_ZONE}:v2`, null, activeZoneCodec, LS_KEY_ZONE);
@@ -491,7 +493,10 @@ export default function GuiaPage() {
           }}
         >
           {!loading && !error && zones.length > 0 && (
-            <GlobalSearch onSearch={globalSearch} onSelect={irAZona} />
+            <GlobalSearch onSearch={globalSearch} onSelect={(index, kind) => {
+              irAZona(index);
+              setSectionRequest((previous) => ({ zoneId: zones[index].id, section: categoriaBusqueda(kind), sequence: (previous?.sequence ?? 0) + 1 }));
+            }} />
           )}
         </GuiaHeader>
 
@@ -499,10 +504,11 @@ export default function GuiaPage() {
           entries={pendientes.entries}
           getSpriteUrl={getSpriteUrl}
           onRemove={pendientes.remove}
-          onNavigate={(id) => {
+          onNavigate={(id, tipo) => {
             const index = zones.findIndex((zone) => zone.id === id);
             if (index < 0) return;
             irAZona(index);
+            setSectionRequest((previous) => ({ zoneId: id, section: tipo === "MT" ? "mts" : tipo === "Encuentro" ? "pokemon" : "objetos", sequence: (previous?.sequence ?? 0) + 1 }));
             setModo("historia");
             setView("lista");
             requestAnimationFrame(() => document.getElementById("guide-zone-detail")?.scrollIntoView());
@@ -815,6 +821,7 @@ export default function GuiaPage() {
                       onNavigate={irAZona}
                     />
                     <ZoneDetail
+                      sectionRequest={sectionRequest}
                       zone={zonaMostrada}
                       zones={zones}
                       zoneIndex={indiceMostrado}

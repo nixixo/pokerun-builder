@@ -170,12 +170,14 @@ test("la guía guarda un objeto pendiente y permite volver desde el mapa", async
   }));
   await page.goto("/guia");
   const bookmark = page.getByRole("button", { name: "Guardar pendiente: Superball (X3)", exact: true });
+  await page.getByRole("navigation", { name: "Contenido de esta zona" }).getByRole("button", { name: /^Objetos/ }).click();
   await expect(bookmark).toHaveAttribute("aria-pressed", "false");
   await bookmark.click();
   await expect(bookmark).toHaveAttribute("aria-pressed", "true");
   await page.getByRole("button", { name: "Guardar pendiente: Baya Aranja", exact: true }).click();
 
   await page.reload();
+  await page.getByRole("navigation", { name: "Contenido de esta zona" }).getByRole("button", { name: /^Objetos/ }).click();
   await expect(bookmark).toHaveAttribute("aria-pressed", "true");
   await page.getByRole("button", { name: "Mapa", exact: true }).click();
   const summary = page.locator("summary").filter({ hasText: "Pendientes" });

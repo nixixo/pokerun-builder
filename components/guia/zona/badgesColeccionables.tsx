@@ -49,7 +49,7 @@ export function BadgesColeccionables({
     <div className="mb-5 flex flex-wrap gap-2">
       {alquimia && (
         <div
-          className={`flex items-start gap-2 rounded-xl border px-3 py-2 text-[13px] leading-snug ${
+          className={`${alquimia.presente ? "flex" : "hidden md:flex"} items-start gap-2 rounded-xl border px-3 py-2 text-[13px] leading-snug ${
             alquimia.presente
               ? "border-fuchsia-500/30 bg-fuchsia-500/10 text-fuchsia-200"
               : "border-slate-700/50 bg-slate-950/40 text-slate-500"
@@ -164,7 +164,7 @@ export function BadgesColeccionables({
 
       {regalo && (
         <div
-          className={`flex items-start gap-2 rounded-xl border px-3 py-2 text-[13px] leading-snug ${
+          className={`${regalo.presente ? "flex" : "hidden md:flex"} items-start gap-2 rounded-xl border px-3 py-2 text-[13px] leading-snug ${
             regalo.presente
               ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-200"
               : "border-slate-700/50 bg-slate-950/40 text-slate-500"

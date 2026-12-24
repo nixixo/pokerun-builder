@@ -29,6 +29,7 @@ import {
   ArrowUpNarrowWide,
   CornerRightDown,
   History,
+  Package,
 } from "lucide-react";
 import type { Requisito, Zone, ZoneTrainer, WildPokemon } from "./types";
 import type { Origen, ZonaFusionada } from "./lugares";
@@ -59,6 +60,7 @@ import { crearPendiente, type AccionesPendientes } from "./usePendientes";
 import { SeccionObjetos } from "./zona/seccionObjetos";
 import { BadgesColeccionables } from "./zona/badgesColeccionables";
 import { BloqueCapturas, ChipOpcional } from "./zona/opcional";
+import { ZoneSections, ZoneSection, CompactDetails, type SectionRequest } from "./zona/zoneSections";
 
 /** Un destino de la navegación anterior/siguiente, ya resuelto por quien llama. */
 export type PasoNav = { nombre: string; ir: () => void };
@@ -115,6 +117,7 @@ export function ZoneDetail({
   collection,
   pendientes,
   capturas,
+  sectionRequest,
 }: {
   // Puede ser una entrada de la guía o un LUGAR entero ya fusionado. Lo segundo
   // trae `fusion`, que dice de qué entrada salió cada cosa.
@@ -139,6 +142,7 @@ export function ZoneDetail({
   // también las secciones.
   collection?: ProgresoColeccion;
   pendientes?: AccionesPendientes;
+  sectionRequest?: SectionRequest | null;
   capturas?: {
     activo: boolean;
     enCurso: boolean;
@@ -254,6 +258,12 @@ export function ZoneDetail({
   // con el que puedes plantarte aquí no es el mismo en cada vuelta.
   const tramoFinal = fusion ? tramoDe(fusion.entradas[fusion.entradas.length - 1]) : tramo;
   const maxCambia = tramoFinal.numero !== tramo.numero;
+  const savedObjects = zone.objetos.filter((item, i) => {
+    const o = origen(fusion?.objetos, i);
+    return pendientes?.isPending(crearPendiente(zones[o.zona], "Objeto", item.nombre, item.detalle, item.requisitos).id);
+  }).length;
+  const doneMachines = zone.mts.filter((_, i) => { const o = origen(fusion?.mts, i); return collection?.isMtChecked(o.zona, o.i); }).length;
+  const request = sectionRequest?.zoneId === zone.id ? sectionRequest : null;
 
   return (
     <>
@@ -386,6 +396,17 @@ export function ZoneDetail({
         pendientesDe={pendientesDe}
       />
 
+      <ZoneSections key={`${zone.id}-${fusion?.entradas.join(",") ?? "historia"}-${request?.sequence ?? 0}`} initial={request?.section} categories={[
+        { id: "pokemon", title: "Pokémon", icon: <Leaf className="size-4" />, color: "text-emerald-400", count: zone.pokemon_salvajes.length, progress: capturas?.activo && capturas.estado(zoneIndex) ? `Captura ${capturas.estado(zoneIndex) === "capturado" ? "registrada" : "perdida"}` : undefined },
+        { id: "objetos", title: "Objetos", icon: <Package className="size-4" />, color: "text-amber-300", count: zone.objetos.length, pending: savedObjects },
+        { id: "mts", title: "MTs", icon: <Disc className="size-4" />, color: "text-sky-300", count: zone.mts.length, progress: `${doneMachines}/${zone.mts.length} conseguidas` },
+        { id: "entrenadores", title: "Entrenadores", icon: <Swords className="size-4" />, color: "text-red-400", count: entrenadoresListados.length },
+        { id: "inicial", title: "Inicial del rival", icon: <Sparkles className="size-4" />, color: "text-sky-300", count: inicialesRival.length },
+        { id: "conversiones", title: "Conversiones", icon: <Repeat className="size-4" />, color: "text-violet-300", count: zone.conversiones?.length ?? 0 },
+        { id: "intercambios", title: "Intercambios", icon: <Repeat className="size-4" />, color: "text-violet-300", count: zone.intercambios.length },
+        { id: "notas", title: "Historia y notas", icon: <StickyNote className="size-4" />, color: "text-slate-300", count: zone.notas_generales.length },
+      ]}>
+      <ZoneSection id="pokemon" title="Pokémon salvajes">
       {/* Pokémon salvajes */}
       <div className="mb-6">
         <SectionHead icon={<Leaf className="h-3.5 w-3.5" />} color="text-emerald-400" title="Pokémon salvajes" count={zone.pokemon_salvajes.length} />
@@ -476,6 +497,7 @@ export function ZoneDetail({
                       diferencia entre atrapar un Gible que llega a Garchomp
                       antes del jefe y uno que se queda en Gabite: sin esto hay
                       que saberse los niveles de memoria. */}
+                  {(evo || p.drop || p.nota) && <CompactDetails>
                   {evo && (evo.alcanzables.length > 0 || evo.bloqueada || evo.porOtraVia.length > 0) && (
                     <div className="relative z-10 mb-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[12px] leading-snug">
                       <CornerRightDown className="h-2.5 w-2.5 shrink-0 text-sky-400/70" />
@@ -502,6 +524,7 @@ export function ZoneDetail({
                   )}
                   {p.drop && <p className="relative z-10 text-xs leading-snug text-slate-400">{p.drop}</p>}
                   {p.nota && <p className="relative z-10 mt-1 text-[13px] leading-snug text-slate-500">{p.nota}</p>}
+                  </CompactDetails>}
                   <div className="relative z-10">
                     {capturas && (
                       <button type="button"
@@ -525,7 +548,9 @@ export function ZoneDetail({
           <EmptyHint>Sin Pokémon salvajes registrados en esta zona.</EmptyHint>
         )}
       </div>
+      </ZoneSection>
 
+      <ZoneSection id="objetos" title="Objetos">
       <SeccionObjetos
         objetos={zone.objetos}
         zonaDe={(index) => zones[index]}
@@ -534,7 +559,9 @@ export function ZoneDetail({
         visitaDe={visitaDe}
         pendientesDe={pendientesDe}
       />
+      </ZoneSection>
 
+      <ZoneSection id="inicial" title="Inicial del rival">
       {/* Inicial del rival — depende del que elijas tú */}
       {inicialesRival.length > 0 && (
         <div className="mb-6">
@@ -553,6 +580,8 @@ export function ZoneDetail({
         </div>
       )}
 
+      </ZoneSection>
+      <ZoneSection id="conversiones" title="Conversiones">
       {/* Conversiones de especie que ofrece un NPC */}
       {zone.conversiones && zone.conversiones.length > 0 && (
         <div className="mb-6">
@@ -572,6 +601,8 @@ export function ZoneDetail({
         </div>
       )}
 
+      </ZoneSection>
+      <ZoneSection id="mts" title="MTs">
       {/* MTs */}
       {zone.mts.length > 0 && (
         <div className="mb-6">
@@ -617,6 +648,8 @@ export function ZoneDetail({
         </div>
       )}
 
+      </ZoneSection>
+      <ZoneSection id="entrenadores" title="Entrenadores">
       {/* Entrenadores — sin el que ya ocupa el banner de arriba */}
       {entrenadoresListados.length > 0 && (
         <div className="mb-6">
@@ -671,6 +704,8 @@ export function ZoneDetail({
         </div>
       )}
 
+      </ZoneSection>
+      <ZoneSection id="intercambios" title="Intercambios">
       {/* Intercambios */}
       {zone.intercambios.length > 0 && (
         <div className="mb-6">
@@ -685,6 +720,8 @@ export function ZoneDetail({
         </div>
       )}
 
+      </ZoneSection>
+      <ZoneSection id="notas" title="Historia y notas">
       {/* Notas generales */}
       {zone.notas_generales.length > 0 && (
         <div>
@@ -700,6 +737,8 @@ export function ZoneDetail({
         </div>
       )}
 
+      </ZoneSection>
+      </ZoneSections>
       {nav && (
         <div className="mt-6 border-t border-slate-800/70 pt-4">
           <ZoneNav anterior={nav.anterior} siguiente={nav.siguiente} />

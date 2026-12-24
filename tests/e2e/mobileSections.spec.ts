@@ -1,0 +1,51 @@
+import { test, expect } from "@playwright/test";
+
+test("las categorías móviles son exclusivas y conservan las marcas al redimensionar", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.route("https://**/*", (route) => route.abort());
+  await page.addInitScript(() => localStorage.setItem("guia:lastZoneIndex", "16"));
+  await page.goto("/guia");
+  const nav = page.getByRole("navigation", { name: "Contenido de esta zona" });
+  const pokemon = nav.getByRole("button", { name: /^Pokémon/ });
+  const objects = nav.getByRole("button", { name: /^Objetos/ });
+  const machines = nav.getByRole("button", { name: /^MTs/ });
+  await expect(pokemon).toHaveAttribute("aria-expanded", "false");
+  await expect(pokemon).toContainText("15 disponibles");
+  await expect(page.getByRole("button", { name: "Capturar Lillipup", exact: true })).toBeHidden();
+  await pokemon.click();
+  await expect(page.getByRole("button", { name: "Capturar Lillipup", exact: true })).toBeVisible();
+  const details = page.getByRole("region", { name: "Pokémon salvajes", exact: true }).locator("details").first();
+  await expect(details).not.toHaveAttribute("open");
+  await details.locator("summary").click();
+  await expect(details).toHaveAttribute("open");
+  await objects.click();
+  await expect(pokemon).toHaveAttribute("aria-expanded", "false");
+  await page.getByRole("button", { name: /^Guardar pendiente:/ }).first().click();
+  await expect(objects).toContainText("1 pendiente");
+  await machines.click();
+  const check = page.getByRole("region", { name: "MTs", exact: true }).getByRole("checkbox");
+  await check.locator("..").click();
+  await expect(machines).toContainText("1/1 conseguidas");
+  await page.getByRole("button", { name: "Cerrar MTs y volver a categorías", exact: true }).click();
+  await expect(machines).toBeFocused();
+  await expect(machines).toHaveAttribute("aria-expanded", "false");
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await expect(nav).toBeHidden();
+  await expect(check).toBeChecked();
+  await expect(page.getByRole("button", { name: "Capturar Lillipup", exact: true })).toBeVisible();
+  await page.setViewportSize({ width: 390, height: 844 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.screenshot({ path: "test-results/mobile-zone-categories.png" });
+});
+
+test("la búsqueda abre su categoría y el combate móvil se puede desplegar", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/guia");
+  const expand = page.getByRole("button", { name: "Ver", exact: true });
+  await expect(expand).toHaveAttribute("aria-expanded", "false");
+  await expand.click();
+  await expect(page.getByRole("button", { name: "Plegar", exact: true })).toHaveAttribute("aria-expanded", "true");
+  await page.getByRole("textbox", { name: "Buscar en toda la guía" }).fill("MT60");
+  await page.getByRole("button").filter({ hasText: "MT60" }).first().click();
+  await expect(page.getByRole("navigation", { name: "Contenido de esta zona" }).getByRole("button", { name: /^MTs/ })).toHaveAttribute("aria-expanded", "true");
+});
