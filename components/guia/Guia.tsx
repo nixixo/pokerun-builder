@@ -6,7 +6,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { Search, Loader2, Check, FlaskConical, Disc, Sparkles, UserPlus, BookOpen, MapPin, History, Bookmark } from "lucide-react";
 import { useZonesData } from "@/components/guia/useZonesData";
-import { useGlobalSearchIndex } from "@/components/guia/useGlobalSearchIndex";
+import { normalizarBusqueda, useGlobalSearchIndex } from "@/components/guia/useGlobalSearchIndex";
 import { usePokemonZSprites } from "@/components/guia/usePokemonZSprites";
 import { useItemSprites } from "@/components/guia/useItemSprites";
 import { useZoneProgress } from "@/components/guia/useZoneProgress";
@@ -34,7 +34,10 @@ import { COLLECTION_TOTALS } from "@/components/guia/collectionTotals";
 import { nombreZona, sinSufijoOpcional } from "@/components/guia/formato";
 import { ChipOpcional } from "@/components/guia/zona/opcional";
 import { ZoneSpriteImg } from "@/components/guia/zoneSpriteImage";
-import { fusionarLugar, lugarDeZona, lugarQueContiene, resolverLugares } from "@/components/guia/lugares";
+import { ajustarF3 } from "./regenteF3";
+import { visitasDeGuia } from "./visitas";
+
+import { fusionarLugar, lugarQueContiene, resolverLugares } from "@/components/guia/lugares";
 import { activeZoneCodec } from "./progressIdentity";
 import { ListaPendientes } from "./listaPendientes";
 import { CapturasNuzlocke, useCapturasNuzlocke } from "./capturasNuzlocke";
@@ -42,15 +45,15 @@ import { FilterCheckbox } from "@/components/shared/booleanControls";
 import { Toast } from "@/components/shared/Toast";
 import { usePendientes } from "./usePendientes";
 import { useGuideCollections } from "./useGuideCollections";
-import { codecTexto, usePreferenciaLocal } from "@/components/shared/preferenciaLocal";
+import { codecJson, codecTexto, usePreferenciaLocal } from "@/components/shared/preferenciaLocal";
 
 const LS_KEY_ZONE = "guia:lastZoneIndex";
 const LS_KEY_VIEW = "guia:lastView";
 const LS_KEY_MODO = "guia:lastModo";
 
 // Dos formas de recorrer los mismos datos. "historia" es el orden de la guía,
-// con sus vueltas y sus segundas visitas; "zonas" enseña cada sitio una sola
-// vez, con todo lo suyo junto. Ver components/guia/lugares.ts.
+// con sus vueltas y sus segundas visitas; "zonas" enseña las partes contiguas de cada
+// visita juntas. Ver components/guia/lugares.ts.
 type Modo = "historia" | "zonas";
 
 const codecVista = codecTexto(["lista", "mapa"] as const);
@@ -67,7 +70,7 @@ const MODOS: { key: Modo; label: string; icon: React.ComponentType<{ className?:
     key: "zonas",
     label: "Zonas",
     icon: MapPin,
-    title: "Cada sitio una sola vez, con todo lo de sus visitas junto en una pantalla.",
+    title: "Agrupa partes contiguas de un lugar y separa los regresos.",
   },
 ];
 
@@ -272,8 +275,15 @@ function CollectionRow({
   );
 }
 
+const dificultadCodec = codecTexto(["0", "1", "2"] as const);
+const historialCodec = codecJson<string[]>(v => Array.isArray(v) ? v.filter(x => typeof x === "string") : null);
+const vacio: string[] = [];
+
 export default function GuiaPage() {
-  const { zones, loading, error } = useZonesData();
+  const { zones: base, loading, error } = useZonesData();
+  const [nivel, setNivel] = usePreferenciaLocal("guia:f3:v1", "0", dificultadCodec);
+  const zones = useMemo(() => ajustarF3(base, nivel), [base, nivel]);
+  const [historial, guardar] = usePreferenciaLocal("guia:capturas:v1", vacio, historialCodec);
   const { search: globalSearch } = useGlobalSearchIndex(zones);
   const { getSpriteUrl } = usePokemonZSprites();
   const { getItemSidebarCategory } = useItemSprites();
@@ -308,10 +318,11 @@ export default function GuiaPage() {
     try {
       const resultado = await capturarParaBuilder(pokemon);
       const lugar = lugarQueContiene(zones, index);
+      if (!nuzlocke.activo) guardar(prev => [...prev, pokemon.nombre]);
       if (nuzlocke.activo && lugar) nuzlocke.registrar(lugar.clave, "capturado", pokemon.nombre);
       setMensajeCaptura(resultado === "agregado"
         ? `${pokemon.nombre} añadido al Builder.`
-        : nuzlocke.activo ? "Equipo completo · Captura Nuzlocke registrada." : "Equipo completo · Libera un hueco para añadirlo.");
+        : nuzlocke.activo ? "Equipo completo · Captura Nuzlocke registrada." : "Equipo completo · Captura guardada en el banquillo.");
     } catch (error) {
       setMensajeCaptura(error instanceof Error ? error.message : "No se pudo añadir la captura. Inténtalo de nuevo.");
     } finally {
@@ -325,11 +336,12 @@ export default function GuiaPage() {
     nuzlocke.registrar(lugar.clave, "perdido");
     setMensajeCaptura(`Captura perdida en ${lugar.nombre}.`);
   }
-  const lugares = useMemo(() => resolverLugares(zones), [zones]);
+  const localidades = useMemo(() => resolverLugares(zones), [zones]);
+  const lugares = useMemo(() => visitasDeGuia(localidades, zones), [localidades, zones]);
   const pendientesGuardados = new Set(pendientes.entries.map((entry) => entry.zonaId));
   const capturasPendientes = new Set(
     nuzlocke.activo
-      ? lugares.filter(({ clave }) => !nuzlocke.estados.has(clave)).flatMap(({ entradas }) => entradas)
+      ? localidades.filter(({ clave }) => !nuzlocke.estados.has(clave)).flatMap(({ entradas }) => entradas)
       : [],
   );
   const porMarcar = zones.map((zona, index): PorMarcar[] => {
@@ -360,9 +372,9 @@ export default function GuiaPage() {
   // Lista filtrada, conservando el índice original de cada zona (clave
   // real de identidad) junto al objeto.
   const filteredZones = (() => {
-    const f = search.trim().toLowerCase();
+    const f = normalizarBusqueda(search);
     let withIndex = zones.map((z, index) => ({ z, index })).filter(({ z }) => !sinNadaQueMostrar(z));
-    if (f) withIndex = withIndex.filter(({ z }) => z.zona.toLowerCase().includes(f));
+    if (f) withIndex = withIndex.filter(({ z }) => normalizarBusqueda(z.zona).includes(f));
     if (soloVisitadasIncompletas) return withIndex.filter(({ index }) => coincidePendiente(index));
     if (activeFilters.size > 0) {
       withIndex = withIndex.filter(({ z }) => {
@@ -384,14 +396,14 @@ export default function GuiaPage() {
   const activeZone = activeIndex >= 0 ? zones[activeIndex] : null;
 
   const lugaresFiltrados = (() => {
-    const f = search.trim().toLowerCase();
+    const f = normalizarBusqueda(search);
     return lugares.filter((l) => {
       // Se busca por el nombre del lugar Y por el de sus entradas: quien
       // escribe "parte 2" está buscando la Ruta 8 igual.
       if (
         f &&
-        !l.nombre.toLowerCase().includes(f) &&
-        !l.entradas.some((i) => zones[i].zona.toLowerCase().includes(f))
+        !normalizarBusqueda(l.nombre).includes(f) &&
+        !l.entradas.some((i) => normalizarBusqueda(zones[i].zona).includes(f))
       ) {
         return false;
       }
@@ -409,7 +421,7 @@ export default function GuiaPage() {
   // En la vista de Zonas lo que se enseña es el LUGAR que contiene la entrada
   // activa. La navegación usa su primera visita; al persistir se convierte
   // ese índice al ID estable de la zona.
-  const lugarActivo = modo === "zonas" && activeIndex >= 0 ? lugarDeZona(zones, activeIndex) : null;
+  const lugarActivo = modo === "zonas" && activeIndex >= 0 ? lugares.find(l => l.entradas.includes(activeIndex)) ?? null : null;
   const zonaMostrada = lugarActivo ? fusionarLugar(zones, lugarActivo) : activeZone;
   const indiceMostrado = lugarActivo ? lugarActivo.principal : activeIndex;
   const posicionLugar = lugarActivo ? lugares.indexOf(lugarActivo) : -1;
@@ -431,6 +443,7 @@ export default function GuiaPage() {
    * sino un paso de guion, se cambia a Historia: es donde ese paso existe.
    */
   function irAZona(idx: number) {
+    setView("lista");
     setActiveZoneIndex(idx);
     setMobileNavOpen(false);
     if (modo === "zonas" && !lugarQueContiene(zones, idx)) setModo("historia");
@@ -466,11 +479,14 @@ export default function GuiaPage() {
     yaCentro.current = true;
   }, [indiceMostrado, view, modo, filteredZones, lugaresFiltrados]);
 
-  // Navegación por nombre (usada por los pills de "conexiones" en el
-  // detalle, y por el buscador global si en algún caso solo tiene el
-  // nombre) — resuelve a la primera zona con ese nombre.
+  // Las conexiones genéricas apuntan a la visita más cercana en el recorrido.
   function navigateByName(zoneName: string) {
-    const idx = zones.findIndex((z) => z.zona === zoneName);
+    const destino = zones.findIndex(z => z.zona === zoneName);
+    const grupo = lugarQueContiene(zones, destino);
+    const visitas = lugares.filter(l => grupo?.entradas.includes(l.principal)).map(l => l.principal);
+    const idx = visitas[0] === destino
+      ? visitas.filter(i => i !== activeIndex).sort((a,b) => Math.abs(a-activeIndex) - Math.abs(b-activeIndex) || b-a)[0] ?? destino
+      : destino;
     if (idx >= 0) irAZona(idx);
   }
 
@@ -495,6 +511,8 @@ export default function GuiaPage() {
           {!loading && !error && zones.length > 0 && (
             <GlobalSearch onSearch={globalSearch} onSelect={(index, kind) => {
               irAZona(index);
+              if (modo === "zonas" && !lugares.some(l => l.principal === index)) setModo("historia");
+              requestAnimationFrame(() => document.getElementById("guide-zone-detail")?.scrollIntoView());
               setSectionRequest((previous) => ({ zoneId: zones[index].id, section: categoriaBusqueda(kind), sequence: (previous?.sequence ?? 0) + 1 }));
             }} />
           )}
@@ -517,7 +535,7 @@ export default function GuiaPage() {
 
         {!loading && !error && zones.length > 0 && (
           <CapturasNuzlocke
-            lugares={lugares}
+            lugares={localidades}
             zonas={zones}
             progreso={nuzlocke}
             onNavigate={(index) => {
@@ -816,10 +834,20 @@ export default function GuiaPage() {
                   <>
                     <NextImportantBattle
                       zones={zones}
-                      activeIndex={indiceMostrado}
+                      activeIndex={activeIndex}
+                      nivelF3={nivel}
+                      cambiarNivel={setNivel}
+                      capturas={[...(nuzlocke.activo ? [] : historial), ...nuzlocke.registro.flatMap(([,estado,nombre]) => estado === "capturado" && nombre ? [nombre] : [])]}
                       getSpriteUrl={getSpriteUrl}
                       onNavigate={irAZona}
                     />
+                    {activeIndex === zones.findIndex(z => z.zona === "TALLER QUEMADO") && (
+                      <button className="mb-4 w-full rounded-xl border border-sky-500/40 bg-sky-950/50 p-3 text-left text-sm text-sky-200"
+                        onClick={() => irAZona(zones.findIndex(z => z.id === "zone-9ab7194c5fa44617878ffd1f4f262569"))}>
+                        Continuar la historia → Novarte · 2ª visita<br />
+                        <span className="text-slate-300">Alquimista Azoth Wolfram en la Academia. Las Catacumbas son opcionales.</span>
+                      </button>
+                    )}
                     <ZoneDetail
                       sectionRequest={sectionRequest}
                       zone={zonaMostrada}

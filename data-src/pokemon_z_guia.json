@@ -1767,7 +1767,8 @@
           }
         ],
         "equipo_fuente": "pbs_pokemon_z_2_19",
-        "procedencia": "PBS/trainers.txt, MOSQUETERA María y MOSQUETERO Alexandre/Micael sin sufijo de variante. El DOCX duplicaba sus rótulos de posición y les asignaba la tabla de Canola."
+        "procedencia": "PBS/trainers.txt, MOSQUETERA María y MOSQUETERO Alexandre/Micael sin sufijo de variante. El DOCX duplicaba sus rótulos de posición y les asignaba la tabla de Canola.",
+        "notas": "Centro · Hada. Si fallas, Riolu pasa al nivel 13 y lleva Mineral Evolutivo."
       },
       {
         "tipo": "menor",
@@ -1791,7 +1792,8 @@
           }
         ],
         "equipo_fuente": "pbs_pokemon_z_2_19",
-        "procedencia": "PBS/trainers.txt, MOSQUETERA María y MOSQUETERO Alexandre/Micael sin sufijo de variante. El DOCX duplicaba sus rótulos de posición y les asignaba la tabla de Canola."
+        "procedencia": "PBS/trainers.txt, MOSQUETERA María y MOSQUETERO Alexandre/Micael sin sufijo de variante. El DOCX duplicaba sus rótulos de posición y les asignaba la tabla de Canola.",
+        "notas": "Izquierda · Volador. Si fallas, Kricketot lleva Cinta Fuerte y Mienfoo lleva Gema Lucha."
       },
       {
         "tipo": "menor",
@@ -1815,7 +1817,8 @@
           }
         ],
         "equipo_fuente": "pbs_pokemon_z_2_19",
-        "procedencia": "PBS/trainers.txt, MOSQUETERA María y MOSQUETERO Alexandre/Micael sin sufijo de variante. El DOCX duplicaba sus rótulos de posición y les asignaba la tabla de Canola."
+        "procedencia": "PBS/trainers.txt, MOSQUETERA María y MOSQUETERO Alexandre/Micael sin sufijo de variante. El DOCX duplicaba sus rótulos de posición y les asignaba la tabla de Canola.",
+        "notas": "Derecha · Psíquico. Si fallas, Machop lleva Cinta Fuerte y Kricketot lleva Gema Bicho."
       },
       {
         "tipo": "importante",
@@ -3044,7 +3047,7 @@
         "nombre": "Farfetch’d Galar",
         "drop": "Dropea Pluma Suave y raramente Palo.",
         "metodo": "hierba alta",
-        "spriteBase": "Farfetch’d"
+        "spriteBase": "Farfetch'd"
       },
       {
         "porcentaje": "70%",
@@ -3756,6 +3759,7 @@
     },
     "intercambios": [],
     "notas_generales": [
+      "Lente de la Verdad · Tras hablar con Lanto, baja a la planta baja. En la habitación del extremo derecho, usa la lente frente a la chimenea para abrir el paso a la Antigua Biblioteca.",
       "Al llegar a la parte central del patio, nos encontraremos a Crisanto y nos menciona que allí presente está Lanto, el hombre más rico de Kalos.",
       "Después de una curiosa presentación, nos sentamos junto a Crisanto a escuchar una charla relacionada con Alca, mientras estamos escuchándola, Hisopo aparece y nos llama para actuar en su función. Debemos subir al escenario para dar comienzo al combate.",
       "Consejos de batalla: No es una batalla muy complicada, debemos tener en cuenta que todo su equipo es físico, por lo que llevar un equipo plagado de defensivos físicos es lo mejor. Corvisquire tiene buena versatilidad de movimientos pero si le bajamos el ataque físico no será una amenaza a tener en cuenta.",
@@ -3941,6 +3945,7 @@
     },
     "intercambios": [],
     "notas_generales": [
+      "Lente de la Verdad · Cruza las estanterías de la primera sala. Revisa detrás de la izquierda para obtener Ectoplasma y detrás de la central para una Superpoción. Para abrir la puerta morada busca tres libros: arriba a la izquierda de Melia y Crisanto, a la derecha del mayordomo fantasma de la sala izquierda y junto al mayordomo de arriba a la izquierda tras subir las escaleras.",
       "Nada más entrar nos encontraremos con 3 caminos bloqueados por estanterías, deberemos usar la Lente de la Verdad para cruzarlas, el camino que nos interesa es el del lado derecho. Nada más bajar nos encontraremos a Melia y Crisanto. Tras hablar, deberemos cruzar por la puerta derecha del fondo, subir una escalera y descubriremos una puerta morada bloqueada por un mecanismo. Para eliminar el mecanismo deberemos usar la Lente de la Verdad por toda la biblioteca en busca de libros especiales. Son 3.",
       "Tras encontrar los 3 libros, la puerta morada se abrirá, deberemos seguir el único camino posible, tras una escena con Melia y Crisanto abriremos la puerta y nos abriremos paso a la habitación secreta donde yace la reliquia que desea la Profesora Olivier. Antes de obtenerla nos interceptará Mirra, al cual deberemos hacerle frente.",
       "Consejos de batalla: Empezará con Shelgon que tiene acceso a varias coberturas, lo mejor es atacar con hielo o hada lo antes posible para bajarlo. Kadabra es papel por la parte de la defensa física, pero puede causar mucho daño con las coberturas de Eléctrico y Planta, tenemos la MT Garra Umbría que puede ayudarnos. Absol es una catástrofe, su habilidad ayuda a que tenga un alto índice de crítico, si además usa Foco Energía en algún momento todos sus ataques serán críticos siempre después de eso. No es un pokémon que tenga mucha defensa, por lo que de varios golpes de Lucha o Hada acabará cayendo. Si tenemos algún Pokémon con alguna habilidad que bloquee críticos como Caparazón o Armadura Batalla es ideal traerlo para frenarlo.",
@@ -4352,6 +4357,7 @@
     },
     "intercambios": [],
     "notas_generales": [
+      "Lente de la Verdad · Habla con Margarito en la casa al norte de la entrada. Busca a Haunter en el cementerio con la lente y vuelve a hablar con Margarito tras vencerlo. Si dejaste objetos atrás, vuelve a la Antigua Biblioteca y revisa las estanterías izquierda y central.",
       "No hay mucha equivocación posible, deberemos avanzar hacia la izquierda hasta llegar al cambio de pantalla, después seguiremos avanzando hacia la izquierda hasta encontrarnos con unos reclutas del Team Azoth, serán dos batallas seguidas contra ellos, tras vencerlos,.",
       "Aparecerá la Guardia Real y los ahuyentará. Tras ver la escena, subiremos unas escaleras hacia el norte y veremos una entrada de cueva, esa cueva es opcional ya que nuestro destino es ir hacia la izquierda y llegar a Pueblo Profano.",
       "Cosas a destacar de Ruta 6:",
@@ -6203,7 +6209,54 @@
         "id": "mt-08b15a9748bc4b8181c3e9143ad21655"
       }
     ],
-    "entrenadores": [],
+    "entrenadores": [
+      {
+        "nombre": "Ladrona Telma",
+        "tipo": "menor",
+        "equipo": [
+          {
+            "especie": "Koffing",
+            "nivel": "31",
+            "objeto": "No especificado",
+            "habilidad": "No especificada",
+            "naturaleza": null,
+            "movimientos": []
+          },
+          {
+            "especie": "Gloom",
+            "nivel": "31",
+            "objeto": "No especificado",
+            "habilidad": "No especificada",
+            "naturaleza": null,
+            "movimientos": []
+          },
+          {
+            "especie": "Koffing",
+            "nivel": "31",
+            "objeto": "No especificado",
+            "habilidad": "No especificada",
+            "naturaleza": null,
+            "movimientos": []
+          }
+        ],
+        "procedencia": "Guía Oficial de Pokémon Z, pág. 73."
+      },
+      {
+        "nombre": "Ladrona Trini",
+        "tipo": "menor",
+        "equipo": [
+          {
+            "especie": "Lickitung",
+            "nivel": "31",
+            "objeto": "No especificado",
+            "habilidad": "No especificada",
+            "naturaleza": null,
+            "movimientos": []
+          }
+        ],
+        "procedencia": "Guía Oficial de Pokémon Z, pág. 73."
+      }
+    ],
     "pagina_alquimia": {
       "presente": true,
       "descripcion": "Página de Alquimia Pokémon: en el sótano, en la esquina superior izquierda.",
@@ -6221,13 +6274,6 @@
     },
     "intercambios": [],
     "notas_generales": [
-      "Entrenadores Taller Quemado.",
-      "Ladrona Telma.",
-      "Koffing, nivel 31.",
-      "Gloom, nivel 31.",
-      "Koffing, nivel 31.",
-      "Ladrona Trini.",
-      "Lickitung, nivel 31.",
       "F3, en la zona de la izquierda.",
       "En la planta baja del Taller Quemado, a la derecha, veremos dos rocas que se pueden eliminar usando Polvos Explosivos, si bajamos las escaleras llegaremos a las Catacumbas Meridionales.",
       "Deberemos rodear el gran foso central por la izquierda, subir y luego ir a la derecha, allí veremos una gran escalera de madera que baja al piso inferior, la tomaremos.",
@@ -7443,6 +7489,192 @@
         "notas": "Pelea de tu lado contra la Alquimista Azoth Núbila, tras verter el Vino Sombrío.",
         "procedencia": "El tercer miembro es \"el inicial débil frente a nuestro tipo elegido\"; la especie se deriva del triángulo de tipos.",
         "equipo_fuente": "pdf_guia_oficial"
+      },
+      {
+        "nombre": "Recluta Azoth Gabin",
+        "tipo": "menor",
+        "equipo": [
+          {
+            "especie": "Grimer",
+            "nivel": "32",
+            "objeto": "No especificado",
+            "habilidad": "No especificada",
+            "naturaleza": null,
+            "movimientos": []
+          },
+          {
+            "especie": "Paras Regional",
+            "nivel": "33",
+            "objeto": "No especificado",
+            "habilidad": "No especificada",
+            "naturaleza": null,
+            "movimientos": [
+              "Chupavidas",
+              "Psicocorte",
+              "Luz Decadente"
+            ],
+            "spriteBase": "Paras"
+          }
+        ],
+        "procedencia": "Guía Oficial de Pokémon Z, pág. 88."
+      },
+      {
+        "nombre": "Recluta Azoth Emma",
+        "tipo": "menor",
+        "equipo": [
+          {
+            "especie": "Paras Regional",
+            "nivel": "32",
+            "objeto": "No especificado",
+            "habilidad": "No especificada",
+            "naturaleza": null,
+            "movimientos": [],
+            "spriteBase": "Paras"
+          },
+          {
+            "especie": "Duosion",
+            "nivel": "33",
+            "objeto": "No especificado",
+            "habilidad": "No especificada",
+            "naturaleza": null,
+            "movimientos": [
+              "Psicorrayo",
+              "Bomba Ácida",
+              "Luz Decadente"
+            ]
+          }
+        ],
+        "procedencia": "Guía Oficial de Pokémon Z, pág. 88."
+      },
+      {
+        "nombre": "Recluta Azoth Hector",
+        "tipo": "menor",
+        "equipo": [
+          {
+            "especie": "Morgrem",
+            "nivel": "32",
+            "objeto": "No especificado",
+            "habilidad": "No especificada",
+            "naturaleza": null,
+            "movimientos": []
+          },
+          {
+            "especie": "Golbat",
+            "nivel": "32",
+            "objeto": "No especificado",
+            "habilidad": "No especificada",
+            "naturaleza": null,
+            "movimientos": [
+              "Ataque Ala",
+              "Colmillo Veneno",
+              "Luz Decadente"
+            ]
+          }
+        ],
+        "procedencia": "Guía Oficial de Pokémon Z, pág. 88."
+      },
+      {
+        "nombre": "Recluta Azoth Irene",
+        "tipo": "menor",
+        "equipo": [
+          {
+            "especie": "Gulpin",
+            "nivel": "32",
+            "objeto": "No especificado",
+            "habilidad": "No especificada",
+            "naturaleza": null,
+            "movimientos": []
+          },
+          {
+            "especie": "Swalot",
+            "nivel": "33",
+            "objeto": "No especificado",
+            "habilidad": "No especificada",
+            "naturaleza": null,
+            "movimientos": [
+              "Ácido",
+              "Ácido Málico",
+              "Luz Decadente"
+            ]
+          }
+        ],
+        "procedencia": "Guía Oficial de Pokémon Z, pág. 88."
+      },
+      {
+        "nombre": "Vampiro Azoth Louis",
+        "tipo": "menor",
+        "equipo": [
+          {
+            "especie": "Golbat",
+            "nivel": "34",
+            "objeto": "No especificado",
+            "habilidad": "No especificada",
+            "naturaleza": null,
+            "movimientos": []
+          },
+          {
+            "especie": "Dusclops",
+            "nivel": "34",
+            "objeto": "No especificado",
+            "habilidad": "No especificada",
+            "naturaleza": null,
+            "movimientos": [
+              "Puño Sombra",
+              "Puño fuego",
+              "Rayo Confuso",
+              "Luz Decadente"
+            ]
+          }
+        ],
+        "procedencia": "Guía Oficial de Pokémon Z, pág. 88."
+      },
+      {
+        "nombre": "Vampiro Azoth Lestat",
+        "tipo": "menor",
+        "equipo": [
+          {
+            "especie": "Gligar",
+            "nivel": "34",
+            "objeto": "No especificado",
+            "habilidad": "No especificada",
+            "naturaleza": null,
+            "movimientos": []
+          },
+          {
+            "especie": "Banette",
+            "nivel": "34",
+            "objeto": "No especificado",
+            "habilidad": "No especificada",
+            "naturaleza": null,
+            "movimientos": [
+              "Garra Umbría",
+              "Brinco",
+              "Sombra Vil",
+              "Luz Decadente"
+            ]
+          }
+        ],
+        "procedencia": "Guía Oficial de Pokémon Z, pág. 88."
+      },
+      {
+        "nombre": "Vampiro Azoth Armand",
+        "tipo": "menor",
+        "equipo": [
+          {
+            "especie": "Noivern",
+            "nivel": "35",
+            "objeto": "No especificado",
+            "habilidad": "No especificada",
+            "naturaleza": null,
+            "movimientos": [
+              "Pulso Dragón",
+              "Tajo Aéreo",
+              "Rayo Confuso",
+              "Luz Decadente"
+            ]
+          }
+        ],
+        "procedencia": "Guía Oficial de Pokémon Z, pág. 88."
       }
     ],
     "pagina_alquimia": {
@@ -7458,21 +7690,6 @@
     },
     "intercambios": [],
     "notas_generales": [
-      "Recluta Azoth Gabin.",
-      "Grimer, nivel 32.",
-      "Paras Regional, nivel 33. Chupavidas, Psicocorte, Luz Decadente (Hada) Recluta Azoth Emma.",
-      "Paras Regional, nivel 32.",
-      "Duosion, nivel 33. Psicorrayo, Bomba Ácida, Luz Decadente (Hada) Recluta Azoth Hector.",
-      "Morgrem, nivel 32.",
-      "Golbat, nivel 32. Ataque Ala, Colmillo Veneno, Luz Decadente (Hada) Recluta Azoth Irene.",
-      "Gulpin, nivel 32.",
-      "Swalot, nivel 33. Ácido, Ácido Málico, Luz Decadente (Hada) Vampiro Azoth Louis.",
-      "Golbat, nivel 34.",
-      "Dusclops, nivel 34. Puño Sombra, Puño fuego, Rayo Confuso, Luz Decadente (Hada)",
-      "Vampiro Azoth Lestat.",
-      "Gligar, nivel 34.",
-      "Banette, nivel 34. Garra Umbría, Brinco, Sombra Vil, Luz Decadente (Hada) Vampiro Azoth Armand.",
-      "Noivern, nivel 35. Pulso Dragón, Tajo Aéreo, Rayo Confuso, Luz Decadente (Hada)",
       "En la zona de la izquierda.",
       "Deberemos avanzar hacia el norte a través del jardín para acceder al interior de la morada de Lanto. Al llegar al salón, Lanto nos dará la bienvenida pero se despedirá de nosotros porque tiene asuntos que atender. Tras eso, Crisanto verá como un miembro del Team Azoth desaparece misteriosamente atravesando una pared.",
       "Deberemos movernos a la derecha, una estatua de Gallade tiene los ojos rojos, al accionarla nos daremos cuenta que tiene un botón secreto, pulsarlo abrirá una entrada secreta. Crisanto entrará y deberemos seguirle y nos curará siempre que hablemos con él.",
@@ -10308,7 +10525,31 @@
       }
     ],
     "mts": [],
-    "entrenadores": [],
+    "entrenadores": [
+      {
+        "nombre": "Dúo Pirata Tetra y Elaine",
+        "tipo": "menor",
+        "equipo": [
+          {
+            "especie": "Pelipper",
+            "nivel": "43",
+            "objeto": "No especificado",
+            "habilidad": "No especificada",
+            "naturaleza": null,
+            "movimientos": []
+          },
+          {
+            "especie": "Bruxish",
+            "nivel": "43",
+            "objeto": "No especificado",
+            "habilidad": "No especificada",
+            "naturaleza": null,
+            "movimientos": []
+          }
+        ],
+        "procedencia": "Guía Oficial de Pokémon Z, pág. 134."
+      }
+    ],
     "pagina_alquimia": {
       "presente": false,
       "descripcion": ""
@@ -10320,9 +10561,6 @@
     "intercambios": [],
     "notas_generales": [
       "Al contrario que en el resto de bastiones no tendremos un desafío, sino que cuando entremos veremos como unos piratas malvados están asaltando a la Regente de la zona, y nos veremos obligados a luchar contra ellos para defenderla.",
-      "Dúo Pirata Tetra y Elaine.",
-      "Pelipper, nivel 43.",
-      "Bruxish, nivel 43.",
       "Tras derrotar a estos dos reclutas aparecerá en escena el Capitán Loto, que ya habrá acabado de asaltar a la pobre Regente llevándose de paso la medalla que buscamos. Tras unos diálogos nos invitará a su barco, allí será donde tendremos el verdadero desafío. Su barco estará atracado en el muelle, en la esquina superior izquierda de la ciudad.",
       "Si entramos en el pasillo que hay detrás de Clavelina encontraremos una habitación y una puerta para la que necesitaremos una Llave Mercúrica. Al abrirla encontraremos la bajada a las Catacumbas Occidentales."
     ],
@@ -12380,7 +12618,7 @@
         "nombre": "Farfetch’d Galar",
         "drop": "Dropea Pluma Suave y raramente Palo.",
         "metodo": "hierba alta",
-        "spriteBase": "Farfetch’d"
+        "spriteBase": "Farfetch'd"
       },
       {
         "porcentaje": "20%",
@@ -12423,7 +12661,7 @@
         "nombre": "Farfetch’d Galar",
         "drop": "Dropea Pluma Suave y raramente Palo.",
         "metodo": "hierba alta",
-        "spriteBase": "Farfetch’d"
+        "spriteBase": "Farfetch'd"
       },
       {
         "porcentaje": "20%",
@@ -14326,6 +14564,52 @@
         "equipo_fuente": "tabla_docx_revision_manual",
         "secuencia": "Alto Mando I",
         "ordenSecuencia": 5
+      },
+      {
+        "nombre": "Revolucionario Lechu",
+        "tipo": "menor",
+        "equipo": [
+          {
+            "especie": "Glimmora",
+            "nivel": "58",
+            "objeto": "No especificado",
+            "habilidad": "No especificada",
+            "naturaleza": null,
+            "movimientos": []
+          },
+          {
+            "especie": "Houndstone",
+            "nivel": "58",
+            "objeto": "No especificado",
+            "habilidad": "No especificada",
+            "naturaleza": null,
+            "movimientos": []
+          }
+        ],
+        "procedencia": "Guía Oficial de Pokémon Z, pág. 193."
+      },
+      {
+        "nombre": "Revolucionaria Pietra",
+        "tipo": "menor",
+        "equipo": [
+          {
+            "especie": "Copperajah",
+            "nivel": "58",
+            "objeto": "No especificado",
+            "habilidad": "No especificada",
+            "naturaleza": null,
+            "movimientos": []
+          },
+          {
+            "especie": "Flapple",
+            "nivel": "58",
+            "objeto": "No especificado",
+            "habilidad": "No especificada",
+            "naturaleza": null,
+            "movimientos": []
+          }
+        ],
+        "procedencia": "Guía Oficial de Pokémon Z, pág. 193."
       }
     ],
     "pagina_alquimia": {
@@ -14354,12 +14638,6 @@
       "Tras lograr vencer a estos 4 entrenadores, lograremos abrir la puerta del fondo, allí se encontrará un objeto muy interesante: El Proyecto de Arma Definitiva.",
       "Para regresar deberemos atravesar una especie de portal luminoso, justo al lado de la mesa por la que entramos en dicha dimensión. Una vez hemos regresado, aparecerá Melia con la que mantendremos una conversación, tras eso, un revolucionario nos atacará con su Octillery y veremos como el libro Proyecto de Arma Definitiva cae al suelo.",
       "Crisanto habrá sido dañado ligeramente y Mirra le ayudará a caminar, junto a ellos dos, nosotros nos dirigiremos a la sala del trono, solo habrá un camino posible hacia la izquierda y luego hacia el norte ya que todo está destruido. Podremos obtener una Defensa Especial X en la sala donde hirieron a Crisanto, una Poción Máxima en la pantalla a la izquierda de donde fuimos atacados, un Restaurar Todo, a la izquierda de la segunda revolucionaria contra la que combatiremos y otra Poción Máxima en la zona superior derecha (Deberemos salir al jardín exterior por la salida izquierda y luego regresar desde el jardín por la derecha).",
-      "De camino a la sala del rey habrán varios revolucionarios, serán los dos siguientes: Revolucionario Lechu.",
-      "Glimmora, nivel 58.",
-      "Houndstone, nivel 58.",
-      "Revolucionaria Pietra.",
-      "Copperajah, nivel 58.",
-      "Flapple, nivel 58.",
       "Tras derrotarlos, avanzaremos al norte, atravesaremos el jardín exterior y llegaremos a la sala del trono, allí descubriremos que el Capitán Merlot ha perdido la vida. Melia nos contará que luchó con todas sus fuerzas contra los revolucionarios pero no pudo frenarlos.",
       "Seguidamente, el rey Áster Zephir estará lamentando el fallecimiento de su amigo, se dará cuenta de que luchar es inútil y tratará de derribar el propio Palacio con todos dentro, nos veremos obligados a combatir con él para frenar su desato de locura.",
       "Consejos de batalla: Este combate será muy fácil, de base sacaremos niveles a sus Pokémon. Gyarados caerá de un golpe Eléctrico, no tiene coberturas algunas y sus ataques son bastantes malos, Royaleon puede complicarse con ese Vozarrón con stab tampoco.",
@@ -21414,7 +21692,7 @@
         "nombre": "Farfetch’d Galar",
         "drop": "Dropea Pluma Suave y raramente Palo.",
         "metodo": "hierba alta",
-        "spriteBase": "Farfetch’d"
+        "spriteBase": "Farfetch'd"
       },
       {
         "porcentaje": "20%",
@@ -23215,74 +23493,6 @@
         "nombre": "Aegislash",
         "drop": "No tiene drop.",
         "metodo": "hierba alta"
-      },
-      {
-        "porcentaje": "",
-        "nombre": "Gallade",
-        "drop": "",
-        "metodo": "hierba alta",
-        "nivel": "82",
-        "nota": "Galladita. Psicocorte, Hoja Aguda, Espadasanta, Danza Espada"
-      },
-      {
-        "porcentaje": "",
-        "nombre": "Wigglytuff",
-        "drop": "",
-        "metodo": "hierba alta",
-        "nivel": "82",
-        "nota": "Vidasfera. Vozarrón, Fuerza Lunar, Psicocarga, Maquinación."
-      },
-      {
-        "porcentaje": "",
-        "nombre": "Gogoat",
-        "drop": "",
-        "metodo": "hierba alta",
-        "nivel": "83",
-        "nota": "Cinta Experto. Doble Filo, Terremoto, Avalancha, Cabezazo Zen."
-      },
-      {
-        "porcentaje": "",
-        "nombre": "Goodra",
-        "drop": "",
-        "metodo": "hierba alta",
-        "nivel": "83",
-        "nota": "Pulso Dragón, Agua Lodosa, Foco Resplandor y Rayo Hielo."
-      },
-      {
-        "porcentaje": "",
-        "nombre": "Greninja",
-        "drop": "",
-        "metodo": "hierba alta",
-        "nivel": "84",
-        "tipos": [
-          "Agua",
-          "Psíquico"
-        ],
-        "nota": "Hidrobomba, Truco Huevo, Rayo Hielo y Paz Mental."
-      },
-      {
-        "porcentaje": "",
-        "nombre": "Chesnaught",
-        "drop": "",
-        "metodo": "hierba alta",
-        "nivel": "84",
-        "tipos": [
-          "Planta",
-          "Tierra"
-        ],
-        "nota": "Disparo Espina, Triturar, Taladradora y Corpulencia."
-      },
-      {
-        "porcentaje": "",
-        "nombre": "Delphox",
-        "drop": "",
-        "metodo": "hierba alta",
-        "nivel": "84",
-        "tipos": [
-          "Fuego",
-          "Electrico"
-        ],
-        "nota": "Sable Ardiente, Electropunzada, Danza Espada y Espada Santa."
       }
     ],
     "objetos": [],
@@ -23456,6 +23666,119 @@
         ],
         "notas": "Combate doble; Crisanto acompaña como aliado con Mega Gallade (82), Wigglytuff (82), Gogoat (83), Goodra (83) y de último Greninja/Chesnaught/Delphox (84, según el inicial elegido por el jugador).",
         "equipo_fuente": "tabla_docx_revision_manual"
+      },
+      {
+        "nombre": "Crisanto aliado",
+        "tipo": "aliado",
+        "equipo": [
+          {
+            "especie": "Gallade",
+            "nivel": "82",
+            "objeto": "Galladita",
+            "habilidad": "No especificada",
+            "naturaleza": null,
+            "movimientos": [
+              "Psicocorte",
+              "Hoja Aguda",
+              "Espada Santa",
+              "Danza Espada"
+            ]
+          },
+          {
+            "especie": "Wigglytuff",
+            "nivel": "82",
+            "objeto": "Vidasfera",
+            "habilidad": "No especificada",
+            "naturaleza": null,
+            "movimientos": [
+              "Vozarrón",
+              "Fuerza Lunar",
+              "Psicocarga",
+              "Maquinación"
+            ]
+          },
+          {
+            "especie": "Gogoat",
+            "nivel": "83",
+            "objeto": "Cinta Experto",
+            "habilidad": "No especificada",
+            "naturaleza": null,
+            "movimientos": [
+              "Doble Filo",
+              "Terremoto",
+              "Avalancha",
+              "Cabezazo Zen"
+            ]
+          },
+          {
+            "especie": "Goodra",
+            "nivel": "83",
+            "objeto": "No especificado",
+            "habilidad": "No especificada",
+            "naturaleza": null,
+            "movimientos": [
+              "Pulso Dragón",
+              "Agua Lodosa",
+              "Foco Resplandor",
+              "Rayo Hielo"
+            ]
+          },
+          {
+            "especie": "Greninja",
+            "nivel": "84",
+            "objeto": "No especificado",
+            "habilidad": "No especificada",
+            "naturaleza": null,
+            "movimientos": [
+              "Hidrobomba",
+              "Truco Huevo",
+              "Rayo Hielo",
+              "Paz Mental"
+            ],
+            "tipos": [
+              "Agua",
+              "Psíquico"
+            ],
+            "condicion": "Si elegiste Chespin"
+          },
+          {
+            "especie": "Chesnaught",
+            "nivel": "84",
+            "objeto": "No especificado",
+            "habilidad": "No especificada",
+            "naturaleza": null,
+            "movimientos": [
+              "Disparo Espina",
+              "Triturar",
+              "Taladradora",
+              "Corpulencia"
+            ],
+            "tipos": [
+              "Planta",
+              "Tierra"
+            ],
+            "condicion": "Si elegiste Fennekin"
+          },
+          {
+            "especie": "Delphox",
+            "nivel": "84",
+            "objeto": "No especificado",
+            "habilidad": "No especificada",
+            "naturaleza": null,
+            "movimientos": [
+              "Sable Ardiente",
+              "Electropunzada",
+              "Danza Espada",
+              "Espada Santa"
+            ],
+            "tipos": [
+              "Fuego",
+              "Eléctrico"
+            ],
+            "condicion": "Si elegiste Froakie"
+          }
+        ],
+        "procedencia": "Guía Oficial de Pokémon Z, pág. 321."
       }
     ],
     "pagina_alquimia": {
@@ -23478,7 +23801,6 @@
       "Tras un par de escenas, Alca volverá a recuperar su energía y volverá a tener el cuerpo físico en forma que tenía durante la primera parte del juego, de modo que nos golpeará y caeremos de la montaña. Tras recuperar el conocimiento, tendremos que pelear con dos reclutas en el camino.",
       "Una vez que hemos llegado al centro, Alca nos presentará a los antiguos reyes que ha logrado resucitar con el poder del Arma Definitiva: Tornasola, Malvo y Prímula.",
       "Tras un par de palabras, deberemos combatir junto a Crisanto contra Tornasola y Prímula. Crisanto aliado:",
-      "Y de último Pokémon el inicial débil frente a nuestro tipo elegido.",
       "Tiene disponible dos Restaurar Todo como objetos curativos.",
       "Consejos de batalla: Dependemos en gran medida de que el aliado sea útil en el combate. Nidoqueen tiene mucho daño y gran variedad de ataques, pero no debería aguantar mucho si tenemos algún Pokémon de tipo Psíquico veloz. Bewear es muy resistente, pero Peluche le da una debilidad extra el Fuego, es como pegarle eficaz, y no tiene nada contra ellos.",
       "Excadrill no tiene para pegarle duramente a Pokémon de tipo Agua, lo usaremos para evitar el Globo Helio. Royaleon es similar a Nidoqueen, mucho daño en gran variedad de ataques, solo es débil a tipo Lucha, pero no tiene ataques para frenarlos.Marolier se intentará aprovechar de la hemorragia y la probabilidad de críticos, debemos bajarlo rápido. Zanghoul solo tiene debilidad a Siniestro, pero tiene la baya, quemarlo no es mala idea, además, si tenemos algún Pokémon como Spiritomb o Sableye no puede dañarlo de ninguna forma.",
@@ -24330,7 +24652,7 @@
             "nota": "a un nivel menos que la media de nivel de tu equipo"
           },
           {
-            "especie": "Wormadam Tronco Basura",
+            "especie": "Wormadam (Tronco Basura)",
             "nivel": "",
             "objeto": "No especificado",
             "habilidad": "No especificada",
@@ -25289,7 +25611,7 @@
             "movimientos": []
           },
           {
-            "especie": "Mr.Rime",
+            "especie": "Mr. Rime",
             "nivel": "88",
             "objeto": "No especificado",
             "habilidad": "No especificada",
@@ -26335,7 +26657,20 @@
     "conexiones": [
       "COSTA SANGUINA(OPCIONAL)"
     ],
-    "pokemon_salvajes": [],
+    "pokemon_salvajes": [
+      {
+        "porcentaje": "70%",
+        "nombre": "Azumarill",
+        "drop": "No tiene drop.",
+        "metodo": "caña de pescar"
+      },
+      {
+        "porcentaje": "30%",
+        "nombre": "Politoed",
+        "drop": "Dropea Agua Vital y raramente Roca del Rey.",
+        "metodo": "caña de pescar"
+      }
+    ],
     "objetos": [
       {
         "nombre": "Veloz Ball",
@@ -26377,9 +26712,6 @@
     },
     "intercambios": [],
     "notas_generales": [
-      "Lista de Pokémon salvajes pescando:",
-      "Azumarill 70% (No tiene drop).",
-      "Politoed 30% (Dropea Agua Vital y raramente Roca del Rey).",
       "Cosas a destacar de Expansiones de Luminalia Oeste:",
       "Hay un NPC en el centro pokémon que te intercambia un Cetitan por un Eiscue.",
       "Podremos capturar a Volcanion, interactuando con él detrás de la Puerta Mercúrica del Centro Pokémon, tras eso, hay que ir a hablar con Clem y después de eso, te ofrecerá la Batería para Volcanion a cambio de 3 Brasas Candentes y 3 Aguas Vitales."
@@ -26393,7 +26725,68 @@
     "conexiones": [
       "COSTA SANGUINA(OPCIONAL)"
     ],
-    "pokemon_salvajes": [],
+    "pokemon_salvajes": [
+      {
+        "porcentaje": "20%",
+        "nombre": "Nihilego",
+        "drop": "Dropea Polvo de Hueso.",
+        "metodo": "caña de pescar"
+      },
+      {
+        "porcentaje": "20%",
+        "nombre": "Buzzwole",
+        "drop": "Dropea Polvo de Hueso.",
+        "metodo": "caña de pescar"
+      },
+      {
+        "porcentaje": "10%",
+        "nombre": "Pheromosa",
+        "drop": "Dropea Polvo de Hueso.",
+        "metodo": "caña de pescar"
+      },
+      {
+        "porcentaje": "10%",
+        "nombre": "Xurkitree",
+        "drop": "Dropea Polvo de Hueso.",
+        "metodo": "caña de pescar"
+      },
+      {
+        "porcentaje": "10%",
+        "nombre": "Celesteela",
+        "drop": "Dropea Polvo de Hueso.",
+        "metodo": "caña de pescar"
+      },
+      {
+        "porcentaje": "10%",
+        "nombre": "Kartana",
+        "drop": "Dropea Polvo de Hueso.",
+        "metodo": "caña de pescar"
+      },
+      {
+        "porcentaje": "8%",
+        "nombre": "Stakataka",
+        "drop": "Dropea Polvo de Hueso.",
+        "metodo": "caña de pescar"
+      },
+      {
+        "porcentaje": "5%",
+        "nombre": "Guzzlord",
+        "drop": "Dropea Polvo de Hueso.",
+        "metodo": "caña de pescar"
+      },
+      {
+        "porcentaje": "5%",
+        "nombre": "Poipole",
+        "drop": "Dropea Polvo de Hueso.",
+        "metodo": "caña de pescar"
+      },
+      {
+        "porcentaje": "2%",
+        "nombre": "Blacephalon",
+        "drop": "Dropea Polvo de Hueso.",
+        "metodo": "caña de pescar"
+      }
+    ],
     "objetos": [
       {
         "nombre": "Veloz Ball",
@@ -26439,17 +26832,7 @@
     },
     "intercambios": [],
     "notas_generales": [
-      "Lista de Pokémon salvajes pescando:",
-      "Nihilego 20% (Dropea Polvo de Hueso)",
-      "Buzzwole 20% (Dropea Polvo de Hueso)",
-      "Pheromosa 10% (Dropea Polvo de Hueso)",
-      "Xurkitree 10% (Dropea Polvo de Hueso)",
-      "Celesteela 10% (Dropea Polvo de Hueso)",
-      "Kartana 10% (Dropea Polvo de Hueso)",
-      "Stakataka 8% (Dropea Polvo de Hueso)",
-      "Guzzlord 5% (Dropea Polvo de Hueso)",
-      "Poipole 5% (Dropea Polvo de Hueso)",
-      "Blacephalon 2% (Dropea Polvo de Hueso)",
+      "Entra por la puerta sellada de la Estación Luminalia. La Llave Estación Luminalia está en la roca más occidental del Río Dorado, en Expansiones de Luminalia Oeste. Los diez encuentros de pesca del Lugar Misterioso pueden soltar Polvo de Hueso.",
       "Hay una conexión a la Puerta Yantra hacia el Norte.",
       "Nada más entrar en la Expansión Sur, nos encontraremos con Crisanto, tras hablar con unos mosqueteros, nos informarán de un avistamiento de Zygarde en el Hotel Batalla.",
       "Al vencerle, Zygarde saldrá huyendo dejando sus huellas, tras seguirle, nos llevará a la Estación de Tren ubicada en Expansiones de Luminalia-Este.",
@@ -27250,7 +27633,39 @@
     "conexiones": [
       "Ruta 23"
     ],
-    "pokemon_salvajes": [],
+    "pokemon_salvajes": [
+      {
+        "porcentaje": "20%",
+        "nombre": "Gengar",
+        "drop": "No tiene drop.",
+        "metodo": "nubes de polvo"
+      },
+      {
+        "porcentaje": "20%",
+        "nombre": "Mawile",
+        "drop": "Dropea Virutas Férreas y raramente Baya Caoca.",
+        "metodo": "nubes de polvo"
+      },
+      {
+        "porcentaje": "20%",
+        "nombre": "Swalot",
+        "drop": "Dropea Pokétoxina y raramente Perla Grande.",
+        "metodo": "nubes de polvo"
+      },
+      {
+        "porcentaje": "20%",
+        "nombre": "Alakazam",
+        "drop": "Dropea Fluido Onírico y raramente Cuchara Torcida.",
+        "metodo": "nubes de polvo"
+      },
+      {
+        "porcentaje": "20%",
+        "nombre": "Parasect Z",
+        "drop": "Dropea Mini Seta, raramente Seta Grande y muy raramente Seta Aroma.",
+        "metodo": "nubes de polvo",
+        "spriteBase": "Parasect"
+      }
+    ],
     "objetos": [
       {
         "nombre": "Polvo de Hueso",
@@ -27273,12 +27688,6 @@
     },
     "intercambios": [],
     "notas_generales": [
-      "Lista de Pokémon en nubes de polvo:",
-      "Gengar 20% (No tiene drop).",
-      "Mawile 20% (Dropea Virutas Férreas y raramente Baya Caoca).",
-      "Swalot 20% (Dropea Poketoxina y raramente Perla Grande).",
-      "Alakazam 20% (Dropea Fluido Onírico y raramente Cuchara Torcida).",
-      "Parasect Z 20% (Dropea Mini Seta, raramente Seta Grande y muy raramente Seta Aroma).",
       "Si habíamos dejado activada la otra palanca ya podremos acceder a la última mejora del Pokevial."
     ],
     "conexiones_fuente": "inferida_por_orden_de_guia",
@@ -27515,7 +27924,20 @@
       "Ruta 24",
       "Torre Maestra"
     ],
-    "pokemon_salvajes": [],
+    "pokemon_salvajes": [
+      {
+        "porcentaje": "70%",
+        "nombre": "Milotic",
+        "drop": "No tiene drop.",
+        "metodo": "caña de pescar"
+      },
+      {
+        "porcentaje": "30%",
+        "nombre": "Gyarados",
+        "drop": "Dropea Agua Vital y raramente Escama Dura.",
+        "metodo": "caña de pescar"
+      }
+    ],
     "objetos": [
       {
         "nombre": "Restaurar todo",
@@ -27539,9 +27961,6 @@
     "intercambios": [],
     "notas_generales": [
       "Una vez en la Ciudad, tendremos que dirigirnos al norte, a la Torre Maestra.",
-      "Lista de Pokémon salvajes pescando:",
-      "Milotic 70% (No tiene drop).",
-      "Gyarados 30% (Dropea Agua vital y raramente Escama Dural).",
       "Cosas a destacar de Ciudad Yantra:",
       "Galleta Yantra, dado por una señora mayor al lado de la biblioteca.",
       "Hay una habitación oculta en la Biblioteca accesible mediante la Lente de la Verdad.",
@@ -27556,7 +27975,20 @@
     "conexiones": [
       "Ciudad Yantra"
     ],
-    "pokemon_salvajes": [],
+    "pokemon_salvajes": [
+      {
+        "porcentaje": "70%",
+        "nombre": "Milotic",
+        "drop": "No tiene drop.",
+        "metodo": "caña de pescar"
+      },
+      {
+        "porcentaje": "30%",
+        "nombre": "Gyarados",
+        "drop": "Dropea Agua Vital y raramente Escama Dura.",
+        "metodo": "caña de pescar"
+      }
+    ],
     "objetos": [
       {
         "nombre": "Lucarita",
@@ -27572,7 +28004,62 @@
       }
     ],
     "mts": [],
-    "entrenadores": [],
+    "entrenadores": [
+      {
+        "nombre": "Monjes Yantra Marco y Renia",
+        "tipo": "menor",
+        "equipo": [
+          {
+            "especie": "Throh",
+            "nivel": "93",
+            "objeto": "No especificado",
+            "habilidad": "No especificada",
+            "naturaleza": null,
+            "movimientos": []
+          },
+          {
+            "especie": "Sawk",
+            "nivel": "93",
+            "objeto": "No especificado",
+            "habilidad": "No especificada",
+            "naturaleza": null,
+            "movimientos": []
+          }
+        ],
+        "procedencia": "Guía Oficial de Pokémon Z, pág. 373."
+      },
+      {
+        "nombre": "Maestro Monje Cornelio",
+        "tipo": "menor",
+        "equipo": [
+          {
+            "especie": "Hariyama",
+            "nivel": "93",
+            "objeto": "No especificado",
+            "habilidad": "No especificada",
+            "naturaleza": null,
+            "movimientos": []
+          },
+          {
+            "especie": "Blaziken",
+            "nivel": "93",
+            "objeto": "No especificado",
+            "habilidad": "No especificada",
+            "naturaleza": null,
+            "movimientos": []
+          },
+          {
+            "especie": "Mega Lucario",
+            "nivel": "94",
+            "objeto": "No especificado",
+            "habilidad": "No especificada",
+            "naturaleza": null,
+            "movimientos": []
+          }
+        ],
+        "procedencia": "Guía Oficial de Pokémon Z, pág. 373."
+      }
+    ],
     "pagina_alquimia": {
       "presente": false,
       "descripcion": ""
@@ -27592,20 +28079,10 @@
     "notas_generales": [
       "Cosas a destacar de la Torre Maestra:",
       "Estará la entrada al Árbol Eterno, mas no habrá nada que hacer por el momento(contenido recortado).",
-      "Lista de Pokémon salvajes pescando:",
-      "Milotic 70% (No tiene drop).",
-      "Gyarados 30% (Dropea Agua vital y raramente Escama Dural).",
       "Tendremos que subir a la cima, y tras una escena reveladora, tendremos que luchar contra los monjes.",
       "Monjes Yantra Marco y Renia:",
       "Throh, al 93.",
       "Sawk, al 93.",
-      "Maestro Monje Cornelio:",
-      "Hariyama, al 93.",
-      "Blaziken, al 93.",
-      "Mega Lucario, al 94.",
-      "Tras vencer a los monjes, tendremos que regresar a Yantra donde nos harán una emboscada y nos tocará luchar contra Malvo.",
-      "Rey Sombrío Malvo.",
-      "Tiene dos restaurar todo.",
       "Al ganar a los 3 Reyes Crisanto nos pedirá ayuda para atar a los monarcas, sin embargo, aparece Alca con los dos legendarios restantes.",
       "Tras un choque de poderes, y tener la balanza a favor, perecemos en el conflicto y Alca drenará la energía de los pokémon legendarios alimentando el arma, y lanzandola contra todo aquel no considerado digno, empero, no está todo perdido, pues, hemos revivido con el poder de la Flor de Yveltal.",
       "¡ATENCIÓN! Tras esta escena se desbloquea el contenido de “postgame” para que quien quiera pueda realizarlo antes de terminar la historia. Consiste en la aparición de todos los legendarios por toda la región (Mirar el apartado de Legendarios para más información) y la Torre Batalla junto a la misión del Campanero de Luminalia, que están relacionadas."
@@ -29372,7 +29849,7 @@
     "pokemon_salvajes": [
       {
         "porcentaje": "20%",
-        "nombre": "MrMime",
+        "nombre": "Mr. Mime",
         "drop": "Dropea Polvo Brillante y raramente Baya Zanama.",
         "metodo": "hierba alta"
       },
@@ -30782,7 +31259,14 @@
     "conexiones": [
       "Torre Maestra"
     ],
-    "pokemon_salvajes": [],
+    "pokemon_salvajes": [
+      {
+        "porcentaje": "100%",
+        "nombre": "Missingno",
+        "drop": "No tiene drop.",
+        "metodo": "interior del Arma Definitiva"
+      }
+    ],
     "objetos": [
       {
         "nombre": "Virutas Férreas",
@@ -30856,8 +31340,6 @@
     ],
     "notas_generales": [
       "Podremos volver a Pueblo Crómlech una vez terminado el juego. El pueblo estará en reconstrucción después de todo lo ocurrido con el arma definitiva. También podremos entrar al Arma Definitiva de nuevo, para ello tendremos que ir a la parte superior izquierda del pueblo, entrar por un hueco que hay en los muros y bordear el pueblo hacia la derecha. Al final encontraremos un Missingno que nos permitirá acceder.",
-      "Lista de Pokémon salvajes dentro del Arma Definitiva:",
-      "Missingno 100% (no tiene drop)",
       "Cosas a destacar de Pueblo Crómlech:",
       "En cada una de las casas encontraremos un NPC que nos intercambiará los iniciales de Kalos."
     ],

@@ -40,5 +40,15 @@ test("descarga la Guía y abre una página nueva, mapa, búsqueda y capturas sin
   expect(errors).toEqual([]);
   await offline.setViewportSize({ width: 390, height: 844 });
   expect(await offline.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await offline.getByRole("button", { name: "Mapa", exact: true }).click();
+  await expect(map).toBeVisible();
+  const buscador = offline.getByRole("textbox", { name: "Buscar en toda la guía" });
+  await buscador.fill("Taller Quemado");
+  await buscador.press("Enter");
+  await expect(offline.locator("#guide-zone-detail h2").first()).toContainText(/Taller Quemado/i);
+  await buscador.fill("Wolfram");
+  await buscador.press("Enter");
+  await expect(offline.locator("#guide-zone-detail h2").first()).toContainText(/Novarte.*2/i);
+  expect(errors).toEqual([]);
   await offline.screenshot({ path: "test-results/offline-guide-mobile.png", fullPage: true });
 });

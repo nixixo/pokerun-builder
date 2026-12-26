@@ -13,10 +13,16 @@ export type SearchHit = {
   kind: SearchKind;
   label: string;
   detail: string;
+  materiales?: string[];
 };
 
 export function normalizarBusqueda(value: string): string {
   return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("es").trim();
+}
+
+export const materialesLlave = ["Polvo de Hueso", "Ectoplasma", "Extracto Sombrío"];
+export function buscaLlave(query: string) {
+  return /^llaves? mercuricas?$/.test(normalizarBusqueda(query));
 }
 
 /** Arma un índice de cada sección y campo visible de la guía. */
@@ -41,6 +47,8 @@ export function createGlobalSearchIndex(zones: Zone[]): SearchHit[] {
     zone.pokemon_salvajes.forEach((p, i) => {
       const context = [p.metodo, p.porcentaje, p.nivel && `Nv. ${p.nivel}`, p.drop && `Objeto: ${p.drop}`, p.nota, ...(p.tipos ?? []), ...(p.requisitos ?? [])].filter(Boolean).join(" · ");
       add(zoneIndex, "salvaje", p.nombre, context || "Pokémon salvaje", `wild-${i}`);
+      const materiales = materialesLlave.filter(m => normalizarBusqueda(p.drop ?? "").includes(normalizarBusqueda(m)));
+      if (materiales.length && p.nombre.trim()) hits[hits.length - 1].materiales = materiales;
       for (const [j, field] of [p.metodo, p.porcentaje, p.nivel, p.drop, p.nota, p.spriteBase, ...(p.tipos ?? []), ...(p.requisitos ?? [])].entries()) {
         add(zoneIndex, "salvaje", field, `Dato de ${p.nombre}`, `wild-${i}-field-${j}`);
       }
@@ -92,15 +100,24 @@ export function createGlobalSearchIndex(zones: Zone[]): SearchHit[] {
 export function searchGlobalIndex(index: SearchHit[], query: string, limit = 20): SearchHit[] {
   const q = normalizarBusqueda(query);
   if (!q || limit <= 0) return [];
+  const material = materialesLlave.find(m => normalizarBusqueda(m) === q);
+  const fuentes = material ? index.filter(hit => hit.materiales?.includes(material)) : [];
   const results: SearchHit[] = [];
+  const exact: SearchHit[] = [];
+  const names: SearchHit[] = [];
   for (const hit of index) {
-    if (normalizarBusqueda(hit.label).includes(q)) results.push(hit);
-    if (results.length >= limit) break;
+    if (material && hit.kind === "salvaje" && normalizarBusqueda(hit.label).includes(q)) continue;
+    const label = normalizarBusqueda(hit.label);
+    if (label === q && hit.detail !== "Conexión") exact.push(hit);
+    else if (label.includes(q)) {
+      if ((hit.kind === "zona" && hit.detail !== "Conexión") || hit.kind === "entrenador") names.push(hit);
+      else results.push(hit);
+    }
   }
-  return results;
+  return [...exact, ...names, ...fuentes, ...results].slice(0, limit);
 }
 
 export function useGlobalSearchIndex(zones: Zone[]) {
   const index = useMemo(() => createGlobalSearchIndex(zones), [zones]);
-  return { search: (query: string, limit?: number) => searchGlobalIndex(index, query, limit) };
+  return { search: (query: string, limit?: number) => searchGlobalIndex(index, query, limit ?? (materialesLlave.some(m => normalizarBusqueda(m) === normalizarBusqueda(query)) ? index.length : 20)) };
 }

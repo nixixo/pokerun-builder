@@ -33,6 +33,7 @@ import {
 } from "lucide-react";
 import type { Requisito, Zone, ZoneTrainer, WildPokemon } from "./types";
 import type { Origen, ZonaFusionada } from "./lugares";
+import { visitasDeGuia } from "./visitas";
 import { esFusionada, resolverLugares } from "./lugares";
 import { ZoneSpriteImg } from "./zoneSpriteImage";
 import { typeEsChipStyle } from "./typeColors";
@@ -251,7 +252,7 @@ export function ZoneDetail({
         }
       : null);
 
-  const lugares = useMemo(() => resolverLugares(zones), [zones]);
+  const lugares = useMemo(() => visitasDeGuia(resolverLugares(zones), zones), [zones]);
   const posicionLugar = fusion ? lugares.findIndex((l) => l.principal === zoneIndex) + 1 : 0;
   // Un lugar puede abarcar varios tramos: la primera visita cae en uno y la
   // última en otro muy posterior. Se enseñan los dos extremos, porque el tope
@@ -731,7 +732,7 @@ export function ZoneDetail({
               sueltos — es lo más largo que se lee en toda la página. */}
           <ul className="list-disc space-y-1.5 rounded-xl border border-slate-700/50 bg-slate-950/40 px-5 py-3 text-sm leading-relaxed text-slate-300">
             {zone.notas_generales.map((n, i) => (
-              <li key={i}>{n}</li>
+              <li key={i} className={n.startsWith("Lente de la Verdad ·") ? "list-none rounded-xl border border-sky-500/30 bg-sky-950/50 p-3 text-sky-100" : undefined}>{n}</li>
             ))}
           </ul>
         </div>

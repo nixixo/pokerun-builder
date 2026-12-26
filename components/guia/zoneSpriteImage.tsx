@@ -61,6 +61,13 @@ export function ZoneSpriteImg({
   return (
     <img
       src={croppedUrl}
+      // Si el CDN no permite leer el canvas, el alto de la tira sigue siendo
+      // el lado de un fotograma. Recorta el primero también en esa ruta.
+      onLoad={event => {
+        const img = event.currentTarget;
+        img.style.objectFit = img.naturalWidth >= 2 * img.naturalHeight ? "cover" : "";
+        img.style.objectPosition = img.style.objectFit ? "left center" : "";
+      }}
       alt={alt}
       className={className}
       onError={() => {

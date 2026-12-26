@@ -30,7 +30,8 @@ import { MonCard } from "./monCard";
 import { equipoSegunInicial, tieneRanuraCondicional, useStarterChoice } from "./useStarterChoice";
 import { nombreZona } from "./formato";
 import { getTrainerSpriteUrl } from "./trainerSprites";
-import type { PokeType } from "./typeChart";
+import { claveEspecie } from "../shared/normalizar";
+import { getEffectiveness, type PokeType } from "./typeChart";
 import styles from "./nextImportantBattle.module.css";
 import { useMobile } from "../shared/useMobile";
 
@@ -191,10 +192,8 @@ function TarjetaMiembro({
       <div className="flex items-start gap-2.5">
         <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-md bg-slate-950/60 ring-1 ring-slate-700/40">
           {miembro.sprite ? (
-            // El sprite del Builder ya viene recortado al primer frame y
-            // guardado en el propio Slot, así que aquí no hay nada que procesar.
-            <img
-              src={miembro.sprite}
+            <ZoneSpriteImg
+              rawUrl={miembro.sprite}
               alt={miembro.nombre}
               className="h-12 w-12 object-contain [image-rendering:pixelated]"
             />
@@ -337,12 +336,15 @@ export function findNextImportantBattle(zones: Zone[], activeIndex: number) {
 
 export function NextImportantBattle({
   zones,
-  activeIndex,
+  activeIndex, nivelF3, cambiarNivel, capturas,
   getSpriteUrl,
   onNavigate,
 }: {
   zones: Zone[];
   activeIndex: number;
+  nivelF3: "0" | "1" | "2";
+  cambiarNivel: (nivel: "0" | "1" | "2") => void;
+  capturas: string[];
   getSpriteUrl?: (speciesName: string, spriteBase?: string) => string | null;
   onNavigate: (zoneIndex: number) => void;
 }) {
@@ -472,6 +474,19 @@ export function NextImportantBattle({
   const spriteEntrenador = getTrainerSpriteUrl(trainer.nombre, zone.zona);
   const faltanZonas = zoneIndex - activeIndex;
   const hayVarias = importantes.length > 1;
+  const activos = new Set(equipo.miembros.map(m => claveEspecie(m.nombre)));
+  const rivales = equipoSegunInicial(trainer.equipo, inicial);
+  const fichas = new Map(zones.flatMap(z => z.pokemon_salvajes).map(p => [p.nombre, p]));
+  const reservas = [...new Set(capturas)].filter(n => !activos.has(claveEspecie(n))).map(nombre => {
+    const ficha = fichas.get(nombre);
+    const tipos = getSpeciesInfo(nombre, ficha)?.types ?? [];
+    const opciones = tipos.map(tipo => ({
+      tipo,
+      objetivos: rivales.filter(r => getEffectiveness(tipo, getSpeciesInfo(r.especie, r)?.types ?? [], rivalAnalysis?.inverso) >= 2),
+    })).sort((a,b) => b.objetivos.length - a.objetivos.length);
+    const riesgos = [...(rivalAnalysis?.attackTypes ?? [])].map(t => t.type).filter(t => getEffectiveness(t, tipos, rivalAnalysis?.inverso) >= 2);
+    return { nombre, mejor: opciones[0], riesgos, sprite: getSpriteUrl?.(nombre, ficha?.spriteBase) };
+  }).sort((a,b) => (b.mejor?.objetivos.length ?? 0) - (a.mejor?.objetivos.length ?? 0));
   const siguienteBatalla = importantes[indiceActual + 1];
 
   // En móvil empieza resumido y se abre por batalla. En escritorio se conserva
@@ -626,6 +641,20 @@ export function NextImportantBattle({
       {!plegado && (
         <div>
 
+      {trainer.nombre === "Regente F3" && (
+        <label className="mb-4 block rounded-xl border border-slate-700 bg-slate-900 p-3 text-sm text-sky-200">
+          Dificultad de F3 · Modo normal
+          <select aria-label="Interruptores de F3" value={nivelF3}
+            className="my-2 block w-full rounded-lg border border-slate-700 bg-slate-950 p-2 text-base text-slate-100"
+            onChange={e => cambiarNivel(e.target.value as typeof nivelF3)}>
+            <option value="0">0 interruptores · Base</option>
+            <option value="1">1 interruptor · Difícil</option>
+            <option value="2">2 interruptores · Máxima</option>
+          </select>
+          {nivelF3 === "0" ? "Recompensas básicas" : "Extra · Chapa Robusta y Chapa Espíritu"}
+          {nivelF3 === "2" && " y Poción Brillante"}
+        </label>
+      )}
       {/* Solo en combates de rival: el resto de entrenadores no tienen la
           ranura que depende del inicial. */}
       {tieneRanuraCondicional(trainer.equipo) && <StarterPicker getSpriteUrl={getSpriteUrl} />}
@@ -758,6 +787,23 @@ export function NextImportantBattle({
         </div>
       )}
 
+      {reservas.length > 0 && (
+        <details className="my-4 rounded-xl border border-slate-700 bg-slate-900/70 p-3 text-sm">
+          <summary className="cursor-pointer font-semibold text-sky-200">Banquillo · {reservas.length} fuera del equipo</summary>
+          <p className="my-2 text-slate-400">Por afinidad de tipos. Comprueba los movimientos antes de cambiar el equipo.</p>
+          {reservas.map(({ nombre, mejor, riesgos, sprite }) => (
+            <div key={nombre} className="flex items-center gap-3 border-t border-slate-700 py-2">
+              <ZoneSpriteImg rawUrl={sprite} alt={nombre} className="size-12 shrink-0 object-contain [image-rendering:pixelated]" />
+              <div><strong>{nombre}</strong>
+                <p className="text-slate-300">{mejor?.objetivos.length
+                  ? "Con ataques de " + TYPE_LABEL_ES[mejor.tipo] + " tiene ventaja contra " + mejor.objetivos.map(r => r.especie).join(", ") + "."
+                  : mejor ? "Sin ventaja ofensiva por tipo." : "Sin datos de tipos."}</p>
+                {riesgos.length > 0 && <p className="text-amber-300">Cuidado con {riesgos.map(t => TYPE_LABEL_ES[t]).join(", ")}.</p>}
+              </div>
+            </div>
+          ))}
+        </details>
+      )}
       {/* ── Preparación: con qué cuentas (tu equipo) y qué podrías conseguir ── */}
       {(hayCandidatos || hayEquipo || equipo.vacio) && (
         <div className="mt-3 rounded-xl border border-emerald-500/20 bg-slate-950/40 p-3">

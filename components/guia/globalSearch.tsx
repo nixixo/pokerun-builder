@@ -7,7 +7,7 @@
 
 import { useState } from "react";
 import { Search, Leaf, Package, Swords, X, Disc, MapPin, Users, ArrowLeftRight, FlaskConical, Gift, Sparkles, StickyNote, Shuffle, Egg } from "lucide-react";
-import type { SearchHit } from "./useGlobalSearchIndex";
+import { buscaLlave, materialesLlave, type SearchHit } from "./useGlobalSearchIndex";
 import { nombreZona } from "./formato";
 
 const KIND_ICON: Record<SearchHit["kind"], React.ReactNode> = {
@@ -60,6 +60,15 @@ export function GlobalSearch({
     <div className="relative w-full min-w-0 basis-full sm:w-72 sm:basis-auto sm:flex-1">
       <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-500" />
       <input
+        type="text" inputMode="search" enterKeyHint="search" autoComplete="off" autoCorrect="off" spellCheck={false}
+        onKeyDown={event => {
+          if (event.key === "Escape") setOpen(false);
+          if (event.key === "Enter" && results.length && !event.nativeEvent.isComposing) {
+            onSelect(results[0].zoneIndex, results[0].kind);
+            setOpen(false);
+            event.currentTarget.blur();
+          }
+        }}
         value={query}
         onChange={(e) => {
           setQuery(e.target.value);
@@ -85,8 +94,18 @@ export function GlobalSearch({
       )}
 
       {open && query.trim() && (
-        <div className="absolute left-0 right-0 top-full z-50 mt-1.5 max-h-80 overflow-y-auto rounded-xl border border-slate-700/70 bg-slate-950/98 p-1.5 shadow-2xl shadow-black/60">
-          {results.length === 0 ? (
+        <div className="absolute left-0 right-0 top-full z-50 mt-1.5 max-h-[min(20rem,42dvh)] overflow-y-auto overscroll-contain rounded-xl border border-slate-700/70 bg-slate-950/98 p-1.5 shadow-2xl shadow-black/60">
+          {buscaLlave(query) && (
+            <div className="mb-2 rounded-lg border border-sky-500/30 bg-sky-950/60 p-3 text-sm text-sky-100">
+              <strong>Llave Mercúrica · 9 recetas</strong>
+              <p className="my-2 text-slate-300">Elige un material para ver qué Pokémon lo sueltan y dónde encontrarlos.</p>
+              <div className="flex flex-wrap gap-1.5">
+                {materialesLlave.map(m => <button key={m} type="button" onClick={() => setQuery(m)}
+                  className="min-h-10 rounded-lg border border-sky-500/40 bg-slate-900 px-2 text-sky-200 hover:bg-sky-900">{m}</button>)}
+              </div>
+            </div>
+          )}
+          {results.length === 0 && !buscaLlave(query) ? (
             <div className="px-3 py-3 text-sm text-slate-500">Sin resultados para «{query}».</div>
           ) : (
             results.map((hit) => (
@@ -105,7 +124,7 @@ export function GlobalSearch({
                   <span className="block text-sm text-slate-500">
                     {KIND_LABEL[hit.kind]} · <span className="text-sky-300">{nombreZona(hit.zoneName)}</span>
                   </span>
-                  {hit.detail && <span className="block truncate text-sm text-slate-600">{hit.detail}</span>}
+                  {hit.detail && <span className={hit.materiales ? "block text-sm text-slate-300" : "block truncate text-sm text-slate-500"}>{hit.detail}</span>}
                 </span>
               </button>
             ))
