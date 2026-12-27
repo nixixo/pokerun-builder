@@ -39,7 +39,7 @@ export function OfflineGuia() {
   const [recargar, setRecargar] = useState(false);
   const [install, setInstall] = useState<Instalacion | null>(null);
   const [instalada, setInstalada] = useState(false);
-  const [ayuda, setAyuda] = useState<"ios" | "android" | "escritorio" | null>(null);
+  const [ayuda, setAyuda] = useState<"ios" | "firefox" | "android" | "escritorio" | null>(null);
 
   async function instalar() {
     if (install) {
@@ -56,7 +56,9 @@ export function OfflineGuia() {
     }
     const ios = /iPhone|iPad|iPod/i.test(navigator.userAgent) ||
       (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-    setAyuda(ios ? "ios" : /Android/i.test(navigator.userAgent) ? "android" : "escritorio");
+    const android = /Android/i.test(navigator.userAgent);
+    const firefox = android && /Firefox\//i.test(navigator.userAgent);
+    setAyuda(ios ? "ios" : firefox ? "firefox" : android ? "android" : "escritorio");
   }
 
   const worker = useRef<ServiceWorker | null>(null);
@@ -172,6 +174,10 @@ export function OfflineGuia() {
             <li>Abre esta página en <strong>Safari</strong> y toca <strong>Compartir</strong> (el cuadrado con la flecha hacia arriba).</li>
             <li>Desliza el menú y elige <strong>Añadir a pantalla de inicio</strong>.</li>
             <li>Activa <strong>Abrir como app web</strong> si aparece y pulsa <strong>Añadir</strong>.</li>
+          </> : ayuda === "firefox" ? <>
+            <li>En <strong>Firefox para Android</strong>, toca los tres puntos <strong>⋮</strong> junto a la barra de direcciones.</li>
+            <li>Elige <strong>Instalar</strong>. Si no aparece, despliega <strong>Más</strong> y busca <strong>Añadir a la pantalla de inicio</strong>.</li>
+            <li>En el panel de Android, toca <strong>Añadir automáticamente</strong> o arrastra el icono al lugar que prefieras.</li>
           </> : ayuda === "android" ? <>
             <li>Abre esta página en <strong>Chrome</strong>, fuera del modo incógnito.</li>
             <li>Toca <strong>⋮</strong> y elige <strong>Añadir a pantalla de inicio</strong> o <strong>Instalar aplicación</strong>.</li>
@@ -181,6 +187,7 @@ export function OfflineGuia() {
             <li>Selecciona <strong>Instalar</strong>. En Safari para Mac, usa <strong>Archivo → Añadir al Dock</strong>.</li>
           </>}
         </ol>
+        {ayuda === "firefox" && <p className="mt-4 rounded-xl bg-sky-950/50 p-3 text-sm text-sky-100">Firefox solo permite iniciar la instalación desde su menú. «Añadir a accesos directos» guarda la página dentro de Firefox.</p>}
         {install && <div className="mt-4">{accion}</div>}
         <p className="mt-4 border-t border-slate-700 pt-3 text-sm text-slate-400">Si ya tienes el icono de PokéRun, ábrelo. Para consultar la guía sin internet, entra en <strong>Sin conexión → Descargar Guía</strong> desde la app.</p>
       </div>

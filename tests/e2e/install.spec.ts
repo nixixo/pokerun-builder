@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 
-for (const [ua, paso] of [["iPhone", "Compartir"], ["Android", "Añadir a pantalla de inicio"], ["Desktop", "Chrome o Edge"]]) {
+for (const [ua, paso] of [["Android Mobile Firefox/153.0", "Añadir automáticamente"], ["iPhone", "Compartir"], ["Android", "Añadir a pantalla de inicio"], ["Desktop", "Chrome o Edge"]]) {
   test("Instalación manual en " + ua, async ({page}) => {
     await page.setViewportSize({width: ua==="Desktop"?1280:375,height:800});
     await page.addInitScript(value => {
@@ -12,6 +12,7 @@ for (const [ua, paso] of [["iPhone", "Compartir"], ["Android", "Añadir a pantal
     await page.getByRole("button",{name:"Instalar app"}).click();
     const dialog = page.getByRole("dialog",{name:"Instalar PokéRun"});
     await expect(dialog).toContainText(paso);
+    if (ua.includes("Firefox")) await expect(dialog).not.toContainText("Chrome");
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
     await dialog.getByLabel("Cerrar").click();
     await expect(dialog).toBeHidden();
