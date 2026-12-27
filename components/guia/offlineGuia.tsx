@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Download, WifiOff, X } from "lucide-react";
+import { Download, Smartphone, WifiOff, X } from "lucide-react";
 import { Modal } from "../shared/Modal";
 import { imagenesGuia } from "./offlineImages";
 
@@ -38,12 +38,41 @@ export function OfflineGuia() {
   const [mensaje, setMensaje] = useState("");
   const [recargar, setRecargar] = useState(false);
   const [install, setInstall] = useState<Instalacion | null>(null);
+  const [instalada, setInstalada] = useState(false);
+  const [ayuda, setAyuda] = useState<"ios" | "android" | "escritorio" | null>(null);
+
+  async function instalar() {
+    if (install) {
+      setInstall(null);
+      setAyuda(null);
+      try {
+        await install.prompt();
+        const choice = await install.userChoice;
+        if (choice.outcome === "accepted") setInstalada(true);
+        return;
+      } catch {
+        // El navegador puede retirar la oferta antes del clic.
+      }
+    }
+    const ios = /iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+      (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    setAyuda(ios ? "ios" : /Android/i.test(navigator.userAgent) ? "android" : "escritorio");
+  }
+
   const worker = useRef<ServiceWorker | null>(null);
 
   useEffect(() => {
     let alive = true;
     const conexion = () => setOnline(navigator.onLine);
     const instalable = (event: Event) => { event.preventDefault(); setInstall(event as Instalacion); };
+    const instaladaAhora = () => { setInstalada(true); setInstall(null); setAyuda(null); };
+    const standalone = window.matchMedia("(display-mode: standalone)");
+    const comprobar = () => {
+      if (standalone.matches || (navigator as Navigator & { standalone?: boolean }).standalone) instaladaAhora();
+    };
+    comprobar();
+    standalone.addEventListener("change", comprobar);
+    window.addEventListener("appinstalled", instaladaAhora);
     conexion();
     window.addEventListener("online", conexion);
     window.addEventListener("offline", conexion);
@@ -72,6 +101,8 @@ export function OfflineGuia() {
     }
     return () => {
       alive = false;
+      standalone.removeEventListener("change", comprobar);
+      window.removeEventListener("appinstalled", instaladaAhora);
       window.removeEventListener("online", conexion);
       window.removeEventListener("offline", conexion);
       window.removeEventListener("beforeinstallprompt", instalable);
@@ -97,7 +128,13 @@ export function OfflineGuia() {
     finally { setBusy(false); setAvance(null); }
   }
   const actualizacion = estado.ready && latest && estado.version !== latest.version;
+  const accion = instalada
+    ? <span className="inline-flex min-h-11 items-center gap-2 text-sm text-emerald-300">✓ App instalada</span>
+    : <button type="button" onClick={() => void instalar()} className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-sky-400 px-4 py-2 text-sm font-bold text-slate-950 hover:bg-sky-300 focus-visible:outline-2 focus-visible:outline-sky-200 sm:w-auto">
+        <Smartphone aria-hidden="true" className="size-4" />Instalar app
+      </button>;
   return <>
+    {accion}
     <button type="button" className={`${boton} rounded-full text-xs`} onClick={() => setAbierto(true)}><WifiOff className="size-4" />Sin conexión{estado.ready && <span className="text-emerald-300" aria-label="Descargada">✓</span>}</button>
     {abierto && <Modal label="Guía sin conexión" onClose={() => { if (!busy) setAbierto(false); }} className="flex items-center justify-center bg-slate-950/80 p-4">
       <div className="max-h-full w-full max-w-lg overflow-y-auto rounded-2xl border border-slate-700 bg-slate-950 p-5 shadow-xl">
@@ -117,10 +154,35 @@ export function OfflineGuia() {
         {mensaje && <p role="status" className="mt-3 text-sm text-emerald-300">{mensaje}</p>}
         {recargar && <button type="button" disabled={busy} className={`${boton} mt-3`} onClick={() => window.location.reload()}>Abrir versión descargada</button>}
         <div className="mt-5 border-t border-slate-700 pt-4 text-sm text-slate-300">
-          {install ? <button type="button" className={boton} onClick={() => { void install.prompt().then(() => install.userChoice).catch(() => setError("Usa el menú del navegador para instalar la Guía.")).finally(() => setInstall(null)); }}>Instalar en este dispositivo</button> : <p>Para añadirla a la pantalla de inicio: usa «Instalar aplicación» en el menú del navegador. En iPhone: Compartir → Añadir a pantalla de inicio.</p>}
+          {accion}
           <p className="mt-2 text-xs leading-relaxed text-slate-400">Este modo cubre la Guía. La descarga se guarda en este navegador; el sistema puede liberar espacio. Conserva una copia de tu progreso desde «Progreso → Exportar JSON».</p>
           {estado.ready && <button type="button" className={`${boton} mt-3`} disabled={busy} onClick={() => void ejecutar("remove")}>Eliminar descarga</button>}
         </div>
+      </div>
+    </Modal>}
+    {ayuda && <Modal label="Instalar PokéRun" onClose={() => setAyuda(null)} className="flex items-center justify-center bg-slate-950/80 p-4">
+      <div className="max-h-full w-full max-w-md overflow-y-auto rounded-2xl border border-slate-700 bg-slate-950 p-5 text-slate-200 shadow-xl">
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="text-lg font-bold">Instalar PokéRun</h2>
+          <button type="button" className={boton} aria-label="Cerrar" onClick={() => setAyuda(null)}><X className="size-4" /></button>
+        </div>
+        <p className="my-3 text-sm text-sky-200">Abre la guía desde su propio icono en la pantalla de inicio.</p>
+        <ol className="list-decimal space-y-3 pl-5 text-sm leading-relaxed marker:text-sky-300">
+          {ayuda === "ios" ? <>
+            <li>Abre esta página en <strong>Safari</strong> y toca <strong>Compartir</strong> (el cuadrado con la flecha hacia arriba).</li>
+            <li>Desliza el menú y elige <strong>Añadir a pantalla de inicio</strong>.</li>
+            <li>Activa <strong>Abrir como app web</strong> si aparece y pulsa <strong>Añadir</strong>.</li>
+          </> : ayuda === "android" ? <>
+            <li>Abre esta página en <strong>Chrome</strong>, fuera del modo incógnito.</li>
+            <li>Toca <strong>⋮</strong> y elige <strong>Añadir a pantalla de inicio</strong> o <strong>Instalar aplicación</strong>.</li>
+            <li>Selecciona <strong>Instalar</strong> y confirma.</li>
+          </> : <>
+            <li>Abre esta página en Chrome o Edge y busca el icono de instalación en la barra de direcciones.</li>
+            <li>Selecciona <strong>Instalar</strong>. En Safari para Mac, usa <strong>Archivo → Añadir al Dock</strong>.</li>
+          </>}
+        </ol>
+        {install && <div className="mt-4">{accion}</div>}
+        <p className="mt-4 border-t border-slate-700 pt-3 text-sm text-slate-400">Si ya tienes el icono de PokéRun, ábrelo. Para consultar la guía sin internet, entra en <strong>Sin conexión → Descargar Guía</strong> desde la app.</p>
       </div>
     </Modal>}
   </>;
