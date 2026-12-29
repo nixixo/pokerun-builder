@@ -37,7 +37,20 @@ const SALIDA = join(process.cwd(), "data-src", "evoluciones.json");
  * Poner `null` como valor descarta el par entero.
  */
 const ANULACIONES = {
-  // "Gible>Gabite": { nivel: 20, metodo: "nivel" },
+  // Guía de Pokémon Z, formas regionales (págs. 486–497).
+  "Bidoof>Bibarel": { nivel: 16, metodo: "nivel" },
+  "Braixen>Delphox": { nivel: 45, metodo: "nivel" },
+  "Chespin>Quilladin": { nivel: 18, metodo: "nivel" },
+  "Duosion>Reuniclus": { nivel: 38, metodo: "nivel" },
+  "Fennekin>Braixen": { nivel: 18, metodo: "nivel" },
+  "Froakie>Frogadier": { nivel: 18, metodo: "nivel" },
+  "Frogadier>Greninja": { nivel: 45, metodo: "nivel" },
+  "Kricketot>Kricketune": { nivel: 17, metodo: "nivel" },
+  "Paras>Parasect": { nivel: 22, metodo: "nivel" },
+  "Porygon>Porygon2": { nivel: 30, metodo: "nivel", objeto: undefined },
+  "Porygon2>Porygon-Z": { nivel: 50, metodo: "nivel", objeto: undefined },
+  "Quilladin>Chesnaught": { nivel: 45, metodo: "nivel" },
+  "Solosis>Duosion": { nivel: 25, metodo: "nivel" },
 };
 
 /**

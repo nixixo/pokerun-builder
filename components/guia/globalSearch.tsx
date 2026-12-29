@@ -45,16 +45,18 @@ const KIND_LABEL: Record<SearchHit["kind"], string> = {
 };
 
 export function GlobalSearch({
-  onSearch,
+  ultima, onSearch,
   onSelect,
 }: {
-  onSearch: (query: string) => SearchHit[];
+  ultima: { index: number; nombre: string } | null;
+  onSearch: (query: string, hasta?: number) => SearchHit[];
   onSelect: (zoneIndex: number, kind?: SearchHit["kind"]) => void;
 }) {
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
 
-  const results = query.trim() ? onSearch(query) : [];
+  const [limitar, setLimitar] = useState(false);
+  const results = query.trim() ? onSearch(query, limitar ? ultima?.index : undefined) : [];
 
   return (
     <div className="relative w-full min-w-0 basis-full sm:w-72 sm:basis-auto sm:flex-1">
@@ -95,6 +97,16 @@ export function GlobalSearch({
 
       {open && query.trim() && (
         <div className="absolute left-0 right-0 top-full z-50 mt-1.5 max-h-[min(20rem,42dvh)] overflow-y-auto overscroll-contain rounded-xl border border-slate-700/70 bg-slate-950/98 p-1.5 shadow-2xl shadow-black/60">
+          <div className="mb-2 rounded-lg bg-slate-900 p-2 text-xs text-slate-300">
+            <div className="flex gap-1">
+              {[false,true].map(modo => <button type="button" key={String(modo)} aria-pressed={(limitar && !!ultima) === modo}
+                disabled={modo && !ultima} onClick={() => setLimitar(modo)}
+                className="min-h-10 flex-1 rounded-lg px-2 aria-pressed:bg-sky-800 aria-pressed:text-white disabled:opacity-50">
+                {modo ? "Hasta mi última visita" : "Toda la guía"}
+              </button>)}
+            </div>
+            <p className="mt-1">{ultima ? (limitar ? "Incluye hasta " : "Última visita · ") + nombreZona(ultima.nombre) : "Marca una zona como visitada para filtrar."}</p>
+          </div>
           {buscaLlave(query) && (
             <div className="mb-2 rounded-lg border border-sky-500/30 bg-sky-950/60 p-3 text-sm text-sky-100">
               <strong>Llave Mercúrica · 9 recetas</strong>
@@ -124,7 +136,7 @@ export function GlobalSearch({
                   <span className="block text-sm text-slate-500">
                     {KIND_LABEL[hit.kind]} · <span className="text-sky-300">{nombreZona(hit.zoneName)}</span>
                   </span>
-                  {hit.detail && <span className={hit.materiales ? "block text-sm text-slate-300" : "block truncate text-sm text-slate-500"}>{hit.detail}</span>}
+                  {hit.detail && <span className={hit.drop ? "block text-sm text-slate-300" : "block truncate text-sm text-slate-500"}>{hit.detail}</span>}
                 </span>
               </button>
             ))

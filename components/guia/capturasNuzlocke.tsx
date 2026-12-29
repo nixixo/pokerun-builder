@@ -35,7 +35,8 @@ export function useCapturasNuzlocke() {
   return { activo, setActivo, estados: new Map(registro.map(([id, estado]) => [id, estado])), registro, registrar };
 }
 
-export function CapturasNuzlocke({ lugares, zonas, onNavigate, progreso }: {
+export function CapturasNuzlocke({ lugares, zonas, onNavigate, progreso, isVisited }: {
+  isVisited: (id: Zone["id"]) => boolean;
   lugares: Lugar[];
   zonas: Zone[];
   onNavigate: (index: number) => void;
@@ -73,19 +74,32 @@ export function CapturasNuzlocke({ lugares, zonas, onNavigate, progreso }: {
               Mostrar también las resueltas
             </Checkbox>
           </div>
-          <p className="mb-3 text-xs text-slate-400">Una captura por localidad con Pokémon salvajes registrados. Las visitas repetidas comparten progreso.</p>
+          <p className="mb-3 text-xs text-slate-400">Una captura por localidad con Pokémon salvajes registrados. Las visitas repetidas comparten progreso. Corrige aquí el registro de captura. Para cambiar el equipo usa «Mi equipo y banquillo».</p>
           {visibles.length === 0 ? (
             <p className="text-sm text-slate-300">No quedan capturas pendientes.</p>
           ) : (
             <ul className="grid max-h-80 grid-cols-1 content-start gap-2 overflow-y-auto pr-1 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
-              {visibles.map(({ clave, principal, nombre }) => {
+              {visibles.map(({ clave, entradas, nombre }) => {
                 const estado = estados.get(clave) ?? "pendiente";
+                const salvajes = entradas.filter(i => zonas[i].pokemon_salvajes.length);
+                const visita = salvajes.find(i => isVisited(zonas[i].id));
+                const especie = registro.find(([id]) => id === clave)?.[2];
                 return (
                   <li key={clave} className="flex min-w-0 flex-wrap items-center justify-between gap-x-2 rounded-lg border border-slate-700/60 bg-slate-950/40 px-2">
-                    <button type="button" onClick={() => onNavigate(principal)} className="flex min-h-10 min-w-0 flex-1 items-center gap-1.5 text-left text-sm text-sky-200 hover:text-sky-100">
+                    <button type="button" onClick={() => onNavigate(visita ?? salvajes[0])} className="flex min-h-10 min-w-0 flex-1 items-center gap-1.5 text-left text-sm text-sky-200 hover:text-sky-100">
                       <MapPin size={14} aria-hidden="true" className="shrink-0" />
                       <span className="min-w-0 break-words">{nombre}</span>
                     </button>
+                    {estado === "pendiente" && entradas.some(i => isVisited(zonas[i].id)) &&
+                      <span className="order-last w-full pb-2 text-xs text-amber-300">Visitada · Sin captura</span>}
+                    {estado === "capturado" && (
+                      <select aria-label={`Especie registrada en ${nombre}`} value={especie ?? ""}
+                        className="order-last mb-2 min-h-10 w-full rounded bg-slate-800 px-2 text-sm text-white"
+                        onChange={e => registrar(clave, "capturado", e.target.value)}>
+                        <option value="">Sin especificar</option>
+                        {[...new Set([especie, ...salvajes.flatMap(i => zonas[i].pokemon_salvajes.map(p => p.nombre))])].map(n => n && <option key={n}>{n}</option>)}
+                      </select>
+                    )}
                     {registro.find(([id]) => id === clave)?.[2] && (
                       <span className="text-xs text-emerald-300">{registro.find(([id]) => id === clave)?.[2]}</span>
                     )}
@@ -98,7 +112,7 @@ export function CapturasNuzlocke({ lugares, zonas, onNavigate, progreso }: {
                         value={estado}
                         onChange={(event) => {
                           const resultado = event.target.value;
-                          if (resultado === "capturado" || resultado === "perdido" || resultado === "pendiente") registrar(clave, resultado);
+                          if (resultado === "capturado" || resultado === "perdido" || resultado === "pendiente") registrar(clave, resultado, especie);
                         }}
                       >
                           <option value="pendiente">Pendiente</option>

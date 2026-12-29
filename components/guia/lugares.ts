@@ -273,10 +273,7 @@ const cacheFusion = new WeakMap<Zone[], Map<string, ZonaFusionada>>();
 /**
  * Todo lo del lugar en una sola Zone.
  *
- * Los salvajes se DEDUPLICAN (mismo nombre, método, nivel y porcentaje): las
- * partes de una ruta repiten casi entera la tabla de encuentros, y sin esto la
- * Ruta 8 pasaría de 17 líneas útiles a 29 con repetidos. Objetos, MTs y
- * entrenadores no se tocan: dos Hiperpociones en dos tramos son dos objetos.
+ * Cada encuentro conserva su tramo, incluso si otro tramo repite la especie.
  */
 export function fusionarLugar(zones: Zone[], lugar: Lugar): ZonaFusionada {
   let porClave = cacheFusion.get(zones);
@@ -316,7 +313,7 @@ export function fusionarLugar(zones: Zone[], lugar: Lugar): ZonaFusionada {
   let habitante: HabitanteAcrilicoInfo | undefined;
   let regalo: RegaloPokemonInfo | undefined;
 
-  const salvajesVistos = new Set<string>();
+
   const notasVistas = new Set<string>();
   const conexionesVistas = new Set<string>();
   // Las entradas del propio lugar no son "conexiones a otro sitio": la Ruta 8
@@ -327,9 +324,6 @@ export function fusionarLugar(zones: Zone[], lugar: Lugar): ZonaFusionada {
     const z = zones[iz];
 
     z.pokemon_salvajes.forEach((p, i) => {
-      const clave = [p.nombre, p.metodo, p.nivel ?? "", p.porcentaje].map((v) => normalizar(String(v))).join("|");
-      if (salvajesVistos.has(clave)) return;
-      salvajesVistos.add(clave);
       salvajes.push(p);
       fusion.salvajes.push({ zona: iz, i });
     });

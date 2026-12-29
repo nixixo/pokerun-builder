@@ -134,7 +134,7 @@
     {
       "de": "Bidoof",
       "a": "Bibarel",
-      "nivel": 15,
+      "nivel": 16,
       "metodo": "nivel"
     },
     {
@@ -182,7 +182,7 @@
     {
       "de": "Braixen",
       "a": "Delphox",
-      "nivel": 36,
+      "nivel": 45,
       "metodo": "nivel"
     },
     {
@@ -343,7 +343,7 @@
     {
       "de": "Chespin",
       "a": "Quilladin",
-      "nivel": 16,
+      "nivel": 18,
       "metodo": "nivel"
     },
     {
@@ -692,7 +692,7 @@
     {
       "de": "Duosion",
       "a": "Reuniclus",
-      "nivel": 41,
+      "nivel": 38,
       "metodo": "nivel"
     },
     {
@@ -865,7 +865,7 @@
     {
       "de": "Fennekin",
       "a": "Braixen",
-      "nivel": 16,
+      "nivel": 18,
       "metodo": "nivel"
     },
     {
@@ -968,13 +968,13 @@
     {
       "de": "Froakie",
       "a": "Frogadier",
-      "nivel": 16,
+      "nivel": 18,
       "metodo": "nivel"
     },
     {
       "de": "Frogadier",
       "a": "Greninja",
-      "nivel": 36,
+      "nivel": 45,
       "metodo": "nivel"
     },
     {
@@ -1342,7 +1342,7 @@
     {
       "de": "Kricketot",
       "a": "Kricketune",
-      "nivel": 10,
+      "nivel": 17,
       "metodo": "nivel"
     },
     {
@@ -1852,7 +1852,7 @@
     {
       "de": "Paras",
       "a": "Parasect",
-      "nivel": 24,
+      "nivel": 22,
       "metodo": "nivel"
     },
     {
@@ -2006,16 +2006,14 @@
     {
       "de": "Porygon",
       "a": "Porygon2",
-      "nivel": null,
-      "metodo": "intercambio con Mejora",
-      "objeto": "Mejora"
+      "nivel": 30,
+      "metodo": "nivel"
     },
     {
       "de": "Porygon2",
       "a": "Porygon-Z",
-      "nivel": null,
-      "metodo": "intercambio con Disco Extraño",
-      "objeto": "Disco Extraño"
+      "nivel": 50,
+      "metodo": "nivel"
     },
     {
       "de": "Primeape",
@@ -2074,7 +2072,7 @@
     {
       "de": "Quilladin",
       "a": "Chesnaught",
-      "nivel": 36,
+      "nivel": 45,
       "metodo": "nivel"
     },
     {
@@ -2532,7 +2530,7 @@
     {
       "de": "Solosis",
       "a": "Duosion",
-      "nivel": 32,
+      "nivel": 25,
       "metodo": "nivel"
     },
     {

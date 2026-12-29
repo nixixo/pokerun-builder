@@ -28,3 +28,32 @@ test("Kalos Este separa la hierba del equipo de Crisanto", () => {
   const aliado=zona.entrenadores.find(t=>t.nombre==="Crisanto aliado")!;
   equal(equipoSegunInicial(aliado.equipo,"Chespin").at(-1)?.especie,"Greninja");
 });
+
+import { resolverLugares, fusionarLugar } from "../components/guia/lugares";
+import { visitasDeGuia } from "../components/guia/visitas";
+import { deepEqual } from "node:assert/strict";
+
+test("Zonas conserva todos los encuentros y sus tramos, incluso especies repetidas", () => {
+  const visitas = visitasDeGuia(resolverLugares(zonas), zonas);
+  const ids = visitas.flatMap(l => l.entradas);
+  zonas.forEach((z,i) => {
+    if (z.pokemon_salvajes.length) equal(ids.filter(j => j === i).length, 1, z.zona);
+  });
+  for (const visita of visitas) {
+    const lista = fusionarLugar(zonas, visita).pokemon_salvajes;
+    deepEqual(lista, visita.entradas.flatMap(i => zonas[i].pokemon_salvajes), visita.nombre);
+    if (/pantano profano/i.test(visita.nombre) && lista.length) {
+      deepEqual([1,2,3].map(n => lista.filter(p => p.metodo?.includes("Zona " + n)).length), [8,8,8]);
+    }
+  }
+});
+
+test("la última visita limita los drops antes de ordenar los resultados", () => {
+  const indice = createGlobalSearchIndex(zonas);
+  for (const material of materialesLlave) {
+    const todas = searchGlobalIndex(indice, material).filter(h => h.drop);
+    const corte = Math.max(...todas.map(h => h.zoneIndex)) - 1;
+    deepEqual(searchGlobalIndex(indice, material, Infinity, corte).filter(h => h.drop), todas.filter(h => h.zoneIndex <= corte));
+    ok(todas.some(h => h.zoneIndex > corte));
+  }
+});

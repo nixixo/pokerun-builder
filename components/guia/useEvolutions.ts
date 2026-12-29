@@ -71,7 +71,7 @@ export function useEvolutions(): Evoluciones {
 
   return useMemo(
     () => ({
-      pasosDesde: (especie: string) => porOrigen.get(normalize(especie)) ?? [],
+      pasosDesde: (especie: string) => porOrigen.get(normalize(especie)) ?? porOrigen.get(normalize(especie).replace(/ z$/, "")) ?? [],
       esObjetoEvolutivo: (nombre: string) => objetos.has(normalize(nombre)),
       cargado: pasos !== null,
     }),

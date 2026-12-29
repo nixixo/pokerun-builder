@@ -13,7 +13,7 @@
 // que al escalar el pixel art el navegador no interpole/difumine los
 // bordes — se ve "grande y nítido" en vez de agrandado y borroso.
 
-import { useMemo } from "react";
+import { Fragment, useMemo } from "react";
 import {
   BookOpen,
   ChevronLeft,
@@ -438,9 +438,15 @@ export function ZoneDetail({
               const o = origen(fusion?.salvajes, i);
               const tramoAqui = tramoDe(o.zona);
               const evo = evolucionDe(p.nombre, tramoAqui.capEfectivo, p.tipos, p.spriteBase);
+              const previo = zone.pokemon_salvajes[i - 1];
+              const inicio = !previo || previo.metodo !== p.metodo || origen(fusion?.salvajes, i-1).zona !== o.zona;
               return (
+                <Fragment key={`${p.nombre}-${i}`}>
+                {inicio && <h3 className="col-span-full mt-2 border-b border-slate-700 pb-2 text-sm font-semibold text-emerald-200">
+                  {fusion && fusion.entradas.length > 1 && nombreZona(zones[o.zona].zona) + " · "}
+                  {p.metodo}
+                </h3>}
                 <div
-                  key={`${p.nombre}-${i}`}
                   className="group relative overflow-hidden rounded-xl border border-slate-700/50 bg-slate-950/45 p-3 transition hover:border-emerald-500/30 hover:bg-slate-950/60"
                 >
                   {accentKind && <EncounterAccent kind={accentKind} />}
@@ -542,6 +548,7 @@ export function ZoneDetail({
                     ) : null}
                   </div>
                 </div>
+                </Fragment>
               );
             })}
           </div>

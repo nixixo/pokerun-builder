@@ -94,5 +94,10 @@ export function useMoveTypes() {
     return fisicos > especiales ? "Físico" : "Especial";
   }
 
-  return { getMoveTypeApi, getMoveCategory, getAttackProfile, loaded: moves !== null };
+  function getMoveDescription(nombre: string) {
+    const m = findMove(nombre);
+    return m ? [m.description, [m.type, m.category, m.basePower > 0 && "Potencia " + m.basePower, m.accuracy > 0 && "Precisión " + m.accuracy + "%", m.pp && m.pp + " PP"].filter(Boolean).join(" · ")].filter(Boolean).join(" ") : null;
+  }
+
+  return { getMoveDescription, getMoveTypeApi, getMoveCategory, getAttackProfile, loaded: moves !== null };
 }

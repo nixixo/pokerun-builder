@@ -9,8 +9,7 @@ import { normalizarEquipo } from "@/components/team-builder/utils/validation";
 import { POKEDEX_KEY, STORAGE_KEY, TEAM_SIZE } from "@/components/team-builder/utils/constants";
 import type { WildPokemon } from "./types";
 
-/** Se relee el equipo después de cargar el catálogo para respetar cambios recientes. */
-export async function capturarParaBuilder(pokemon: WildPokemon): Promise<"agregado" | "lleno"> {
+export async function datosParaGuia(pokemon: Pick<WildPokemon,"nombre"> & Partial<Pick<WildPokemon,"spriteBase">>) {
   const catalogo = getGameCatalog("pokemon-z");
   if (!catalogo) throw new Error("No se encontró el catálogo de Pokémon Z.");
   const entradas = await catalogo.pokemon();
@@ -19,7 +18,11 @@ export async function capturarParaBuilder(pokemon: WildPokemon): Promise<"agrega
     ?? entradas.find((entry) => claveEspecie(entry.name) === nombre)
     ?? entradas.find((entry) => pokemon.spriteBase && claveEspecie(entry.name) === claveEspecie(pokemon.spriteBase));
   if (!entrada) throw new Error("No se pudo identificar este Pokémon en el catálogo.");
-  const datos = await catalogSlotData(entrada, pokemonZCatalogRules);
+  return catalogSlotData(entrada, pokemonZCatalogRules);
+}
+
+export async function capturarParaBuilder(pokemon: WildPokemon): Promise<"agregado" | "lleno"> {
+  const datos = await datosParaGuia(pokemon);
   function guardar(): "agregado" | "lleno" {
     const clave = `${STORAGE_KEY}-pokemon-z`;
     const crudo = almacenLocal.leer(clave);

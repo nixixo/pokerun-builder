@@ -118,7 +118,7 @@ export function OfflineGuia() {
       worker.current = (await navigator.serviceWorker.ready).active ?? worker.current;
       if (command === "download") {
         // Es una petición; el navegador puede denegar almacenamiento persistente.
-        await navigator.storage?.persist?.().catch(() => false);
+        void navigator.storage?.persist?.().catch(() => false);
       }
       const urls = command === "images" ? await imagenesGuia() : undefined;
       const result = await pedir(worker.current, command, setAvance, urls);

@@ -40,6 +40,7 @@ import { visitasDeGuia } from "./visitas";
 import { fusionarLugar, lugarQueContiene, resolverLugares } from "@/components/guia/lugares";
 import { activeZoneCodec } from "./progressIdentity";
 import { ListaPendientes } from "./listaPendientes";
+import { EquipoGuia } from "./EquipoGuia";
 import { CapturasNuzlocke, useCapturasNuzlocke } from "./capturasNuzlocke";
 import { FilterCheckbox } from "@/components/shared/booleanControls";
 import { Toast } from "@/components/shared/Toast";
@@ -287,7 +288,9 @@ export default function GuiaPage() {
   const { search: globalSearch } = useGlobalSearchIndex(zones);
   const { getSpriteUrl } = usePokemonZSprites();
   const { getItemSidebarCategory } = useItemSprites();
-  const { isVisited, toggleVisited, visitedCount } = useZoneProgress();
+  const { isVisited, toggleVisited, visitedCount, visited } = useZoneProgress();
+  const ultimaId = [...visited].reverse().find(id => zones.some(z => z.id === id));
+  const ultima = zones.findIndex(z => z.id === ultimaId);
 
   const { collection, paginasProgress, mtsProgress, nidosProgress, habitantesProgress } = useGuideCollections(zones);
 
@@ -477,7 +480,7 @@ export default function GuiaPage() {
 
     lista.scrollBy({ top: delta, behavior: yaCentro.current ? "smooth" : "auto" });
     yaCentro.current = true;
-  }, [indiceMostrado, view, modo, filteredZones, lugaresFiltrados]);
+  }, [indiceMostrado, view, modo, mobileNavOpen, search, activeFilters, soloVisitadasIncompletas, zones]);
 
   // Las conexiones genéricas apuntan a la visita más cercana en el recorrido.
   function navigateByName(zoneName: string) {
@@ -509,7 +512,7 @@ export default function GuiaPage() {
           }}
         >
           {!loading && !error && zones.length > 0 && (
-            <GlobalSearch onSearch={globalSearch} onSelect={(index, kind) => {
+            <GlobalSearch ultima={ultima < 0 ? null : {index: ultima, nombre: zones[ultima].zona}} onSearch={globalSearch} onSelect={(index, kind) => {
               irAZona(index);
               if (modo === "zonas" && !lugares.some(l => l.principal === index)) setModo("historia");
               requestAnimationFrame(() => document.getElementById("guide-zone-detail")?.scrollIntoView());
@@ -534,7 +537,9 @@ export default function GuiaPage() {
         />
 
         {!loading && !error && zones.length > 0 && (
-          <CapturasNuzlocke
+          <>
+          <EquipoGuia historial={historial} guardar={guardar} progreso={nuzlocke} lugares={localidades} />
+          <CapturasNuzlocke isVisited={isVisited}
             lugares={localidades}
             zonas={zones}
             progreso={nuzlocke}
@@ -545,6 +550,7 @@ export default function GuiaPage() {
               requestAnimationFrame(() => document.getElementById("guide-zone-detail")?.scrollIntoView());
             }}
           />
+          </>
         )}
 
         {loading && (
@@ -575,7 +581,7 @@ export default function GuiaPage() {
         {!loading && !error && zones.length > 0 && view === "lista" && (
           <div className="grid grid-cols-1 gap-4 md:grid-cols-[320px_1fr] xl:grid-cols-[360px_1fr] items-start">
             {/* Sidebar — panel estilo Pokédex */}
-          <aside className={`relative rounded-2xl border border-slate-700/50 bg-gradient-to-b from-slate-900/80 to-slate-950/80 p-3.5 flex flex-col overflow-hidden shadow-lg shadow-black/30 md:sticky md:top-4 md:max-h-[calc(100vh-32px)] ${mobileNavOpen ? "max-h-[70vh]" : "max-h-[60px] md:max-h-[calc(100vh-32px)]"}`}>
+          <aside className={`relative rounded-2xl border border-slate-700/50 bg-gradient-to-b from-slate-900/80 to-slate-950/80 p-3.5 flex flex-col overflow-hidden shadow-lg shadow-black/30 md:sticky md:top-4 md:max-h-[calc(100vh-32px)] ${mobileNavOpen ? "max-h-[85dvh] md:max-h-[calc(100vh-32px)]" : "max-h-[60px] md:max-h-[calc(100vh-32px)]"}`}>
               {/* Marcas de esquina, detalle HUD */}
               <span className="pointer-events-none absolute left-2.5 top-2.5 h-2.5 w-2.5 border-l border-t border-sky-500/40" />
               <span className="pointer-events-none absolute right-2.5 top-2.5 h-2.5 w-2.5 border-r border-t border-sky-500/40" />
@@ -584,7 +590,7 @@ export default function GuiaPage() {
                 <span className="flex min-w-0 items-center gap-2"><span className="h-1.5 w-1.5 shrink-0 rounded-full bg-sky-400 shadow-[0_0_5px_#38bdf8]" /><span className="truncate">Guía: {nombreZona(zonaMostrada?.zona ?? "Explorar zonas")}</span></span>
                 <span className="text-xs font-medium tracking-normal text-sky-300">{mobileNavOpen ? "Cerrar" : "Explorar"}</span>
               </button>
-              <div id="guide-navigation" className={`${mobileNavOpen ? "flex" : "hidden"} min-h-0 flex-col md:flex`}>
+              <div id="guide-navigation" className={`${mobileNavOpen ? "flex" : "hidden"} min-h-0 flex-col overflow-y-auto md:flex`}>
               <h2 className="mb-2.5 hidden items-center gap-2 text-base font-semibold uppercase tracking-[0.15em] text-slate-400 md:flex">
                 <span className="h-1.5 w-1.5 rounded-full bg-sky-400 shadow-[0_0_5px_#38bdf8]" />
                 Guía
@@ -651,19 +657,9 @@ export default function GuiaPage() {
                   : `Mostrando ${filteredZones.length} de ${zones.length}`}
               </p>
               <div className="h-px w-full bg-gradient-to-r from-transparent via-slate-700/60 to-transparent mb-2" />
-              {/* `overscroll-contain`: al llegar al final de la lista de zonas
-                  el gesto dejaba de mover la lista y empezaba a mover la página
-                  entera, que es de lo más desconcertante en un móvil.
-
-                  `content-visibility: auto` es el sustituto barato de
-                  virtualizar: son 204 filas en Historia y 137 en Zonas, y el
-                  navegador se salta el layout y el pintado de las que están
-                  fuera de la vista. `contain-intrinsic-size` le da una altura
-                  estimada a las no pintadas para que la barra de scroll no
-                  pegue saltos. Sin librerías y sin tocar el marcado. */}
               <div
                 ref={listaRef}
-                className="flex-1 space-y-1 overflow-y-auto overscroll-contain pr-1 max-h-[35vh] md:max-h-[62vh] [&>*]:[content-visibility:auto] [&>*]:[contain-intrinsic-size:auto_36px]"
+                className="h-[38dvh] min-h-44 shrink-0 space-y-1 overflow-y-auto overscroll-contain pr-1 md:h-[45vh]"
               >
                 {soloVisitadasIncompletas && (modo === "zonas" ? lugaresFiltrados.length : filteredZones.length) === 0 && (
                   <p className="px-2 py-3 text-sm text-slate-400">No hay zonas visitadas con pendientes para estos filtros.</p>
@@ -782,7 +778,7 @@ export default function GuiaPage() {
               </div>
 
               {/* Resumen de colección */}
-              <div className="mt-3 border-t border-slate-800/70 pt-3 space-y-2.5">
+              <div className="mt-3 shrink-0 border-t border-slate-800/70 pt-3 space-y-2.5">
                 <h3 className="mb-1 flex items-center gap-1.5 text-sm font-semibold uppercase tracking-[0.15em] text-slate-500">
                   <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 shadow-[0_0_5px_#34d399]" />
                   Colección

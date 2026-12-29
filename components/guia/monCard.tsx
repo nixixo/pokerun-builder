@@ -49,7 +49,7 @@ export function MonCard({
   getSpriteUrl?: (speciesName: string, spriteBase?: string) => string | null;
   variante: VarianteMonCard;
 }) {
-  const { getMoveTypeApi, getAttackProfile } = useMoveTypes();
+  const { getMoveTypeApi, getMoveDescription, getAttackProfile } = useMoveTypes();
   const { getItemSpriteUrl, getItemDescription } = useItemSprites();
   const { getAbilityDescription } = useAbilityDescriptions();
   const { getSpeciesInfo } = useSpeciesData();
@@ -90,13 +90,14 @@ export function MonCard({
         {/* El índice hace falta en la key: el Ditto del Alto Mando Prímula
             lleva tres movimientos "-". */}
         {mon.movimientos.map((mv, k) => (
+          <HoverDescription key={`${mv}-${k}`} label={mv} description={getMoveDescription(mv)}>
           <span
-            key={`${mv}-${k}`}
             style={moveTypeChipStyle(getMoveTypeApi(mv))}
             className="rounded border border-slate-600/40 bg-slate-700/50 px-1.5 py-0.5 text-[12px] text-slate-300"
           >
             {mv}
           </span>
+          </HoverDescription>
         ))}
       </div>
     ) : null;
@@ -151,15 +152,15 @@ export function MonCard({
           </div>
         )}
 
-        <HoverDescription description={getAbilityDescription(mon.habilidad)}>
-          <div className="flex items-start gap-1.5 text-[13px] leading-snug text-slate-400">
+        <HoverDescription label={mon.habilidad} description={getAbilityDescription(mon.habilidad)}>
+          <span className="flex items-start gap-1.5 text-[13px] leading-snug text-slate-400">
             <Zap className="h-3 w-3 shrink-0 translate-y-[1.5px] text-amber-400" />
             <span>{mon.habilidad}</span>
-          </div>
+          </span>
         </HoverDescription>
 
-        <HoverDescription description={getItemDescription(mon.objeto)}>
-          <div className="flex items-start gap-1.5 text-[13px] leading-snug text-slate-500">
+        <HoverDescription label={mon.objeto} description={getItemDescription(mon.objeto)}>
+          <span className="flex items-start gap-1.5 text-[13px] leading-snug text-slate-500">
             {getItemSpriteUrl(mon.objeto) ? (
               <img
                 src={getItemSpriteUrl(mon.objeto)!}
@@ -170,7 +171,7 @@ export function MonCard({
               <XIcon className="h-3 w-3 shrink-0 translate-y-[1.5px] text-slate-600" />
             )}
             <span>{mon.objeto}</span>
-          </div>
+          </span>
         </HoverDescription>
 
         <NaturalezaLine naturaleza={mon.naturaleza} />

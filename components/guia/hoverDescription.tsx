@@ -1,44 +1,28 @@
-// components/guia/HoverDescription.tsx
-//
-// Tooltip simple con CSS puro (sin librerías): envuelve cualquier
-// elemento y, al hacer hover, muestra una descripción flotando arriba
-// del contenido, centrada y con ancho acotado — pensado para filas
-// angostas dentro de columnas de grid (habilidad/objeto en las
-// tarjetas de equipo), donde un tooltip a los costados se cortaría
-// contra la columna vecina.
-//
-// El affordance de "esto es hoveable" es un ícono de información
-// chico al lado del contenido (en vez de un subrayado punteado sobre
-// el texto), para no interferir visualmente con nombres de habilidad/
-// objeto que ya llevan su propio ícono adelante.
-//
-// Si no hay descripción (undefined/null), no envuelve nada extra ni
-// agrega el ícono: devuelve los children tal cual.
+import { useState, type ReactNode } from "react";
+import { Info, X } from "lucide-react";
+import { Modal } from "../shared/Modal";
 
-import { Info } from "lucide-react";
-
-export function HoverDescription({
-  description,
-  children,
-}: {
+export function HoverDescription({ description, children, label }: {
   description: string | null;
-  children: React.ReactNode;
+  children: ReactNode;
+  label: string;
 }) {
-  if (!description) {
-    return <span className="contents">{children}</span>;
-  }
-  return (
-    <div className="group/tip relative flex cursor-help items-start gap-1">
-      {children}
-      <Info className="mt-0.5 h-3 w-3 shrink-0 text-slate-500" />
-      {/* En la escala con nombre (text-xs = 14px, ver @theme en globals.css) y
-          no en píxeles sueltos: aquí dentro va una frase entera — la
-          descripción de una habilidad o de un objeto —, no una etiqueta. El
-          ancho sube con la letra, que si no la caja se vuelve una columna
-          altísima de tres palabras por línea. */}
-      <div className="pointer-events-none absolute bottom-full left-1/2 z-30 mb-1.5 w-56 -translate-x-1/2 rounded-lg border border-slate-700/70 bg-slate-950/95 px-2.5 py-2 text-xs font-normal leading-snug text-slate-300 opacity-0 shadow-xl shadow-black/50 transition-opacity duration-150 group-hover/tip:opacity-100">
-        {description}
+  const [open, setOpen] = useState(false);
+  if (!description) return <>{children}</>;
+  return <>
+    <button type="button" title={description} aria-label={`Información de ${label}`}
+      onClick={() => setOpen(true)}
+      className="inline-flex min-h-9 max-w-full items-center gap-1 rounded-md text-left hover:bg-sky-900/30 focus-visible:outline-2 focus-visible:outline-sky-400">
+      {children}<Info aria-hidden="true" className="size-4 shrink-0 text-sky-300" />
+    </button>
+    {open && <Modal label={label} onClose={() => setOpen(false)} className="flex items-center justify-center bg-slate-950/80 p-4">
+      <div className="max-h-full w-full max-w-sm overflow-y-auto rounded-2xl border border-slate-700 bg-slate-900 p-5 text-base text-slate-100 shadow-2xl">
+        <div className="flex items-center justify-between gap-3">
+          <h3 className="font-bold text-sky-200">{label}</h3>
+          <button type="button" aria-label="Cerrar información" className="rounded-xl bg-slate-800 p-3" onClick={() => setOpen(false)}><X className="size-5" /></button>
+        </div>
+        <p className="mt-3 font-normal leading-relaxed">{description}</p>
       </div>
-    </div>
-  );
+    </Modal>}
+  </>;
 }

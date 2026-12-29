@@ -148,9 +148,10 @@
       },
       {
         "porcentaje": "20%",
-        "nombre": "Bidoof",
+        "nombre": "Bidoof Z",
         "drop": "Dropea Baya Meloc.",
-        "metodo": "hierba alta"
+        "metodo": "hierba alta",
+        "spriteBase": "Bidoof"
       },
       {
         "porcentaje": "20%",
@@ -464,81 +465,81 @@
         "porcentaje": "20%",
         "nombre": "Pidgey",
         "drop": "No tiene drop.",
-        "metodo": "hierba alta"
+        "metodo": "hierba alta - Zona 1"
       },
       {
         "porcentaje": "20%",
         "nombre": "Scatterbug",
         "drop": "Dropea Rocío Matinal.",
-        "metodo": "hierba alta"
+        "metodo": "hierba alta - Zona 1"
       },
       {
         "porcentaje": "20%",
         "nombre": "Litleo",
         "drop": "Dropea Brasa Candente y raramente Pelaje Fino.",
-        "metodo": "hierba alta"
+        "metodo": "hierba alta - Zona 1"
       },
       {
         "porcentaje": "20%",
         "nombre": "Skiddo",
         "drop": "Dropea Musgo Aromático y raramente Baya Aranja.",
-        "metodo": "hierba alta"
+        "metodo": "hierba alta - Zona 1"
       },
       {
         "porcentaje": "10%",
         "nombre": "Nidoran",
         "drop": "Dropea Pokétoxina y raramente Baya Meloc.",
-        "metodo": "hierba alta",
+        "metodo": "hierba alta - Zona 1",
         "nota": "hembra"
       },
       {
         "porcentaje": "10%",
         "nombre": "Nidoran",
         "drop": "Dropea Pokétoxina y raramente Baya Meloc.",
-        "metodo": "hierba alta",
+        "metodo": "hierba alta - Zona 1",
         "nota": "macho"
       },
       {
         "porcentaje": "20%",
         "nombre": "Fidough",
         "drop": "Dropea Azúcar Meloso.",
-        "metodo": "hierba alta"
+        "metodo": "hierba alta - Zona 2"
       },
       {
         "porcentaje": "20%",
         "nombre": "Pawmi",
         "drop": "Dropea Polvo Brillante y raramente Baya Aranja.",
-        "metodo": "hierba alta"
+        "metodo": "hierba alta - Zona 2"
       },
       {
         "porcentaje": "20%",
         "nombre": "Seedot",
         "drop": "No tiene drop.",
-        "metodo": "hierba alta"
+        "metodo": "hierba alta - Zona 2"
       },
       {
         "porcentaje": "20%",
         "nombre": "Scatterbug",
         "drop": "Dropea Rocío Matinal.",
-        "metodo": "hierba alta"
+        "metodo": "hierba alta - Zona 2"
       },
       {
         "porcentaje": "20%",
         "nombre": "Swablu",
         "drop": "Dropea Pluma Suave.",
-        "metodo": "hierba alta"
+        "metodo": "hierba alta - Zona 2"
       },
       {
         "porcentaje": "70%",
         "nombre": "Psyduck",
         "drop": "Dropea Baya Meloc.",
-        "metodo": "caña de pescar"
+        "metodo": "caña de pescar - Zona 1"
       },
       {
         "porcentaje": "30%",
         "nombre": "Lotad",
         "drop": "Dropea Baya Meloc.",
-        "metodo": "caña de pescar"
+        "metodo": "caña de pescar - Zona 1"
       }
     ],
     "objetos": [
@@ -736,7 +737,6 @@
       "Nota: Tanto en modo normal como en modo radical su equipo Pokémon será igual.",
       "Al ganar el combate, Melia y Crisanto se dirigen a Ciudad Grisalla, después de una cómica escena donde casi le cortan la cabeza sin darse cuenta. Tomaremos rumbo a la derecha.",
       "PISTAS PARA ENTRENADORES: Todos los Pokemon de la saga son obtenibles en Pokemon Z.",
-      "Zona 2:",
       "Una chica en la Granja Gogoat nos ofrece una montura Gogoat a cambio de una Llave Mercúrica. La montura Gogoat permite escalar por las montañas, por lo que obtenerla nos abrirá nuevas zonas para descubrir secretos.",
       "Se mencionará el momento exacto en la guía cuando la montura Gogoat sea accesible, además se dirán los objetos interesantes que puede obtener con ella."
     ],
@@ -783,55 +783,55 @@
         "porcentaje": "70%",
         "nombre": "Wooper",
         "drop": "Dropea Agua Vital y raramente Grava Seca.",
-        "metodo": "caña de pescar"
+        "metodo": "caña de pescar - Planta Baja"
       },
       {
         "porcentaje": "30%",
         "nombre": "Slowpoke",
         "drop": "Dropea Fluido Onírico y raramente Cola Plúmbea.",
-        "metodo": "caña de pescar"
+        "metodo": "caña de pescar - Planta Baja"
       },
       {
         "porcentaje": "20%",
         "nombre": "Meditite",
         "drop": "Dropea Fibra Elástica y raramente Madera.",
-        "metodo": "caña de pescar"
+        "metodo": "nubes de polvo - Sótano"
       },
       {
         "porcentaje": "20%",
         "nombre": "Whismur",
         "drop": "Dropea Pelaje Fino y raramente Baya Atania.",
-        "metodo": "caña de pescar"
+        "metodo": "nubes de polvo - Sótano"
       },
       {
         "porcentaje": "20%",
         "nombre": "Zubat",
         "drop": "Dropea Pokétoxina.",
-        "metodo": "caña de pescar"
+        "metodo": "nubes de polvo - Sótano"
       },
       {
         "porcentaje": "20%",
         "nombre": "Onix",
         "drop": "Dropea Mineral Extraño y raramente Grava Seca.",
-        "metodo": "caña de pescar"
+        "metodo": "nubes de polvo - Sótano"
       },
       {
         "porcentaje": "20%",
         "nombre": "Drilbur",
         "drop": "Dropea Grava Seca y raramente Virutas Férreas.",
-        "metodo": "caña de pescar"
+        "metodo": "nubes de polvo - Sótano"
       },
       {
         "porcentaje": "70%",
         "nombre": "Barboach",
         "drop": "Dropea Agua Vital y raramente Grava Seca.",
-        "metodo": "caña de pescar"
+        "metodo": "caña de pescar - Sótano"
       },
       {
         "porcentaje": "30%",
         "nombre": "Slowpoke",
         "drop": "Dropea Fluido Onírico y raramente Cola Plúmbea.",
-        "metodo": "caña de pescar"
+        "metodo": "caña de pescar - Sótano"
       }
     ],
     "objetos": [
@@ -1240,75 +1240,77 @@
     "pokemon_salvajes": [
       {
         "porcentaje": "20%",
-        "nombre": "Pikachu",
+        "nombre": "Pikachu Z",
         "drop": "Dropea Polvo Brillante y raramente Baya Aranja.",
-        "metodo": "hierba alta"
+        "metodo": "hierba alta - Zona 1",
+        "spriteBase": "Pikachu"
       },
       {
         "porcentaje": "20%",
         "nombre": "Drowzee",
         "drop": "Dropea Fluido Onírico y raramente Frasco Cristalino.",
-        "metodo": "hierba alta"
+        "metodo": "hierba alta - Zona 1"
       },
       {
         "porcentaje": "20%",
         "nombre": "Houndour",
         "drop": "Dropea Brasa Candente y raramente Extracto Sombrío.",
-        "metodo": "hierba alta"
+        "metodo": "hierba alta - Zona 1"
       },
       {
         "porcentaje": "20%",
         "nombre": "Croagunk",
         "drop": "Dropea Pokétoxina y raramente Lodo Negro.",
-        "metodo": "hierba alta"
+        "metodo": "hierba alta - Zona 1"
       },
       {
         "porcentaje": "10%",
         "nombre": "Hoothoot",
         "drop": "No tiene drop.",
-        "metodo": "hierba alta"
+        "metodo": "hierba alta - Zona 1"
       },
       {
         "porcentaje": "10%",
         "nombre": "Wooper",
         "drop": "Dropea Agua Vital y raramente Grava Seca.",
-        "metodo": "hierba alta"
+        "metodo": "hierba alta - Zona 1"
       },
       {
         "porcentaje": "20%",
-        "nombre": "Pikachu",
+        "nombre": "Pikachu Z",
         "drop": "Dropea Polvo Brillante y raramente Baya Aranja.",
-        "metodo": "hierba alta"
+        "metodo": "hierba alta - Zona 2",
+        "spriteBase": "Pikachu"
       },
       {
         "porcentaje": "20%",
         "nombre": "Croagunk",
         "drop": "Dropea Pokétoxina y raramente Lodo Negro.",
-        "metodo": "hierba alta"
+        "metodo": "hierba alta - Zona 2"
       },
       {
         "porcentaje": "20%",
         "nombre": "Morelull",
         "drop": "Dropea Mini Seta y raramente Seta Grande.",
-        "metodo": "hierba alta"
+        "metodo": "hierba alta - Zona 2"
       },
       {
         "porcentaje": "20%",
         "nombre": "Houndour",
         "drop": "Dropea Brasa Candente y raramente Extracto Sombrío.",
-        "metodo": "hierba alta"
+        "metodo": "hierba alta - Zona 2"
       },
       {
         "porcentaje": "10%",
         "nombre": "Nickit",
         "drop": "Dropea Extracto Sombrío y raramente Madera.",
-        "metodo": "hierba alta"
+        "metodo": "hierba alta - Zona 2"
       },
       {
         "porcentaje": "10%",
         "nombre": "Flittle",
         "drop": "No tiene drop.",
-        "metodo": "hierba alta"
+        "metodo": "hierba alta - Zona 2"
       }
     ],
     "objetos": [
@@ -1517,8 +1519,6 @@
     },
     "intercambios": [],
     "notas_generales": [
-      "Zona 1.",
-      "Zona 2:",
       "Hay un señor (Nácar) dentro de una cabaña en ruinas, que nos ofrece objetos de fabricación a cambio de 1000 pokéfrancos. Después de aceptar la misión de Pueblo Acrílico, lo podremos reclutar para que se quede a vivir allí.",
       "Deberemos avanzar todo el rato hacia la derecha, al llegar a la mitad de la segunda parte de la ruta 3, nos encontraremos a dos reclutas del team Azoth en lo que Melia llega. Ella se asustará y nos hará pelear contra ellos en un combate doble junto a ella.",
       "Nota: Tanto en modo normal como en modo radical su equipo Pokémon será igual.",
@@ -2015,9 +2015,10 @@
     "pokemon_salvajes": [
       {
         "porcentaje": "20%",
-        "nombre": "Kricketot",
+        "nombre": "Kricketot Z",
         "drop": "Dropea Guijarro y raramente Metrónomo.",
-        "metodo": "hierba alta"
+        "metodo": "hierba alta",
+        "spriteBase": "Kricketot"
       },
       {
         "porcentaje": "20%",
@@ -2267,9 +2268,10 @@
     "pokemon_salvajes": [
       {
         "porcentaje": "20%",
-        "nombre": "Kricketot",
+        "nombre": "Kricketot Z",
         "drop": "Dropea Guijarro y raramente Metrónomo.",
-        "metodo": "hierba alta"
+        "metodo": "hierba alta",
+        "spriteBase": "Kricketot"
       },
       {
         "porcentaje": "20%",
@@ -4054,73 +4056,73 @@
         "porcentaje": "20%",
         "nombre": "Murkrow",
         "drop": "Dropea Guijarro y raramente Mineral Extraño.",
-        "metodo": "hierba alta"
+        "metodo": "hierba alta - Zona 1"
       },
       {
         "porcentaje": "20%",
         "nombre": "Sneasel",
         "drop": "Dropea Garra Garfio y raramente Garra Rápida.",
-        "metodo": "hierba alta"
+        "metodo": "hierba alta - Zona 1"
       },
       {
         "porcentaje": "20%",
         "nombre": "Teddiursa",
         "drop": "Dropea Baya Meloc y raramente Baya Aranja.",
-        "metodo": "hierba alta"
+        "metodo": "hierba alta - Zona 1"
       },
       {
         "porcentaje": "20%",
         "nombre": "Greavard",
         "drop": "Dropea Ectoplasma y raramente Grava Seca.",
-        "metodo": "hierba alta"
+        "metodo": "hierba alta - Zona 1"
       },
       {
         "porcentaje": "18%",
         "nombre": "Deerling",
         "drop": "Dropea Pelaje Fino y raramente Musgo Aromático.",
-        "metodo": "hierba alta"
+        "metodo": "hierba alta - Zona 1"
       },
       {
         "porcentaje": "2%",
         "nombre": "Pachirisu",
         "drop": "Dropea Polvo Brillante.",
-        "metodo": "hierba alta"
+        "metodo": "hierba alta - Zona 1"
       },
       {
         "porcentaje": "20%",
         "nombre": "Girafarig",
         "drop": "Dropea Baya Caquic.",
-        "metodo": "hierba alta"
+        "metodo": "hierba alta - Zona 2"
       },
       {
         "porcentaje": "20%",
         "nombre": "Murkrow",
         "drop": "Dropea Guijarro y raramente Mineral Extraño.",
-        "metodo": "hierba alta"
+        "metodo": "hierba alta - Zona 2"
       },
       {
         "porcentaje": "20%",
         "nombre": "Hattrem",
         "drop": "No tiene drop.",
-        "metodo": "hierba alta"
+        "metodo": "hierba alta - Zona 2"
       },
       {
         "porcentaje": "20%",
         "nombre": "Rellor",
         "drop": "No tiene drop.",
-        "metodo": "hierba alta"
+        "metodo": "hierba alta - Zona 2"
       },
       {
         "porcentaje": "18%",
         "nombre": "Deerling",
         "drop": "Dropea Pelaje Fino y raramente Musgo Aromático.",
-        "metodo": "hierba alta"
+        "metodo": "hierba alta - Zona 2"
       },
       {
         "porcentaje": "2%",
         "nombre": "Pachirisu",
         "drop": "Dropea Polvo Brillante.",
-        "metodo": "hierba alta"
+        "metodo": "hierba alta - Zona 2"
       },
       {
         "porcentaje": "70%",
@@ -4362,9 +4364,7 @@
       "Aparecerá la Guardia Real y los ahuyentará. Tras ver la escena, subiremos unas escaleras hacia el norte y veremos una entrada de cueva, esa cueva es opcional ya que nuestro destino es ir hacia la izquierda y llegar a Pueblo Profano.",
       "Cosas a destacar de Ruta 6:",
       "- En el inicio de la ruta 6, al norte, nos encontraremos dentro de una casa a un señor llamado Margarito, que nos pedirá ahuyentar a un pokemon fantasma que está perturbando su cementerio. Deberemos usar la Lente de la Verdad hasta encontrar a un Haunter, tras vencerlo, volveremos a hablar con Margarito y lo reclutamos para Pueblo Acrílico.",
-      "PISTA DE ENTRENADOR: Tal vez puedas usar la Lente de la Verdad en más lugares de Kalos….",
-      "Zona 1.",
-      "Zona 2."
+      "PISTA DE ENTRENADOR: Tal vez puedas usar la Lente de la Verdad en más lugares de Kalos…."
     ],
     "conexiones_fuente": "confirmada_por_mapa",
     "habitante_acrilico": {
@@ -4467,25 +4467,25 @@
         "porcentaje": "70%",
         "nombre": "Wooper",
         "drop": "Dropea Agua Vital y raramente Grava Seca.",
-        "metodo": "caña de pescar"
+        "metodo": "caña de pescar - Zona 1"
       },
       {
         "porcentaje": "30%",
         "nombre": "Slowpoke",
         "drop": "Dropea Fluido Onírico y raramente Cola Plúmbea.",
-        "metodo": "caña de pescar"
+        "metodo": "caña de pescar - Zona 1"
       },
       {
         "porcentaje": "70%",
         "nombre": "Quagsire",
         "drop": "Dropea Grava Seca y raramente Agua Vital.",
-        "metodo": "caña de pescar"
+        "metodo": "caña de pescar - Zona 2"
       },
       {
         "porcentaje": "30%",
         "nombre": "Slowpoke",
         "drop": "Dropea Fluido Onírico y raramente Cola Plúmbea.",
-        "metodo": "caña de pescar"
+        "metodo": "caña de pescar - Zona 2"
       }
     ],
     "objetos": [
@@ -4616,9 +4616,7 @@
     "notas_generales": [
       "No hay mucho misterio, la cueva es totalmente opcional, aunque es recomendable explorarla para obtener pokémon raros y objetos interesantes. Destacar que aquí dentro estará el segundo malhechor del cuartel mosquetero de Ciudad Grisalla.",
       "Nota: Para explorarla al 100% necesitamos poder surfear, se recordará en la guía cuando se obtenga dicha habilidad ya que hay cosas muy interesantes aquí.",
-      "Lista de Pokémon salvajes en nubes de polvo:",
-      "Zona 1:",
-      "Zona 2:"
+      "Lista de Pokémon salvajes en nubes de polvo:"
     ],
     "conexiones_fuente": "confirmada_por_mapa",
     "opcional": true,
@@ -4737,147 +4735,150 @@
     "pokemon_salvajes": [
       {
         "porcentaje": "20%",
-        "nombre": "Paras",
+        "nombre": "Paras Z",
         "drop": "Dropea Mini Seta y raramente Seta Grande.",
-        "metodo": "hierba alta"
+        "metodo": "hierba alta - Zona 1",
+        "spriteBase": "Paras"
       },
       {
         "porcentaje": "20%",
         "nombre": "Haunter",
         "drop": "Dropea Ectoplasma y raramente Pokétoxina.",
-        "metodo": "hierba alta"
+        "metodo": "hierba alta - Zona 1"
       },
       {
         "porcentaje": "18%",
         "nombre": "Carnivine",
         "drop": "Dropea Musgo Aromático y raramente Baya Zidra.",
-        "metodo": "hierba alta"
+        "metodo": "hierba alta - Zona 1"
       },
       {
         "porcentaje": "10%",
         "nombre": "Quagsire",
         "drop": "Dropea Grava Seca y raramente Agua Vital.",
-        "metodo": "hierba alta"
+        "metodo": "hierba alta - Zona 1"
       },
       {
         "porcentaje": "10%",
         "nombre": "Karrablast",
         "drop": "Dropea Rocío Matinal y raramente Guijarro.",
-        "metodo": "hierba alta"
+        "metodo": "hierba alta - Zona 1"
       },
       {
         "porcentaje": "10%",
         "nombre": "Shelmet",
         "drop": "Dropea Rocío Matinal y raramente Baya Aranja.",
-        "metodo": "hierba alta"
+        "metodo": "hierba alta - Zona 1"
       },
       {
         "porcentaje": "10%",
         "nombre": "Clodsire",
         "drop": "Dropea Grava Seca y raramente Pokétoxina.",
-        "metodo": "hierba alta"
+        "metodo": "hierba alta - Zona 1"
       },
       {
         "porcentaje": "2%",
         "nombre": "Goomy",
         "drop": "Dropea Pokétoxina y raramente Gema Dragón.",
-        "metodo": "hierba alta"
+        "metodo": "hierba alta - Zona 1"
       },
       {
         "porcentaje": "20%",
-        "nombre": "Paras",
+        "nombre": "Paras Z",
         "drop": "Dropea Mini Seta y raramente Seta Grande.",
-        "metodo": "hierba alta"
+        "metodo": "hierba alta - Zona 2",
+        "spriteBase": "Paras"
       },
       {
         "porcentaje": "20%",
         "nombre": "Haunter",
         "drop": "Dropea Ectoplasma y raramente Pokétoxina.",
-        "metodo": "hierba alta"
+        "metodo": "hierba alta - Zona 2"
       },
       {
         "porcentaje": "18%",
         "nombre": "Foongus",
         "drop": "Dropea Mini Seta y raramente Seta Grande.",
-        "metodo": "hierba alta"
+        "metodo": "hierba alta - Zona 2"
       },
       {
         "porcentaje": "10%",
         "nombre": "Quagsire",
         "drop": "Dropea Grava Seca y raramente Agua Vital.",
-        "metodo": "hierba alta"
+        "metodo": "hierba alta - Zona 2"
       },
       {
         "porcentaje": "10%",
         "nombre": "Volbeat",
         "drop": "Dropea Polvo Brillante y raramente Gema Eléctrica.",
-        "metodo": "hierba alta"
+        "metodo": "hierba alta - Zona 2"
       },
       {
         "porcentaje": "10%",
         "nombre": "Illumise",
         "drop": "Dropea Polvo Brillante y raramente Gema Eléctrica.",
-        "metodo": "hierba alta"
+        "metodo": "hierba alta - Zona 2"
       },
       {
         "porcentaje": "10%",
         "nombre": "Clodsire",
         "drop": "Dropea Grava Seca y raramente Pokétoxina.",
-        "metodo": "hierba alta"
+        "metodo": "hierba alta - Zona 2"
       },
       {
         "porcentaje": "2%",
         "nombre": "Goomy",
         "drop": "Dropea Pokétoxina y raramente Gema Dragón.",
-        "metodo": "hierba alta"
+        "metodo": "hierba alta - Zona 2"
       },
       {
         "porcentaje": "20%",
-        "nombre": "Paras",
+        "nombre": "Paras Z",
         "drop": "Dropea Mini Seta y raramente Seta Grande.",
-        "metodo": "hierba alta"
+        "metodo": "hierba alta - Zona 3",
+        "spriteBase": "Paras"
       },
       {
         "porcentaje": "20%",
         "nombre": "Haunter",
         "drop": "Dropea Ectoplasma y raramente Pokétoxina.",
-        "metodo": "hierba alta"
+        "metodo": "hierba alta - Zona 3"
       },
       {
         "porcentaje": "18%",
         "nombre": "Foongus",
         "drop": "Dropea Mini Seta y raramente Seta Grande.",
-        "metodo": "hierba alta"
+        "metodo": "hierba alta - Zona 3"
       },
       {
         "porcentaje": "10%",
         "nombre": "Quagsire",
         "drop": "Dropea Grava Seca y raramente Agua Vital.",
-        "metodo": "hierba alta"
+        "metodo": "hierba alta - Zona 3"
       },
       {
         "porcentaje": "10%",
         "nombre": "Volbeat",
         "drop": "Dropea Polvo Brillante y raramente Gema Eléctrica.",
-        "metodo": "hierba alta"
+        "metodo": "hierba alta - Zona 3"
       },
       {
         "porcentaje": "10%",
         "nombre": "Illumise",
         "drop": "Dropea Polvo Brillante y raramente Gema Eléctrica.",
-        "metodo": "hierba alta"
+        "metodo": "hierba alta - Zona 3"
       },
       {
         "porcentaje": "10%",
         "nombre": "Clodsire",
         "drop": "Dropea Grava Seca y raramente Pokétoxina.",
-        "metodo": "hierba alta"
+        "metodo": "hierba alta - Zona 3"
       },
       {
         "porcentaje": "2%",
         "nombre": "Goomy",
         "drop": "Dropea Pokétoxina y raramente Gema Dragón.",
-        "metodo": "hierba alta"
+        "metodo": "hierba alta - Zona 3"
       }
     ],
     "objetos": [
@@ -5068,8 +5069,6 @@
       "Cosas a destacar de Pantano Profano:",
       "Nido Alfa Veneno: En la tercera parte del pantano, tomando la entrada de la madriguera como referencia, estará en la parte inferior izquierda, en una esquina.",
       "PISTA DE ENTRENADOR: Si uno de tus Pokémon tiene la habilidad Intrépido, podrá acertar a Pokémon de tipo Fantasma no solo con movimientos de tipo Normal, sino también de tipo Lucha.",
-      "Zona 2:",
-      "Zona 3:",
       "Nada más entrar, tomaremos el camino de la izquierda, en la intersección tomaremos el camino de la derecha y antes del salto del nivel iremos al norte sin parar.",
       "Al final de la ruta por la parte superior, nos detendrá una Brujita impidiendo el paso a Ciudad Romantis. Daremos media vuelta y una vez que lleguemos al enorme charco de agua, tomaremos el camino hacia la izquierda hasta el cambio de ruta.",
       "Tras el cambio de ruta tomaremos rumbo a la izquierda todo el rato hasta llegar a un cazador, si tomamos la ruta norte y después vamos hacia la izquierda encontraremos a una brujita que nos dará Lodo Negro a cambio de 2 Poketoxinas. Si seguimos a la izquierda del cazador tendremos un cambio de ruta.",
@@ -9939,9 +9938,10 @@
       },
       {
         "porcentaje": "70%",
-        "nombre": "Wailmer",
+        "nombre": "Wailmer Z",
         "drop": "No tiene drop.",
-        "metodo": "caña de pescar"
+        "metodo": "caña de pescar",
+        "spriteBase": "Wailmer"
       },
       {
         "porcentaje": "30%",
@@ -10403,9 +10403,10 @@
       },
       {
         "porcentaje": "70%",
-        "nombre": "Wailmer",
+        "nombre": "Wailmer Z",
         "drop": "No tiene drop.",
-        "metodo": "caña de pescar"
+        "metodo": "caña de pescar",
+        "spriteBase": "Wailmer"
       },
       {
         "porcentaje": "30%",
@@ -11582,52 +11583,17 @@
       },
       {
         "porcentaje": "10%",
-        "nombre": "Solosis",
+        "nombre": "Solosis Z",
         "drop": "Dropea Fluido Onírico y raramente Pokétoxina.",
-        "metodo": "hierba alta"
-      },
-      {
-        "porcentaje": "10%",
-        "nombre": "Duosion",
-        "drop": "Dropea Fluido Onírico y raramente Pokétoxina.",
-        "metodo": "hierba alta"
-      },
-      {
-        "porcentaje": "20%",
-        "nombre": "Parasect",
-        "drop": "Dropea Mini Seta y raramente Seta Grande.",
-        "metodo": "hierba alta"
-      },
-      {
-        "porcentaje": "20%",
-        "nombre": "Linoone Galar",
-        "drop": "Dropea Baya Aranja y raramente Baya Zidra.",
         "metodo": "hierba alta",
-        "spriteBase": "Linoone"
-      },
-      {
-        "porcentaje": "20%",
-        "nombre": "Stunky",
-        "drop": "Dropea Pokétoxina y raramente Baya Meloc.",
-        "metodo": "hierba alta"
-      },
-      {
-        "porcentaje": "20%",
-        "nombre": "Garbodor",
-        "drop": "Dropea Lodo Negro y raramente Pepita.",
-        "metodo": "hierba alta"
+        "spriteBase": "Solosis"
       },
       {
         "porcentaje": "10%",
-        "nombre": "Solosis",
+        "nombre": "Duosion Z",
         "drop": "Dropea Fluido Onírico y raramente Pokétoxina.",
-        "metodo": "hierba alta"
-      },
-      {
-        "porcentaje": "10%",
-        "nombre": "Duosion",
-        "drop": "Dropea Fluido Onírico y raramente Pokétoxina.",
-        "metodo": "hierba alta"
+        "metodo": "hierba alta",
+        "spriteBase": "Duosion"
       },
       {
         "porcentaje": "70%",
@@ -12611,87 +12577,87 @@
         "porcentaje": "20%",
         "nombre": "Kadabra",
         "drop": "Dropea Fluido Onírico y raramente Cuchara Torcida.",
-        "metodo": "hierba alta"
+        "metodo": "hierba alta - Tabla 1"
       },
       {
         "porcentaje": "20%",
         "nombre": "Farfetch’d Galar",
         "drop": "Dropea Pluma Suave y raramente Palo.",
-        "metodo": "hierba alta",
+        "metodo": "hierba alta - Tabla 1",
         "spriteBase": "Farfetch'd"
       },
       {
         "porcentaje": "20%",
         "nombre": "Swalot",
         "drop": "Dropea Pokétoxina y raramente Perla Grande.",
-        "metodo": "hierba alta"
+        "metodo": "hierba alta - Tabla 1"
       },
       {
         "porcentaje": "20%",
         "nombre": "Hawlucha",
         "drop": "No tiene drop.",
-        "metodo": "hierba alta"
+        "metodo": "hierba alta - Tabla 1"
       },
       {
         "porcentaje": "18%",
         "nombre": "Pyroar",
         "drop": "No tiene drop.",
-        "metodo": "hierba alta"
+        "metodo": "hierba alta - Tabla 1"
       },
       {
         "porcentaje": "1%",
         "nombre": "Plusle",
         "drop": "Dropea Polvo Brillante.",
-        "metodo": "hierba alta"
+        "metodo": "hierba alta - Tabla 1"
       },
       {
         "porcentaje": "1%",
         "nombre": "Minun",
         "drop": "Dropea Polvo Brillante.",
-        "metodo": "hierba alta"
+        "metodo": "hierba alta - Tabla 1"
       },
       {
         "porcentaje": "20%",
         "nombre": "Kadabra",
         "drop": "Dropea Fluido Onírico y raramente Cuchara Torcida.",
-        "metodo": "hierba alta"
+        "metodo": "hierba alta - Tabla 2"
       },
       {
         "porcentaje": "20%",
         "nombre": "Farfetch’d Galar",
         "drop": "Dropea Pluma Suave y raramente Palo.",
-        "metodo": "hierba alta",
+        "metodo": "hierba alta - Tabla 2",
         "spriteBase": "Farfetch'd"
       },
       {
         "porcentaje": "20%",
         "nombre": "Kangaskhan",
         "drop": "Dropea Pokétoxina y raramente Perla Grande.",
-        "metodo": "hierba alta"
+        "metodo": "hierba alta - Tabla 2"
       },
       {
         "porcentaje": "20%",
         "nombre": "Hawlucha",
         "drop": "No tiene drop.",
-        "metodo": "hierba alta"
+        "metodo": "hierba alta - Tabla 2"
       },
       {
         "porcentaje": "10%",
         "nombre": "Pyroar",
         "drop": "No tiene drop.",
-        "metodo": "hierba alta"
+        "metodo": "hierba alta - Tabla 2"
       },
       {
         "porcentaje": "5%",
         "nombre": "Plusle",
         "drop": "Dropea Polvo Brillante.",
-        "metodo": "hierba alta"
+        "metodo": "hierba alta - Tabla 2"
       },
       {
         "porcentaje": "5%",
         "nombre": "Minun",
         "drop": "Dropea Polvo Brillante.",
-        "metodo": "hierba alta"
+        "metodo": "hierba alta - Tabla 2"
       }
     ],
     "objetos": [
@@ -12902,7 +12868,8 @@
     "intercambios": [],
     "notas_generales": [
       "Deberemos seguir el único camino posible hasta el norte, allí veremos una verja que nos bloquea el paso, la llave de Belladona la abrirá. Tras ello, seguiremos dirección norte, subiremos unas escaleras y finalmente iremos a la derecha hasta cambiar de pantalla.",
-      "Tras el cambio de pantalla, avanzaremos todo el rato hacia la derecha hasta encontrarnos con una pareja de mosqueteros, tras vencerlos seguiremos el camino a la derecha que nos conducen a las puertas de Ciudad Luminalia. Justo cuando vamos a entrar aparecerá Melia, ya estará recuperada de las heridas que sufrió y nos solicitará un combate amistoso dentro de Ciudad Luminalia, al lado del Centro Pokémon, por lo que iremos al norte."
+      "Tras el cambio de pantalla, avanzaremos todo el rato hacia la derecha hasta encontrarnos con una pareja de mosqueteros, tras vencerlos seguiremos el camino a la derecha que nos conducen a las puertas de Ciudad Luminalia. Justo cuando vamos a entrar aparecerá Melia, ya estará recuperada de las heridas que sufrió y nos solicitará un combate amistoso dentro de Ciudad Luminalia, al lado del Centro Pokémon, por lo que iremos al norte.",
+      "La guía oficial muestra dos tablas de hierba con el mismo rótulo. Aquí se distinguen por orden de aparición."
     ],
     "conexiones_fuente": "confirmada_por_mapa",
     "id": "zone-dbac483131e94a4abf5db6eb8c05b789"
@@ -15535,9 +15502,10 @@
       },
       {
         "porcentaje": "20%",
-        "nombre": "Bibarel",
+        "nombre": "Bibarel Z",
         "drop": "Dropea Baya Aranja y raramente Baya Zidra.",
-        "metodo": "hierba alta"
+        "metodo": "hierba alta",
+        "spriteBase": "Bibarel"
       },
       {
         "porcentaje": "14%",
@@ -15668,9 +15636,10 @@
       },
       {
         "porcentaje": "20%",
-        "nombre": "Bibarel",
+        "nombre": "Bibarel Z",
         "drop": "Dropea Baya Aranja y raramente Baya Zidra.",
-        "metodo": "hierba alta"
+        "metodo": "hierba alta",
+        "spriteBase": "Bibarel"
       },
       {
         "porcentaje": "14%",
@@ -17331,79 +17300,79 @@
         "porcentaje": "20%",
         "nombre": "Toucannon",
         "drop": "Dropea Baya Zidra y raramente Pluma Suave.",
-        "metodo": "hierba alta - Izquierda"
+        "metodo": "hierba alta - Zona 1 - Izquierda"
       },
       {
         "porcentaje": "20%",
         "nombre": "Komala",
         "drop": "Dropea Madera y raramente Pelaje Fino.",
-        "metodo": "hierba alta"
+        "metodo": "hierba alta - Zona 1"
       },
       {
         "porcentaje": "20%",
         "nombre": "Exeggutor Alola",
         "drop": "Dropea Baya Aranja y raramente Piedra Hoja.",
-        "metodo": "hierba alta - Izquierda"
+        "metodo": "hierba alta - Zona 1 - Izquierda"
       },
       {
         "porcentaje": "20%",
         "nombre": "Gumshoos",
         "drop": "Dropea Baya Aranja y raramente Baya Meloc.",
-        "metodo": "hierba alta"
+        "metodo": "hierba alta - Zona 1"
       },
       {
         "porcentaje": "18%",
         "nombre": "Oricorio",
         "drop": "Dropea Pluma Suave y raramente Miel.",
-        "metodo": "hierba alta"
+        "metodo": "hierba alta - Zona 1"
       },
       {
         "porcentaje": "2%",
         "nombre": "Hakamo-o",
         "drop": "Dropea Escama Dura y raramente Garra Afilada.",
-        "metodo": "hierba alta"
+        "metodo": "hierba alta - Zona 1"
       },
       {
         "porcentaje": "20%",
         "nombre": "Chatot",
         "drop": "Dropea Pluma Suave y raramente Metrónomo.",
-        "metodo": "hierba alta"
+        "metodo": "hierba alta - Zona 2"
       },
       {
         "porcentaje": "20%",
         "nombre": "Komala",
         "drop": "Dropea Madera y raramente Pelaje Fino.",
-        "metodo": "hierba alta"
+        "metodo": "hierba alta - Zona 2"
       },
       {
         "porcentaje": "20%",
         "nombre": "Gumshoos",
         "drop": "Dropea Baya Aranja y raramente Baya Meloc.",
-        "metodo": "hierba alta"
+        "metodo": "hierba alta - Zona 2"
       },
       {
         "porcentaje": "18%",
         "nombre": "Oricorio",
         "drop": "Dropea Pluma Suave y raramente Miel.",
-        "metodo": "hierba alta"
+        "metodo": "hierba alta - Zona 2"
       },
       {
         "porcentaje": "10%",
         "nombre": "Fomantis",
         "drop": "Dropea Musgo Aromático y raramente Semilla Milagro.",
-        "metodo": "hierba alta - Derecha"
+        "metodo": "hierba alta - Zona 2 - Derecha"
       },
       {
         "porcentaje": "10%",
         "nombre": "Lurantis",
         "drop": "Dropea Musgo Aromático y raramente Semilla Milagro.",
-        "metodo": "hierba alta - Derecha"
+        "metodo": "hierba alta - Zona 2 - Derecha"
       },
       {
         "porcentaje": "2%",
         "nombre": "Hakamo-o",
         "drop": "Dropea Escama Dura y raramente Garra Afilada.",
-        "metodo": "hierba alta"
+        "metodo": "hierba alta - Zona 2"
       },
       {
         "porcentaje": "70%",
@@ -18937,9 +18906,10 @@
     "pokemon_salvajes": [
       {
         "porcentaje": "70%",
-        "nombre": "Bibarel",
+        "nombre": "Bibarel Z",
         "drop": "Dropea Baya Aranja y raramente Baya Zidra.",
-        "metodo": "caña de pescar"
+        "metodo": "caña de pescar",
+        "spriteBase": "Bibarel"
       },
       {
         "porcentaje": "30%",
@@ -20074,9 +20044,10 @@
       },
       {
         "porcentaje": "20%",
-        "nombre": "Bibarel",
+        "nombre": "Bibarel Z",
         "drop": "Dropea Baya Aranja y raramente Baya Zidra.",
-        "metodo": "hierba alta"
+        "metodo": "hierba alta",
+        "spriteBase": "Bibarel"
       },
       {
         "porcentaje": "18%",
@@ -20278,9 +20249,10 @@
       },
       {
         "porcentaje": "20%",
-        "nombre": "Bibarel",
+        "nombre": "Bibarel Z",
         "drop": "Dropea Baya Aranja y raramente Baya Zidra.",
-        "metodo": "hierba alta"
+        "metodo": "hierba alta",
+        "spriteBase": "Bibarel"
       },
       {
         "porcentaje": "18%",
@@ -22536,9 +22508,10 @@
     "pokemon_salvajes": [
       {
         "porcentaje": "20%",
-        "nombre": "Parasect",
+        "nombre": "Parasect Z",
         "drop": "Dropea Mini Seta y raramente Seta Grande.",
-        "metodo": "hierba alta"
+        "metodo": "hierba alta",
+        "spriteBase": "Parasect"
       },
       {
         "porcentaje": "20%",
@@ -24274,85 +24247,87 @@
         "porcentaje": "20%",
         "nombre": "Beautifly",
         "drop": "Dropea Baya Aranja y raramente Rocío Matinal.",
-        "metodo": "hierba alta"
+        "metodo": "hierba alta - Zona 1"
       },
       {
         "porcentaje": "20%",
         "nombre": "Dustox",
         "drop": "Dropea Baya Aranja y raramente Pokétoxina.",
-        "metodo": "hierba alta"
+        "metodo": "hierba alta - Zona 1"
       },
       {
         "porcentaje": "20%",
         "nombre": "Kecleon",
         "drop": "Dropea Baya Zidra y raramente Pelaje Fino.",
-        "metodo": "hierba alta"
+        "metodo": "hierba alta - Zona 1"
       },
       {
         "porcentaje": "20%",
         "nombre": "Staravia",
         "drop": "Dropea Pluma Suave y raramente Baya Rimoya.",
-        "metodo": "hierba alta"
+        "metodo": "hierba alta - Zona 1"
       },
       {
         "porcentaje": "14%",
-        "nombre": "Vibrava",
+        "nombre": "Vibrava Z",
         "drop": "Dropea Rocío Matinal y raramente Escama Dura.",
-        "metodo": "hierba alta"
+        "metodo": "hierba alta - Zona 1",
+        "spriteBase": "Vibrava"
       },
       {
         "porcentaje": "6%",
         "nombre": "Zoroark",
         "drop": "Dropea raramente Extracto Sombrío.",
-        "metodo": "hierba alta"
+        "metodo": "hierba alta - Zona 1"
       },
       {
         "porcentaje": "20%",
         "nombre": "Beautifly",
         "drop": "Dropea Baya Aranja y raramente Rocío Matinal.",
-        "metodo": "hierba alta"
+        "metodo": "hierba alta - Zona 2"
       },
       {
         "porcentaje": "20%",
         "nombre": "Dustox",
         "drop": "Dropea Baya Aranja y raramente Pokétoxina.",
-        "metodo": "hierba alta"
+        "metodo": "hierba alta - Zona 2"
       },
       {
         "porcentaje": "20%",
         "nombre": "Kecleon",
         "drop": "Dropea Baya Zidra y raramente Pelaje Fino.",
-        "metodo": "hierba alta"
+        "metodo": "hierba alta - Zona 2"
       },
       {
         "porcentaje": "20%",
         "nombre": "Vigoroth",
         "drop": "Dropea Pelaje Fino.",
-        "metodo": "hierba alta"
+        "metodo": "hierba alta - Zona 2"
       },
       {
         "porcentaje": "14%",
-        "nombre": "Vibrava",
+        "nombre": "Vibrava Z",
         "drop": "Dropea Rocío Matinal y raramente Escama Dura.",
-        "metodo": "hierba alta"
+        "metodo": "hierba alta - Zona 2",
+        "spriteBase": "Vibrava"
       },
       {
         "porcentaje": "6%",
         "nombre": "Sudowoodo",
         "drop": "Dropea Mineral Extraño.",
-        "metodo": "hierba alta"
+        "metodo": "hierba alta - Zona 2"
       },
       {
         "porcentaje": "70%",
         "nombre": "Poliwhirl",
         "drop": "Dropea Baya Aranja y raramente.",
-        "metodo": "hierba alta"
+        "metodo": "caña de pescar"
       },
       {
         "porcentaje": "30%",
         "nombre": "Ludicolo",
         "drop": "Dropea Baya Aranja y raramente Rocío Matinal.",
-        "metodo": "hierba alta"
+        "metodo": "caña de pescar"
       }
     ],
     "objetos": [
@@ -24737,7 +24712,6 @@
     "intercambios": [],
     "notas_generales": [
       "El bosque errante tiene varias zonas, pero la lista de pokemon salvajes se repiten. Hay 2 listas posibles, dejaremos detalladas ambas y con la brújula puedes comprobar en cual te encuentras.",
-      "Lista de Pokémon salvajes pescando:",
       "Cosas a destacar del Bosque Errante:",
       "Tras entrar al Bosque Errante desde Collage, la forma directa de ir es:➡⬇➡⬆↘⬇↘.",
       "Polvo Proteína Al seguir por la derecha y subir tras el combate con el Espectro Dornefa.",
@@ -25298,13 +25272,13 @@
         "porcentaje": "70%",
         "nombre": "Luvdisc",
         "drop": "Dropea Escama Corazón.",
-        "metodo": "hierba alta"
+        "metodo": "caña de pescar"
       },
       {
         "porcentaje": "30%",
         "nombre": "Araquanid",
         "drop": "Dropea Agua Mística.",
-        "metodo": "hierba alta"
+        "metodo": "caña de pescar"
       }
     ],
     "objetos": [
@@ -25487,7 +25461,6 @@
     },
     "intercambios": [],
     "notas_generales": [
-      "Lista de Pokémon salvajes pescando:",
       "Ribombee, a un nivel menos que la media de nivel de tu equipo.",
       "Swoobat, a un nivel menos que la media de nivel de tu equipo.",
       "Lurantis, a un nivel menos que la media de nivel de tu equipo."
@@ -25549,13 +25522,13 @@
         "porcentaje": "70%",
         "nombre": "Luvdisc",
         "drop": "Dropea Escama Corazón.",
-        "metodo": "hierba alta"
+        "metodo": "caña de pescar"
       },
       {
         "porcentaje": "30%",
         "nombre": "Araquanid",
         "drop": "Dropea Agua Mística.",
-        "metodo": "hierba alta"
+        "metodo": "caña de pescar"
       }
     ],
     "objetos": [
@@ -25701,7 +25674,6 @@
       "Cosas a destacar de la ruta 22 parte 2:",
       "Nido Alfa Siniestro: Desde Pueblo Sanguino, deberemos ir hacia la derecha por abajo de todo.",
       "PISTA DE ENTRENADOR: Si juntas el estado de Hemorragia, con el objeto Periscopio y con un movimiento de alto porcentaje de crítico, la probabilidad de inflingirlo será del 100%.",
-      "Lista de Pokémon salvajes pescando:",
       "Liepard, a un nivel menos que la media de nivel de tu equipo.",
       "Ludicolo, a un nivel menos que la media de nivel de tu equipo.",
       "Kecleon, a un nivel menos que la media de nivel de tu equipo.",
@@ -25769,13 +25741,13 @@
         "porcentaje": "70%",
         "nombre": "Luvdisc",
         "drop": "Dropea Escama Corazón.",
-        "metodo": "hierba alta"
+        "metodo": "caña de pescar"
       },
       {
         "porcentaje": "30%",
         "nombre": "Araquanid",
         "drop": "Dropea Agua Mística.",
-        "metodo": "hierba alta"
+        "metodo": "caña de pescar"
       }
     ],
     "objetos": [
@@ -25819,7 +25791,6 @@
     },
     "intercambios": [],
     "notas_generales": [
-      "Lista de Pokémon salvajes pescando:",
       "Cosas a destacar de Pueblo Sanguino:",
       "Tarotista Mimi.",
       "Tras vencerla se irá a Pueblo Acrilico y nos permitirá ,a cambio de dinero, eclosionar huevos, cambiar de género a los pokémon y aumentar al máximo la amistad.",
@@ -25879,13 +25850,13 @@
         "porcentaje": "70%",
         "nombre": "Luvdisc",
         "drop": "Dropea Escama Corazón.",
-        "metodo": "hierba alta"
+        "metodo": "caña de pescar"
       },
       {
         "porcentaje": "30%",
         "nombre": "Dragalge",
         "drop": "No tiene drop.",
-        "metodo": "hierba alta"
+        "metodo": "caña de pescar"
       }
     ],
     "objetos": [
@@ -25923,7 +25894,6 @@
     "intercambios": [],
     "notas_generales": [
       "Para acceder a ella solo tendremos que ir a la parte izquierda del Pueblo Sanguino.",
-      "Lista de Pokémon salvajes pescando:",
       "Una vez en el Pueblo, tendremos que entrar en la carpa principal y nos encontraremos con Siempreviva, la líder de la compañía circense, tras interactuar con ella, nos invitará a su espectáculo."
     ],
     "conexiones_fuente": "confirmada_por_mapa",
@@ -27337,13 +27307,13 @@
         "porcentaje": "70%",
         "nombre": "Sharpedo",
         "drop": "Dropea raramente Extracto Sombrío.",
-        "metodo": "hierba alta"
+        "metodo": "caña de pescar"
       },
       {
         "porcentaje": "30%",
         "nombre": "Cramorant",
         "drop": "Dropea Baya Pluma Suave y raramente Agua Vital.",
-        "metodo": "hierba alta"
+        "metodo": "caña de pescar"
       }
     ],
     "objetos": [
@@ -27581,8 +27551,7 @@
       "Nido Alfa Dragón: En los puentes que cambian de pantalla, vaya por el de la derecha.",
       "Cerúleo: En un barco encallado detrás del Faro, nos pedirá robar un Libro Secreto de la Biblioteca Yantra, este se encuentra tras una pared al examinarla con la Lente de la Verdad y elegir correctamente la respuesta del desafío que nos ofrecen los espíritus,(Naranja) podremos obtener el libro necesario para que se vaya a Acrilico y sea el Vendedor de Objetos para Crear.",
       "El Faro de la ruta 23, Es una de las entradas a las Catacumbas Occidentales, para entrar tendremos que pasar por encima de la rejilla con nuestro primer pokémon pesando 200 kilos o más.",
-      "Catacumbas Occidentales: A parte de tener una mejora del vial, tiene una habitación secreta bloqueada con una llave mercúrica donde se pueden capturar Unown.",
-      "Lista de Pokémon salvajes pescando:"
+      "Catacumbas Occidentales: A parte de tener una mejora del vial, tiene una habitación secreta bloqueada con una llave mercúrica donde se pueden capturar Unown."
     ],
     "conexiones_fuente": "confirmada_por_mapa",
     "nido_alfa": {
@@ -27774,13 +27743,13 @@
         "porcentaje": "70%",
         "nombre": "Gastrodon",
         "drop": "Dropea Agua Vital y raramente Grava Seca.",
-        "metodo": "hierba alta"
+        "metodo": "caña de pescar"
       },
       {
         "porcentaje": "30%",
         "nombre": "Gyarados",
         "drop": "Dropea Agua Vital y raramente Escama Dura.",
-        "metodo": "hierba alta"
+        "metodo": "caña de pescar"
       }
     ],
     "objetos": [
@@ -27912,8 +27881,7 @@
     "notas_generales": [
       "Cosas a destacar de la Ruta 24:",
       "Te dan a Código Cero, en la granja Yantra.",
-      "Hay una zona aún no desbloqueable a través del río, esta se desbloqueará tras los sucesos de Yantra.",
-      "Lista de Pokémon salvajes pescando:"
+      "Hay una zona aún no desbloqueable a través del río, esta se desbloqueará tras los sucesos de Yantra."
     ],
     "conexiones_fuente": "confirmada_por_mapa",
     "id": "zone-d6000f6905a243a0a84a6fbc24c583c0"
@@ -29851,80 +29819,80 @@
         "porcentaje": "20%",
         "nombre": "Mr. Mime",
         "drop": "Dropea Polvo Brillante y raramente Baya Zanama.",
-        "metodo": "hierba alta"
+        "metodo": "hierba alta - Entrada con Montura Gogoat"
       },
       {
         "porcentaje": "20%",
         "nombre": "Reuniclus Z",
         "drop": "Dropea Fluido Onírico y raramente Pokétoxina.",
-        "metodo": "hierba alta",
+        "metodo": "hierba alta - Entrada con Montura Gogoat",
         "spriteBase": "Reuniclus"
       },
       {
         "porcentaje": "20%",
         "nombre": "Metang",
         "drop": "Dropea Virutas Férreas y raramente Revestim. Metálico.",
-        "metodo": "hierba alta"
+        "metodo": "hierba alta - Entrada con Montura Gogoat"
       },
       {
         "porcentaje": "20%",
         "nombre": "Gigalith",
         "drop": "Dropea Piedra Eterna y raramente Piedra Dura.",
-        "metodo": "hierba alta"
+        "metodo": "hierba alta - Entrada con Montura Gogoat"
       },
       {
         "porcentaje": "18%",
         "nombre": "Zweilous",
         "drop": "No tiene drop.",
-        "metodo": "hierba alta"
+        "metodo": "hierba alta - Entrada con Montura Gogoat"
       },
       {
         "porcentaje": "2%",
         "nombre": "Hydreigon",
         "drop": "No tiene drop.",
-        "metodo": "hierba alta"
+        "metodo": "hierba alta - Entrada con Montura Gogoat"
       },
       {
         "porcentaje": "20%",
         "nombre": "Minior",
         "drop": "Dropea raramente Trozo Estrella.",
-        "metodo": "hierba alta"
+        "metodo": "hierba alta - Entrada por el final de la ruta"
       },
       {
         "porcentaje": "20%",
         "nombre": "Carbink",
         "drop": "Dropea Mineral Extraño y raramente Azúcar Meloso.",
-        "metodo": "hierba alta"
+        "metodo": "hierba alta - Entrada por el final de la ruta"
       },
       {
         "porcentaje": "20%",
         "nombre": "Metang",
         "drop": "Dropea Virutas Férreas y raramente Revestim. Metálico.",
-        "metodo": "hierba alta"
+        "metodo": "hierba alta - Entrada por el final de la ruta"
       },
       {
         "porcentaje": "20%",
         "nombre": "Ferrothorn",
         "drop": "No tiene drop.",
-        "metodo": "hierba alta"
+        "metodo": "hierba alta - Entrada por el final de la ruta"
       },
       {
         "porcentaje": "18%",
         "nombre": "Zweilous",
         "drop": "No tiene drop.",
-        "metodo": "hierba alta"
+        "metodo": "hierba alta - Entrada por el final de la ruta"
       },
       {
         "porcentaje": "1%",
         "nombre": "Hydreigon",
         "drop": "No tiene drop.",
-        "metodo": "hierba alta"
+        "metodo": "hierba alta - Entrada por el final de la ruta"
       },
       {
         "porcentaje": "1%",
         "nombre": "Metagross",
         "drop": "Dropea Virutas Férreas y raramente Revestim. Metálico.",
-        "metodo": "hierba alta"
+        "metodo": "hierba alta - Entrada por el final de la ruta"
       }
     ],
     "objetos": [
