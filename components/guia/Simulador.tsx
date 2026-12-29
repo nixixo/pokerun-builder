@@ -201,7 +201,7 @@ export function Simulador({ rivales, inverso }: { rivales: TrainerMon[]; inverso
       </div>}
     </div>
     {!rival && <p>Faltan estadísticas del rival para estimar este cruce.</p>}
-    {!aliados.length && <p>Añade Pokémon y movimientos en el Builder de Pokémon Z para obtener estrategias.</p>}
+    {!aliados.length && <p>Añade Pokémon y movimientos en Mi equipo y banquillo para obtener estrategias.</p>}
     {!!faltan.length && <p className="text-xs text-amber-200">{faltan.join(" · ")}</p>}
     {frente && rival && <>
       <section className={caja}>

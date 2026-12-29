@@ -40,6 +40,7 @@ import { visitasDeGuia } from "./visitas";
 import { fusionarLugar, lugarQueContiene, resolverLugares } from "@/components/guia/lugares";
 import { activeZoneCodec } from "./progressIdentity";
 import { ListaPendientes } from "./listaPendientes";
+import { NavegacionZ } from "./NavegacionZ";
 import { EquipoGuia } from "./EquipoGuia";
 import { CapturasNuzlocke, useCapturasNuzlocke } from "./capturasNuzlocke";
 import { FilterCheckbox } from "@/components/shared/booleanControls";
@@ -538,6 +539,7 @@ export default function GuiaPage() {
 
         {!loading && !error && zones.length > 0 && (
           <>
+          <NavegacionZ/>
           <EquipoGuia historial={historial} guardar={guardar} progreso={nuzlocke} lugares={localidades} />
           <CapturasNuzlocke isVisited={isVisited}
             lugares={localidades}

@@ -40,6 +40,7 @@ export const bayas: Record<string,PokeType> = {
 export const limites: Record<string,PokeType> = {
   espesura:"grass","mar llamas":"fire",torrente:"water",enjambre:"bug",sobrecarga:"electric",
 };
+export const conversion: Record<string,PokeType>={"piel feerica":"fairy","coleoptero":"bug","voz fluida":"water"};
 export const inmunidad: Record<string,PokeType> = {
   despiertallama:"fire",contraguardia:"flying",levitacion:"ground","absorbe agua":"water","absorbe fuego":"fire","absorbe elec.":"electric",
   pararrayos:"electric",colector:"water",herbivoro:"grass","cuerpo horneado":"fire","piel seca":"water",

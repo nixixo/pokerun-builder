@@ -21,7 +21,7 @@ import { almacenLocal } from "@/components/shared/almacenLocal";
 import { useHidratado } from "@/components/shared/preferenciaLocal";
 import type { BaseStats, Move, Slot } from "../team-builder/types";
 import { isValidSlot } from "../team-builder/utils/validation";
-import { POKEDEX_KEY, STORAGE_KEY, TEAM_SIZE } from "../team-builder/utils/constants";
+import { STORAGE_KEY, TEAM_SIZE } from "../team-builder/utils/constants";
 import type { PokeType } from "./typeChart";
 import { ALL_TYPES } from "./typeChart";
 
@@ -76,8 +76,8 @@ const SIN_EQUIPO: Instantanea = { miembros: [], dex: "standard" };
 
 /** El texto tal cual está guardado, sin interpretar. */
 function crudoDelEquipo(): { dex: string; crudo: string | null } {
-  const dex = almacenLocal.leer(POKEDEX_KEY) ?? "standard";
-  const crudo = almacenLocal.leer(`${STORAGE_KEY}-${dex}`, dex === "standard" ? STORAGE_KEY : undefined);
+  const dex = "pokemon-z";
+  const crudo = almacenLocal.leer(`${STORAGE_KEY}-${dex}`);
   return { dex, crudo };
 }
 

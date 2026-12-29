@@ -1,6 +1,6 @@
 // components/team-builder/hooks/useTeamAnalysis.ts
 //
-// Todo lo que el Builder deduce del equipo mirando SOLO tipos: debilidades y
+// Todo lo que el Builder deduce del equipo por tipos y, en Pokémon Z, equipamiento: debilidades y
 // resistencias compartidas, cobertura ofensiva, qué tipo convendría añadir,
 // qué movimientos se repiten y quién aporta menos.
 //
@@ -9,6 +9,8 @@
 // vistazo de qué depende cada cálculo, y deja de estar mezclado con el estado
 // de la interfaz.
 
+import { defensa, tipoOfensivo } from "../../guia/planEquipo";
+import type { PokeType } from "../../guia/typeChart";
 import { useMemo } from "react";
 import type { Slot } from "../types";
 import type { DamageRelations } from "../data/staticPokeData";
@@ -18,6 +20,7 @@ export function useTeamAnalysis(
   typeRelations: Record<string, DamageRelations>,
   /** Los 18 tipos jugables, en el orden de la API. */
   allTypes: string[],
+  pokemonZ = false,
 ) {
   // Analysis: weaknesses & strengths
   const analysis = useMemo(() => {
@@ -60,7 +63,8 @@ export function useTeamAnalysis(
           else if (doubleTo.has(def)) mult *= 2;
           else if (halfTo.has(def)) mult *= 0.5;
         });
-        if (mult >= 2) { weak++; (weakMemberIdx[atk] ??= []).push(idx); }
+        if (pokemonZ) mult = defensa(poke, atk as PokeType);
+        if (mult > 1) { weak++; (weakMemberIdx[atk] ??= []).push(idx); }
         if (mult <= 0.5 && mult > 0) { resist++; (resistMemberIdx[atk] ??= []).push(idx); }
         if (mult === 0) immune++;
       });
@@ -71,7 +75,7 @@ export function useTeamAnalysis(
     });
 
     return { weaknesses: weaknessesCount, strengths: strengthsCount, immunes: immunesCount, weakMemberIdx, resistMemberIdx };
-  }, [team, typeRelations]);
+  }, [team, typeRelations, pokemonZ]);
 
   // ─── Tipos recomendados para agregar (sección "Tipos") ────────────────────
   // Sugiere qué tipo(s) le convendría tener al PRÓXIMO Pokémon del equipo,
@@ -162,7 +166,7 @@ export function useTeamAnalysis(
         const isHP = /hidden.?power|poder.?oculto/i.test(m.name);
         const effectiveType = isHP ? (m.hiddenPowerType ?? null) : m.type;
         if (!effectiveType) return;
-        const rel = typeRelations[effectiveType];
+        const rel = typeRelations[pokemonZ ? tipoOfensivo(slot,effectiveType as PokeType) : effectiveType];
         if (!rel) return;
         rel.double_damage_to.forEach((d) => (canHitSupereffective[d.name]++));
         rel.half_damage_to.forEach((d) => (canHitReduced[d.name]++));
@@ -173,7 +177,7 @@ export function useTeamAnalysis(
     const supCount = Object.values(canHitSupereffective).filter((v) => v > 0).length;
     const redCount = Object.values(canHitReduced).filter((v) => v > 0).length;
     return { supCount, redCount, canHitSupereffective, canHitReduced };
-  }, [team, typeRelations]);
+  }, [team, typeRelations, pokemonZ]);
 
   // ─── Sistema de "aporte al equipo" (quién conviene reemplazar) ───────────
   // Para cada miembro del equipo calcula qué tanto aporta de verdad, en vez

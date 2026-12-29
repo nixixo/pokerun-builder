@@ -1,3 +1,4 @@
+import { isValidSlot } from "../team-builder/utils/validation";
 import { almacenLocal } from "../shared/almacenLocal";
 import { collectionCodecs, visitCodec, activeZoneCodec } from "./progressIdentity";
 import { esPendiente } from "./usePendientes";
@@ -15,6 +16,7 @@ const campos: Record<string, Campo> = {
     migrar: (raw: string) => [...codec.leer(raw, new Set())],
   }])),
   pendientes: { key: "guia:pendientes:v1", defecto: [], validar: (v) => Array.isArray(v) && v.every(esPendiente) },
+  reservas: { key: "guia:reservas:v1", defecto: {}, validar: v => registro(v) && Object.values(v).every(isValidSlot) },
   capturas: { key: "guia:capturas:v1", defecto: [], validar: (v) => Array.isArray(v) && v.every(n => typeof n === "string") },
   interruptores: { key: "guia:f3:v1", defecto: "0", validar: opcion("0", "1", "2") },
   capturasNuzlocke: { key: "guia:nuzlocke:capturas:v1", defecto: [], validar: (v) => Array.isArray(v) && v.every((entry) => Array.isArray(entry) && (entry.length === 2 || entry.length === 3) && typeof entry[0] === "string" && ["capturado", "perdido"].includes(entry[1]) && (entry.length === 2 || typeof entry[2] === "string")) },
@@ -56,6 +58,7 @@ export function leerCopiaProgreso(texto: string): CopiaProgreso {
     throw new Error("No es una copia compatible del progreso de la Guía de Pokémon Z.");
   }
   const progreso = copia.progreso;
+  if (!Object.hasOwn(progreso,"reservas")) progreso.reservas={};
   if (!Object.hasOwn(progreso, "capturas") && !Object.hasOwn(progreso, "interruptores")) {
     progreso.capturas = [];
     progreso.interruptores = "0";

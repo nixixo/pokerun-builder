@@ -161,8 +161,9 @@ export function GuiaHeader({
           {/* Volver al Builder — fuerza la pokédex a "Pokémon Z" antes de navegar */}
           <Link
             href="/"
+            aria-label="Builder de Pokémon Z"
             onClick={handleBackToBuilder}
-            className="flex items-center gap-1.5 rounded-full border border-slate-700/60 bg-slate-900/70 px-3 py-1.5 text-slate-300 transition hover:border-sky-500/50 hover:text-sky-300 shrink-0"
+            className="flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-full border border-slate-700/60 bg-slate-900/70 px-3 py-1.5 text-slate-300 transition hover:border-sky-500/50 hover:text-sky-300 shrink-0"
           >
             <ArrowLeft className="h-3.5 w-3.5 shrink-0" />
             <span className="hidden sm:inline text-[13px] font-semibold uppercase tracking-[0.14em]">Builder</span>

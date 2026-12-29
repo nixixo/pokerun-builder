@@ -33,6 +33,13 @@ test("descarga la Guía y abre una página nueva, mapa, búsqueda y capturas sin
   await expect(offline.getByRole("button", { name: "Visitada", exact: true })).toBeVisible();
   await expect(bookmark).toHaveAttribute("aria-pressed", "true");
   expect(await offline.evaluate(() => JSON.parse(localStorage.getItem("pokerun-builder-team-pokemon-z")!)[0].name)).toBe("Krabby");
+  await offline.getByText(/Mi equipo y banquillo · 1/).click();
+  await offline.getByText("Movimientos · 0/4").click();
+  await offline.getByRole("button",{name:"1 · Elegir",exact:true}).click();
+  await offline.getByPlaceholder("Buscar movimiento",{exact:true}).fill("Burbuja");
+  await offline.getByRole("button",{name:/^Burbuja ·/}).first().click();
+  await expect(offline.getByText("Movimientos · 1/4")).toBeVisible();
+  await offline.getByText(/Mi equipo y banquillo · 1/).click();
   await offline.getByRole("textbox", { name: "Buscar en toda la guía" }).fill("luciano");
   const result = offline.getByRole("button").filter({ hasText: "Habitante de Acrílico" }).filter({ hasText: "Fábrica de Pokéball" });
   await expect(result).toBeVisible();

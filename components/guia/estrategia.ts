@@ -1,6 +1,6 @@
 import type { BaseStats } from "../team-builder/types";
 import { getEffectiveness, type PokeType } from "./typeChart";
-import { canon, rasgos, limites, inmunidad, bayas, gemas, avisos } from "./efectos";
+import { conversion, canon, rasgos, limites, inmunidad, bayas, gemas, avisos } from "./efectos";
 
 export type Ataque = { codigo?: string; infalible?: boolean; nombre: string; tipo: PokeType; potencia: number; especial: boolean; precision: number };
 export type Combatiente = {
@@ -80,7 +80,7 @@ function enSuelo(c:Combatiente) {
   return objeto(c)==="bola ferrea" || (!c.tipos.includes("flying") && canon(c.habilidad)!=="levitacion" && objeto(c)!=="globo helio");
 }
 const auras: Record<string,PokeType>={"aura dorada":"electric","aura feerica":"fairy","aura oscura":"dark"};
-const conversion: Record<string,PokeType>={"piel feerica":"fairy","coleoptero":"bug","voz fluida":"water"};
+
 function estadoReal(c:Combatiente,rival:Combatiente) {
   return objeto(c)==="baya ziuela" && canon(rival.habilidad)!=="nerviosismo" ? "normal" : c.estado;
 }

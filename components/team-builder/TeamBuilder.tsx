@@ -41,6 +41,7 @@ import { codecBooleano, codecTexto, useHidratado, usePreferenciaLocal } from "@/
 import dynamic from "next/dynamic";
 
 import { DragGhostPortal } from "./components/panels/DragGhostPortal";
+import { PartidaZ } from "../guia/PartidaZ";
 import { BuilderHeader } from "./components/panels/BuilderHeader";
 import { WhoToReplacePanel } from "./components/panels/WhoToReplacePanel";
 import { AdvancedDashboardRow } from "./components/panels/AdvancedDashboardRow";
@@ -1029,7 +1030,7 @@ export default function TeamBuilder() {
     weakCoverageSuggestion,
     moveTypeRedundancy,
     sharedWeaknesses,
-  } = useTeamAnalysis(team, typeRelations, allTypes);
+  } = useTeamAnalysis(team, typeRelations, allTypes, activePokedex === "pokemon-z");
 
   // Pokémon recommendados: análisis 100% dinámico sobre TODOS los Pokémon
   // disponibles en el Builder (allPokemonData), sin ninguna lista fija.
@@ -1288,6 +1289,7 @@ export default function TeamBuilder() {
         teamScore={teamScore}
         getStatColor={getStatColor}
       />
+      {activePokedex === "pokemon-z" && <PartidaZ />}
       {catalog && (catalogData.failed || catalogData.loading) && (
         <div role="status" className="my-3 rounded-xl border border-amber-500/40 bg-slate-950 p-3 text-sm text-amber-200">
           {catalogData.loading ? (lang === "es" ? `Cargando datos de ${activeGame.label}…` : `Loading ${activeGame.label} data…`) :
@@ -1373,6 +1375,7 @@ export default function TeamBuilder() {
         badgeClass={badgeClass}
       />
       {/* ── POKÉMON RECOMENDADOS (fila 2 — ancho completo) ───────────── */}
+      {activePokedex==="pokemon-z" && <p className="my-3 text-sm text-slate-300">Las recomendaciones generales usan todo el catálogo. Para limitarte a tu partida, abre <a href="#planificar" className="text-sky-300 underline">Planificar equipo</a>.</p>}
       <RecommendationsPanel
         rec={rec}
         ability={ability}
