@@ -1,6 +1,8 @@
 import { useFichaCombate } from "../shared/useFichaCombate";
 import { useState } from "react";
 import { clave } from "../shared/normalizar";
+import { Miniatura } from "./PlanVisual";
+import { usePokemonZSprites } from "./usePokemonZSprites";
 import { habilidadActiva, opcionesHabilidad } from "../shared/equipamiento";
 import { useActiveTeam } from "../team-builder/hooks/useTeamStorage";
 import type { Move } from "../team-builder/types";
@@ -76,6 +78,7 @@ function peligro(c: Cruce) {
 }
 
 export function Simulador({ rivales, inverso }: { rivales: TrainerMon[]; inverso: boolean }) {
+  const {getSpriteUrl}=usePokemonZSprites();
   const [indice, cambiar] = useState(0);
   const [entrada, iniciar] = useState(true);
   const [puesto, elegir] = useState(0);
@@ -122,16 +125,16 @@ export function Simulador({ rivales, inverso }: { rivales: TrainerMon[]; inverso
       habilidad:elecciones[id] || r.habilidad || info.habilidad || "", objeto:r.objeto || "", ...clasificar(r.movimientos)};
   }
   const rival = enemigo(actual);
-  const faltan: string[] = [];
+  const faltan = { "Sin datos base": [] as string[], "Elige habilidad": [] as string[], "Falta un ataque con daño estimable": [] as string[] };
   const aliados = team.map(ficha).flatMap((s,i) => {
     if (!s.name) return [];
     const tipos = s.types.filter((t): t is PokeType=>ALL_TYPES.includes(t as PokeType));
     const stats = s.stats ?? getSpeciesInfo(s.name.replace(/ Z$/, ""))?.stats;
-    if (!stats || !tipos.length) { faltan.push(s.name + " sin datos base"); return []; }
+    if (!stats || !tipos.length) { faltan["Sin datos base"].push(s.name); return []; }
     const habilidad = habilidadActiva(s);
-    if (!habilidad && opcionesHabilidad(s).length>1) faltan.push(s.name + " sin habilidad elegida");
+    if (!habilidad && opcionesHabilidad(s).length>1) faltan["Elige habilidad"].push(s.name);
     const datos = clasificar(s.moves);
-    if (!datos.ataques.length) faltan.push(s.name + " sin ataques de daño estimables");
+    if (!datos.ataques.length) faltan["Falta un ataque con daño estimable"].push(s.name);
     return [{...condiciones["a"+i+s.name], clima, terreno, evoluciones:evoluciones(s.name),nombre:s.name, tipos, stats, nivel, habilidad:habilidad ?? "", objeto:s.heldItem ?? "", ...datos, i}];
   });
   const activo = aliados.find(a=>a.i===puesto) ?? aliados[0];
@@ -158,7 +161,7 @@ export function Simulador({ rivales, inverso }: { rivales: TrainerMon[]; inverso
   return <div className="space-y-3 text-sm leading-relaxed text-slate-200">
     <div className={caja}>
       <h3 className="font-bold text-sky-200">Equipo de Pokémon Z · Nv. {nivel}</h3>
-      <p className="text-xs text-slate-300">Se usa el mayor nivel rival para todo tu equipo. Cada rival conserva su nivel. Tu partida no cambia.</p>
+      <p className="text-xs text-slate-300">Tu equipo usa el nivel del rival más alto.</p>
       <div className="mt-3 grid gap-2 sm:grid-cols-2">
         <label>Rival en campo<select className={select} value={indice} onChange={e=>{cambiar(Number(e.target.value)); iniciar(true);}}>
           {rivales.map((r,i)=><option key={i} value={i}>{r.especie} · Nv. {r.nivel}</option>)}
@@ -170,7 +173,7 @@ export function Simulador({ rivales, inverso }: { rivales: TrainerMon[]; inverso
       <label className="flex min-h-11 items-center gap-2"><input type="checkbox" checked={entrada} onChange={e=>iniciar(e.target.checked)}/>Primer turno tras entrar</label>
       {rival && activo && <details className="mb-3 rounded-lg border border-slate-700 p-2">
         <summary className="cursor-pointer py-2 text-sky-200">Condiciones del combate</summary>
-        <p className="mb-3 text-xs">Solo para esta simulación. Los PS se expresan sobre el total. Cada rival y cada puesto conservan su ajuste al alternar.</p>
+        <p className="mb-3 text-xs">Los ajustes se guardan por Pokémon durante la simulación.</p>
         <div className="grid gap-3 sm:grid-cols-2">
           <Condiciones mon={activo} valor={condiciones["a"+activo.i+activo.nombre] ?? {}}
             actualizar={v=>ajustar(prev=>({...prev,["a"+activo.i+activo.nombre]:v}))}/>
@@ -202,7 +205,10 @@ export function Simulador({ rivales, inverso }: { rivales: TrainerMon[]; inverso
     </div>
     {!rival && <p>Faltan estadísticas del rival para estimar este cruce.</p>}
     {!aliados.length && <p>Añade Pokémon y movimientos en Mi equipo y banquillo para obtener estrategias.</p>}
-    {!!faltan.length && <p className="text-xs text-amber-200">{faltan.join(" · ")}</p>}
+    {Object.entries(faltan).map(([titulo,nombres])=>nombres.length>0 &&
+      <p key={titulo} className="rounded-lg border border-amber-700/40 bg-amber-950/30 p-2 text-xs text-amber-100">
+        <strong className="block text-amber-300">{titulo}</strong>{nombres.join(", ")}
+      </p>)}
     {frente && rival && <>
       <section className={caja}>
         <h3 className="font-bold">{activo.nombre} frente a {rival.nombre}</h3>
@@ -241,15 +247,14 @@ export function Simulador({ rivales, inverso }: { rivales: TrainerMon[]; inverso
       </section>
       {planes[0].orden.length > 0 && <section>
         <h3 className="mb-2 font-semibold">Tres planes de apertura</h3>
-        <div className="grid gap-2 lg:grid-cols-3">
+        <div className="grid gap-2 grid-cols-[repeat(auto-fit,minmax(min(100%,15rem),1fr))]">
           {planes.map(({estilo,orden},i)=>{
             const c = orden[0];
             const reserva = siguientes.find(s=>s.mejor && s.mejor.aliado!==c.aliado);
             const despues = i===0 && entrada && clave(rival.habilidad)==="acometida"
               ? evaluar(c.aliado,rival,inverso,false) : null;
-            return <div className={caja} key={estilo}>
-              <h4 className="font-bold text-sky-200">{estilo}</h4>
-              <p className="text-xs text-slate-300">{["Prioriza resistir el peor golpe.","Equilibra daño y cobertura para otros rivales.","Prioriza velocidad y daño inmediato."][i]}</p>
+            return <div className={`${caja} border-t-2 ${["border-t-emerald-400","border-t-sky-400","border-t-orange-400"][i]}`} key={estilo}>
+              <h4 className="flex items-center gap-2 font-bold"><Miniatura nombre={c.aliado.nombre} url={getSpriteUrl(c.aliado.nombre)}/>{estilo}</h4>
               <p className="mt-2 font-semibold">Abre con {c.aliado.nombre}</p>
               <p>{resumen(c)}</p>
               <p className="text-xs">Precisión estimada {c.ataques[0].precision} % · {c.velocidadRelativa>0?"más rápido":c.velocidadRelativa<0?"más lento":"empate"}</p>
@@ -282,6 +287,6 @@ export function Simulador({ rivales, inverso }: { rivales: TrainerMon[]; inverso
         </div>)}
       </details>
     </>}
-    <p className="text-xs text-slate-300">Estimación de un golpe individual con estadísticas medias y naturaleza neutra. Cada opción parte de las condiciones elegidas. No se encadenan turnos ni se predicen críticos, prioridades, decisiones de la IA o curas del entrenador. Los rangos pueden quedarse cortos, especialmente en Nuzlocke.</p>
+    {activo && <p className="text-xs text-slate-300">Daño estimado por golpe con estadísticas medias. No incluye críticos, prioridad ni curas.</p>}
   </div>;
 }

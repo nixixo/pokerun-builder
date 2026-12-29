@@ -1,3 +1,4 @@
+import { usePokemonZSprites } from "./usePokemonZSprites";
 import { useEquipoBuilder } from "./useEquipoBuilder";
 import { useSpeciesData } from "./useSpeciesData";
 import type { ZoneTrainer } from "./types";
@@ -123,6 +124,8 @@ function TarjetaMiembro({
   esBoss: boolean;
 }) {
   const { miembro, veredicto } = analisis;
+  const { getSpriteUrl } = usePokemonZSprites();
+  const sprite = miembro.sprite || (miembro.esFake ? null : getSpriteUrl(miembro.nombre));
   // En un combate contra un Pokémon suelto, el "as" ES el rival entero: decir
   // "pega x2 a 1, incluido el as" es dar dos veces el mismo dato.
   const as = nombreAs ? <NombreAs nombre={nombreAs} /> : <span className="font-bold text-amber-300">el as</span>;
@@ -130,9 +133,9 @@ function TarjetaMiembro({
     <div className={`flex h-full flex-col gap-2 rounded-lg border p-2.5 ${VEREDICTO_TARJETA[veredicto]}`}>
       <div className="flex items-start gap-2.5">
         <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-md bg-slate-950/60 ring-1 ring-slate-700/40">
-          {miembro.sprite ? (
+          {sprite ? (
             <ZoneSpriteImg
-              rawUrl={miembro.sprite}
+              rawUrl={sprite}
               alt={miembro.nombre}
               className="h-12 w-12 object-contain [image-rendering:pixelated]"
             />
@@ -142,8 +145,8 @@ function TarjetaMiembro({
         </div>
 
         <div className="min-w-0 flex-1">
-          <div className="flex items-baseline justify-between gap-1.5">
-            <span className="truncate text-[13px] font-bold text-slate-100">{miembro.nombre}</span>
+          <div className="flex flex-wrap items-baseline justify-between gap-1.5">
+            <span className="min-w-0 break-words text-[13px] font-bold text-slate-100">{miembro.nombre}</span>
             <span
               title={VEREDICTO_MOTIVO[veredicto]}
               className={`shrink-0 rounded-full border px-1.5 py-0.5 text-[11px] font-bold uppercase tracking-wide ${VEREDICTO_CHIP[veredicto]}`}
@@ -163,10 +166,10 @@ function TarjetaMiembro({
         {analisis.golpeaA > 0 && (
           <div className="flex items-center gap-1 font-semibold text-emerald-300/90">
             <Swords className="h-2.5 w-2.5 shrink-0" />
-            <span className="truncate">
-              {esBoss ? <>le pega x2 a {as}</> : (
+            <span className="min-w-0 break-words">
+              {esBoss ? <>×2 contra {as}</> : (
                 <>
-                  pega x2 a {analisis.golpeaA}
+                  ×2 contra {analisis.golpeaA} {analisis.golpeaA===1?"rival":"rivales"}
                   {analisis.golpeaAs ? <>, incluido {as}</> : null}
                 </>
               )}
@@ -177,26 +180,26 @@ function TarjetaMiembro({
         {analisis.golpeaA === 0 && analisis.golpeaAs && (
           <div className="flex items-center gap-1 font-semibold text-emerald-300/90">
             <Swords className="h-2.5 w-2.5 shrink-0" />
-            <span className="truncate">le pega x2 a {as}</span>
+            <span className="min-w-0 break-words">×2 contra {as}</span>
           </div>
         )}
         {analisis.x4.length > 0 ? (
           <div className="flex items-center gap-1 font-semibold text-rose-300/90">
             <Skull className="h-2.5 w-2.5 shrink-0" />
-            <span className="truncate">le entra x4: {analisis.x4.map((t) => TYPE_LABEL_ES[t]).join(", ")}</span>
+            <span className="min-w-0 break-words">Recibe ×4 de {analisis.x4.map((t) => TYPE_LABEL_ES[t]).join(", ")}</span>
           </div>
         ) : (
           analisis.enRiesgo.length > 0 && (
             <div className="flex items-center gap-1 text-rose-300/80">
               <ShieldAlert className="h-2.5 w-2.5 shrink-0" />
-              <span className="truncate">le pegan x2: {analisis.enRiesgo.map((t) => TYPE_LABEL_ES[t]).join(", ")}</span>
+              <span className="min-w-0 break-words">Recibe ×2 de {analisis.enRiesgo.map((t) => TYPE_LABEL_ES[t]).join(", ")}</span>
             </div>
           )
         )}
         {analisis.masRapidoQueAs === false && (
           <div className="flex items-center gap-1 text-amber-300/80">
             <TrendingDown className="h-2.5 w-2.5 shrink-0" />
-            <span className="truncate">más lento que {as}</span>
+            <span className="min-w-0 break-words">más lento que {as}</span>
           </div>
         )}
         {/* Los dos avisos de "por dónde pegas". El primero es un fallo del set
@@ -204,7 +207,7 @@ function TarjetaMiembro({
         {analisis.ladoFlojo && (
           <div className="flex items-center gap-1 text-amber-300/80">
             <InfoIcon className="h-2.5 w-2.5 shrink-0" />
-            <span className="truncate">
+            <span className="min-w-0 break-words">
               ataca {analisis.ladoFlojo === "fisico" ? "en físico" : "en especial"} con la stat más floja
             </span>
           </div>
@@ -212,19 +215,19 @@ function TarjetaMiembro({
         {analisis.ladoRival === "muro" && (
           <div className="flex items-center gap-1 text-amber-300/80">
             <ShieldAlert className="h-2.5 w-2.5 shrink-0" />
-            <span className="truncate">pega por donde el rival aguanta</span>
+            <span className="min-w-0 break-words">pega por donde el rival aguanta</span>
           </div>
         )}
         {analisis.ladoRival === "bueno" && (
           <div className="flex items-center gap-1 text-sky-300/90">
             <TrendingUp className="h-2.5 w-2.5 shrink-0" />
-            <span className="truncate">pega por donde el rival es blando</span>
+            <span className="min-w-0 break-words">pega por donde el rival es blando</span>
           </div>
         )}
         {analisis.soloPorTipo && (
-          <div className="flex items-center gap-1 text-slate-500">
+          <div className="flex items-center gap-1 text-slate-400">
             <InfoIcon className="h-2.5 w-2.5 shrink-0" />
-            <span className="truncate">sin movimientos puestos: juzgado por sus tipos</span>
+            <span className="min-w-0 break-words">Estimado por tipo</span>
           </div>
         )}
       </div>
@@ -271,17 +274,13 @@ export function PanelEquipo({ rivales: rivalesVisibles, rivalAnalysis, esBoss }:
 
   return (
     <div className="mt-3 rounded-xl border border-emerald-500/20 bg-slate-950/40 p-3">
-      <div className="mb-2.5 flex flex-wrap items-center gap-1.5">
-        <span className="text-xs text-slate-400">
-          Equipo del Builder · tipos y estadísticas base
-        </span>
-      </div>
+
       {/* Sin equipo guardado no se puede analizar nada, pero decirlo es más
           útil que esconder la pestaña: el dato existe, solo hay que armarlo. */}
       {!equipoAnalisis && (
         <p className="flex items-center gap-1.5 rounded-lg border border-slate-800/70 bg-slate-950/40 px-3 py-2.5 text-xs text-slate-400">
           <InfoIcon className="h-3 w-3 shrink-0" />
-          No hay ningún equipo guardado en el Builder todavía.
+          {equipo.miembros.length ? "Faltan datos del rival." : "Añade un Pokémon al equipo para comparar."}
         </p>
       )}
 

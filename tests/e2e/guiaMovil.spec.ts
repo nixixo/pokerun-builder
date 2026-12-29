@@ -16,7 +16,7 @@ test("Explorar y abrir fichas sin red en pantalla pequeña",async({page,context}
   await menu.getByLabel("Buscar lugar").fill("pantano");
   await menu.getByRole("button",{name:/Pantano Profano/i}).click();
   await page.locator('[data-category="pokemon"]').click();
-  await expect(page.locator("#guide-zone-detail h3").filter({hasText:/hierba alta - Zona/})).toHaveCount(3);
+  await expect(page.locator("#guide-zone-detail h3").filter({hasText:/Hierba alta - Zona/})).toHaveCount(3);
   const search=page.getByLabel("Buscar en toda la guía");
   await search.fill("Regente F3");
   await search.press("Enter");
@@ -70,4 +70,16 @@ test("Chespin conserva el puesto en sus dos evoluciones Z",async({page})=>{
   expect(await page.evaluate(()=>JSON.parse(localStorage.getItem("pokerun-builder-team-pokemon-z")!)[2].types)).toEqual(["grass","ground"]);
   await page.getByRole("button",{name:/Evolucionar a Chesnaught · Nv. 45/}).click();
   await expect(page.locator("details").filter({hasText:"Mi equipo y banquillo"}).first()).toContainText("Chesnaught Z · Puesto 3");
+});
+
+test("Cueva Refulgente muestra Nubes de polvo en el encabezado y las fichas", async ({page}) => {
+  await page.setViewportSize({width:360,height:740});
+  await page.addInitScript(()=>localStorage.setItem("guia:lastZoneIndex", "31"));
+  await page.goto("/guia");
+  const detalle = page.locator("#guide-zone-detail");
+  await expect(detalle.locator("h2").first()).toContainText(/Cueva Refulgente/i);
+  await page.locator('[data-category="pokemon"]').click();
+  await expect(detalle.getByRole("heading",{name:"Nubes de polvo",exact:true})).toBeVisible();
+  await expect(detalle.getByText("Nubes de polvo",{exact:true}).nth(1)).toBeVisible();
+  await expect(detalle.getByText("nubes de polvo",{exact:true})).toHaveCount(0);
 });

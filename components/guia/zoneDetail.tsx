@@ -433,6 +433,7 @@ export function ZoneDetail({
           <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
             {zone.pokemon_salvajes.map((p, i) => {
               const sprite = getSpriteUrl?.(p.nombre, p.spriteBase) ?? null;
+              const metodoVisible = p.metodo.charAt(0).toUpperCase() + p.metodo.slice(1);
               const EncIcon = encounterIcon(p.metodo);
               const accentKind = encounterAccentKind(p.metodo);
               const o = origen(fusion?.salvajes, i);
@@ -444,7 +445,7 @@ export function ZoneDetail({
                 <Fragment key={`${p.nombre}-${i}`}>
                 {inicio && <h3 className="col-span-full mt-2 border-b border-slate-700 pb-2 text-sm font-semibold text-emerald-200">
                   {fusion && fusion.entradas.length > 1 && nombreZona(zones[o.zona].zona) + " · "}
-                  {p.metodo}
+                  {metodoVisible}
                 </h3>}
                 <div
                   className="group relative overflow-hidden rounded-xl border border-slate-700/50 bg-slate-950/45 p-3 transition hover:border-emerald-500/30 hover:bg-slate-950/60"
@@ -485,7 +486,7 @@ export function ZoneDetail({
                             accentKind ? ACCENT_CHIP_CLASS[accentKind] : DEFAULT_CHIP_CLASS
                           }`}
                         >
-                          <EncIcon className="h-2.5 w-2.5" /> {p.metodo}
+                          <EncIcon className="h-2.5 w-2.5" /> {metodoVisible}
                         </span>
                         <VisitaChip n={visitaDe(o)} />
                         {tiposDe(p.nombre, p.tipos, p.spriteBase).map((tipo) => (

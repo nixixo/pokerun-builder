@@ -304,10 +304,7 @@ export function TeamGrid(props: TeamGridProps) {
             </>
           }
         >
-          <div className="mb-2 flex items-center justify-between gap-2">
-            <span className="text-xs font-medium text-slate-400">
-              {team.filter(s => s.name.trim()).length} / 6 Pokémon
-            </span>
+          {(team.some(s => s.name || s.isFake) || slotCollapsed.some(Boolean)) && <div className="mb-2 flex justify-end">
             <button type="button"
               className="min-h-10 rounded-lg border border-sky-700/50 bg-sky-950/50 px-3 text-sm font-medium text-sky-200 hover:bg-sky-900/60"
               onClick={() => {
@@ -317,9 +314,10 @@ export function TeamGrid(props: TeamGridProps) {
             >
               {allCollapsed ? (lang === "es" ? "Expandir todos" : "Expand all") : (lang === "es" ? "Plegar todos" : "Collapse all")}
             </button>
-          </div>
+          </div>}
           <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,19rem),1fr))] items-start gap-2">
             {team.map((slot, idx) => {
+              const filled = Boolean(slot.name || slot.isFake);
               const hasOpenMoveDropdown = moveOpen[idx]?.some(Boolean);
               const primaryType = normalizeTypeToApi(slot.types.find((type) => type.trim()) ?? "");
               const TypeIcon = Object.hasOwn(SLOT_TYPE_ICONS, primaryType) ? SLOT_TYPE_ICONS[primaryType] : undefined;
@@ -360,7 +358,7 @@ export function TeamGrid(props: TeamGridProps) {
                   aria-expanded={!slotCollapsed[idx]}
                   className="flex min-w-0 flex-1 items-center gap-2 text-left rounded-md px-1 py-1 transition hover:bg-slate-800/40"
                 >
-                  <div className="size-12 bg-[#031421] rounded-md overflow-hidden flex items-center justify-center shrink-0">
+                  {filled && <div className="size-12 bg-[#031421] rounded-md overflow-hidden flex items-center justify-center shrink-0">
                     <SpriteImg
                       src={slot.sprite && !failedSpriteUrls.has(slot.sprite) ? slot.sprite : null}
                       alt={slot.name}
@@ -369,17 +367,17 @@ export function TeamGrid(props: TeamGridProps) {
                       onError={() => markSpriteFailed(slot.sprite!)}
                       placeholderClassName="h-5 w-5 opacity-40"
                     />
-                  </div>
+                  </div>}
                   <span className="flex-1 min-w-0 text-sm font-semibold text-slate-100 capitalize truncate">
-                    {slot.name || `Pokémon ${idx + 1}`}
+                    {slot.name || `${lang === "es" ? "Puesto" : "Slot"} ${idx + 1}`}
                   </span>
-                  <span title={t.guideMoves} className="text-xs tabular-nums text-slate-400">{slot.moves.filter(m => m.name).length}/4</span>
+                  {slot.moves.some(m => m.name) && <span title={t.guideMoves} className="text-xs tabular-nums text-slate-400">{slot.moves.filter(m => m.name).length}/4</span>}
                   <span className={`shrink-0 text-slate-500 text-xs transition-transform ${slotCollapsed[idx] ? "" : "rotate-180"}`}>▾</span>
                 </button>
                 </div>
                 {!slotCollapsed[idx] && (
                 <>
-                <div className="flex gap-2 items-start">
+                {filled && <div className="flex gap-2 items-start">
                   <div className="min-w-0 flex-1 space-y-0.5">
                     <div className="flex flex-col gap-0.5">
                       <div className="relative flex flex-wrap items-center gap-2 min-w-0">
@@ -571,20 +569,9 @@ export function TeamGrid(props: TeamGridProps) {
                           );
                         })()}
                       </div>
-                      {!isAdvanced && (
-                        <div className="text-[12px] uppercase tracking-[0.2em] text-slate-500">{t.guideTypes}</div>
-                      )}
-                      <div className="flex flex-wrap gap-2">
-                        {slot.types.filter(Boolean).length ? (
-                          slot.types.filter(Boolean).map((t_) => (
-                            <span key={t_} className={badgeClass(t_)}>
-                              {tn(t_)}
-                            </span>
-                          ))
-                        ) : (
-                          <span className="text-sm text-slate-500">{t.noTypes}</span>
-                        )}
-                      </div>
+                      {slot.types.some(Boolean) && <div className="flex flex-wrap gap-1.5">
+                        {slot.types.filter(Boolean).map(type => <span key={type} className={badgeClass(type)}>{tn(type)}</span>)}
+                      </div>}
                       {(slot.abilities && slot.abilities.length > 0) || slot.hiddenAbility ? (
                         <div className="space-y-1">
                         {!isAdvanced && (
@@ -627,7 +614,7 @@ export function TeamGrid(props: TeamGridProps) {
                       ) : null}
                     </div>
                   </div>
-                </div>
+                </div>}
 
                 <div className="relative flex flex-wrap items-center gap-2 text-sm text-slate-300" ref={(el) => { pokemonInputWrapRefs.current[idx] = el; }}>
                   <input
@@ -679,6 +666,7 @@ export function TeamGrid(props: TeamGridProps) {
                         }
                       }
                     }}
+                    aria-label={`${slot.isFake ? t.searchFakemon : t.searchPokemon} ${idx + 1}`}
                     placeholder={slot.isFake ? t.searchFakemon : t.searchPokemon}
                     className="min-w-0 flex-1 bg-transparent border border-blue-800/40 text-slate-100 placeholder-slate-500 px-2 py-1.5 rounded focus:outline-none focus:ring-2 focus:ring-blue-700 text-[13px] sm:text-sm"
                   />
@@ -739,7 +727,7 @@ export function TeamGrid(props: TeamGridProps) {
                     anchorKey={idx}
                     open={pokemonOpen[idx] && pokemonResults[idx].length > 0}
                   >
-                    <div data-move-dropdown="true" className="max-h-56 overflow-y-auto rounded-lg border border-slate-700 bg-slate-800/95 shadow-lg text-sm" onMouseDown={(e) => e.stopPropagation()}>
+                    <div data-move-dropdown="true" className="max-h-56 overflow-y-auto rounded-lg border border-slate-700 bg-slate-900 text-slate-100 shadow-lg text-sm" onMouseDown={(e) => e.stopPropagation()}>
                       {pokemonResults[idx].map((name, resultIdx) => {
                         // El value interno puede venir codificado como "Label#id"
                         // (formas/megas Z); separamos para mostrar solo el label limpio.
@@ -763,8 +751,8 @@ export function TeamGrid(props: TeamGridProps) {
                               prev.map((sel, i) => (i === idx ? resultIdx : sel))
                             )
                           }
-                          className={`w-full text-left px-3 py-2 ${
-                            pokemonSelectedIdx[idx] === resultIdx ? "bg-blue-700/60" : "hover:bg-slate-700/80"
+                          className={`w-full min-h-11 text-left px-3 py-2 text-slate-100 ${
+                            pokemonSelectedIdx[idx] === resultIdx ? "bg-blue-700" : "hover:bg-slate-700"
                           } focus:bg-slate-700/80`}
                         >
                           {formatForDisplay(displayLabel)}
@@ -791,10 +779,7 @@ export function TeamGrid(props: TeamGridProps) {
                   </div>
                 ) : null}
 
-                {!isAdvanced && (
-                  <div className="mt-1 text-[12px] uppercase tracking-[0.2em] text-slate-500">{t.guideMoves}</div>
-                )}
-                <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))] gap-1.5">
+                {filled && <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))] gap-1.5">
                   {slot.moves.map((m, mi) => {
                     const isHP = /hidden.?power|poder.?oculto/i.test(m.name);
                     const CategoryIcon = ({ cat, size = 18 }: { cat: string; size?: number }) => {
@@ -844,7 +829,7 @@ export function TeamGrid(props: TeamGridProps) {
                             >
                               ⠿
                             </span>
-                            <div className="text-sm font-semibold text-slate-400"><span className={slot.isFake ? "" : "sr-only"}>{t.attackSlot} </span>{mi + 1}</div>
+                            {(slot.isFake || m.name) && <div className="text-sm font-semibold text-slate-400">{slot.isFake && t.attackSlot} {mi + 1}</div>}
                           </div>
                           {slot.isFake && (
                             <Checkbox checked={!!m.isFake} onChange={(checked) => updateMove(idx, mi, { isFake: checked })} className="text-sm text-slate-400">
@@ -900,7 +885,7 @@ export function TeamGrid(props: TeamGridProps) {
                             <div className="relative" ref={(el) => { moveInputWrapRefs.current[`${idx}-${mi}`] = el; }}>
                             <input
                               aria-label={`${slot.name || idx + 1} · ${t.attackSlot} ${mi + 1}`}
-                              placeholder={t.movePlaceholder}
+                              placeholder={`${t.attackSlot} ${mi + 1}`}
                               value={moveInputDraft[idx][mi] !== null
                                 ? moveInputDraft[idx][mi]!
                                 : (() => {
@@ -1029,7 +1014,7 @@ const enSlug =
                               anchorKey={`${idx}-${mi}`}
                               open={moveOpen[idx][mi] && moveResults[idx][mi].length > 0}
                             >
-                              <div data-move-dropdown="true" className="max-h-56 overflow-y-auto rounded-lg border border-slate-700 bg-slate-800/95 text-sm shadow-xl" onMouseDown={(e) => e.stopPropagation()}>
+                              <div data-move-dropdown="true" className="max-h-56 overflow-y-auto rounded-lg border border-slate-700 bg-slate-900 text-slate-100 text-sm shadow-xl" onMouseDown={(e) => e.stopPropagation()}>
                                 {moveResults[idx][mi].map((name, resultIdx) => {
                                   // Mostrar solo el nombre en el idioma activo, igual que en la dex Z
                                   const esDisplay = moveEsDisplay[name];
@@ -1056,7 +1041,7 @@ const enSlug =
                                         )
                                       }
                                       className={`w-full px-3 py-2 text-left flex items-center justify-between gap-2 ${
-                                        moveSelectedIdx[idx][mi] === resultIdx ? "bg-blue-700/60" : "hover:bg-slate-700/80"
+                                        moveSelectedIdx[idx][mi] === resultIdx ? "bg-blue-700" : "hover:bg-slate-700"
                                       }`}
                                     >
                                       <span className="flex items-center gap-2 min-w-0">
@@ -1123,7 +1108,7 @@ const enSlug =
                       </div>
                     );
                   })}
-                </div>
+                </div>}
                 </>
                 )}
               </div>

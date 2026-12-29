@@ -85,7 +85,7 @@ export function EquipoGuia({ partida, builder = false }: { partida: Partida; bui
   {error && <p role="alert" className="my-2 text-rose-300">{error}</p>}
   <details open={builder || undefined} className="mb-3 rounded-xl border border-slate-700 bg-slate-900 p-3 text-slate-100">
     <summary className="cursor-pointer py-2 font-semibold">Mi equipo y banquillo · {fichas.length}</summary>
-    <p className="my-2 text-xs text-slate-300">Los cambios en puestos se aplican al Builder de Pokémon Z. Si hay especies repetidas, comprueba el puesto y la localidad antes de editar.</p>
+
 
     {fichas.some(f=>f.puesto===undefined) && <label className="block py-2">Destino del intercambio
       <select className="block w-full min-h-11 rounded bg-slate-800 p-2" value={puesto} onChange={e=>elegir(+e.target.value)}>

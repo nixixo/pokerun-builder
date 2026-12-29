@@ -37,3 +37,22 @@ for (const mode of ["simple", "advanced"]) {
     await expect(cards.first()).toContainText("Clorofila");
   });
 }
+
+test("Puestos vacíos y contraste del buscador", async ({page}) => {
+  await page.setViewportSize({width:360,height:740});
+  await page.addInitScript(()=>localStorage.setItem("pokerun-builder-active-pokedex","pokemon-z"));
+  await page.goto("/");
+  const slot = page.locator('[data-slot-idx="0"]');
+  await expect(slot).not.toContainText("Sin tipos");
+  await expect(slot.locator("input")).toHaveCount(1);
+  await slot.getByPlaceholder("Pokémon",{exact:true}).fill("pika");
+  const opciones=page.locator("body > [data-move-dropdown] button");
+  await expect(opciones.first()).toBeVisible();
+  await expect(opciones.last()).toBeVisible();
+  expect(await opciones.evaluateAll(items=>items.every(el=>{
+    const canvas=document.createElement("canvas").getContext("2d")!;
+    canvas.fillStyle=getComputedStyle(el).color;
+    canvas.fillRect(0,0,1,1);
+    return canvas.getImageData(0,0,1,1).data.slice(0,3).every(c=>c>220);
+  }))).toBe(true);
+});

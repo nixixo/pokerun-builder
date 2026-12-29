@@ -69,9 +69,9 @@ export function PanelCapturas({
       {candidatePool.candidates.length === 0 &&
         <p className="text-sm text-slate-300">Sin capturas recomendadas en este tramo.</p>}
       <div className="mb-2.5 flex flex-wrap items-center gap-1.5">
-        {tramo.cap !== null && (
+        {candidatePool.candidates.length>0 && tramo.cap !== null && (
           <span className="text-xs text-slate-400">
-            Evoluciones que entran en el MAX (Nv. {tramo.cap})
+            Evoluciones hasta el Nv. {tramo.cap}
           </span>
         )}
       </div>
@@ -235,7 +235,7 @@ export function PanelCapturas({
       {candidatePool.unmatchedNames.length > 0 && (
         <p className="mt-2 flex items-center gap-1 text-xs text-slate-400">
           <InfoIcon className="h-2.5 w-2.5 shrink-0" />
-          Cobertura parcial: sin datos de {candidatePool.unmatchedNames.join(", ")}.
+          Sin datos de {candidatePool.unmatchedNames.join(", ")}.
         </p>
       )}
     </div>

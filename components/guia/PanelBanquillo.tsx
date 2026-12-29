@@ -50,19 +50,18 @@ export function PanelBanquillo({ zones, partida, rivales, rivalAnalysis, getSpri
       return { tipo, objetivos, avisos };
     }).sort((a,b) => b.objetivos.length - a.objetivos.length || b.avisos.length - a.avisos.length);
     const riesgos = attackTypes.filter(a => riesgoPorTipo(a, defensor, inverso) > 1).map(a => a.type);
-    return { id: clave(f), nombre, mejor: opciones[0], riesgos, sprite: getSpriteUrl?.(nombre, ficha?.spriteBase) };
+    return { id: clave(f), nombre, estimado: !ataques.length, mejor: opciones[0], riesgos, sprite: getSpriteUrl?.(nombre, ficha?.spriteBase) };
   }).sort((a,b) => (b.mejor?.objetivos.length ?? 0) - (a.mejor?.objetivos.length ?? 0));
   return <>
-    {!reservas.length && <p className="py-2 text-sm text-slate-300">Las capturas que no estén en tu equipo aparecerán aquí.</p>}
+    {!reservas.length && <p className="py-2 text-sm text-slate-300">Banquillo vacío.</p>}
     {reservas.length > 0 && (
-      <div className="my-4 rounded-xl border border-slate-700 bg-slate-900/70 p-3 text-sm">
-        <h3 className="font-semibold text-sky-200">Banquillo · {reservas.length} fuera del equipo</h3>
-        <p className="my-2 text-slate-400">Se usan los movimientos y el equipamiento guardados. Si faltan ataques, se estiman por tipo.</p>
-        {reservas.map(({ id, nombre, mejor, riesgos, sprite }) => (
-          <div key={id} className="flex items-center gap-3 border-t border-slate-700 py-2">
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,18rem),1fr))] gap-2 text-sm">
+
+        {reservas.map(({ id, nombre, estimado, mejor, riesgos, sprite }) => (
+          <div key={id} className="flex items-start gap-2 rounded-xl border border-slate-700 bg-gradient-to-br from-slate-800/70 to-slate-950 p-3">
             <ZoneSpriteImg rawUrl={sprite} alt={nombre} className="size-12 shrink-0 object-contain [image-rendering:pixelated]" />
-            <div><strong>{nombre}</strong>
-              <p className="text-slate-300">{mejor?.objetivos.length
+            <div><strong>{nombre}</strong>{estimado && <span className="ml-2 text-xs text-slate-400">Por tipo</span>}
+              <p className="mt-1 text-slate-300">{mejor?.objetivos.length
                 ? "Con ataques de " + TYPE_LABEL_ES[mejor.tipo] + " tiene ventaja contra " + mejor.objetivos.join(", ") + "."
                 : mejor?.avisos.length ? "La baya amortigua la ventaja de tipo." : mejor ? "Sin ventaja ofensiva por tipo." : "Sin datos de tipos."}</p>
               {mejor?.avisos.length > 0 && <p className="text-sky-200">{mejor.avisos.join(" ")}</p>}

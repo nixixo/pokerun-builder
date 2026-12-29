@@ -22,14 +22,14 @@ test("un tercer juego permite buscar, elegir movimientos, consultar objetos y re
   await page.getByRole("button", { name: "Pokédex: Pokedex", exact: true }).click();
   await page.getByRole("button", { name: /Catálogo de prueba/ }).click();
 
-  const species = page.getByPlaceholder("Buscar Pokémon por nombre", { exact: true }).first();
+  const species = page.getByPlaceholder("Pokémon", { exact: true }).first();
   await species.fill("nimbo");
   await expect(page.getByRole("button", { name: "Nimbo", exact: true })).toBeInViewport();
   await species.press("ArrowDown");
   await species.press("Enter");
   await expect(page.locator('[data-slot-idx="0"]').getByText("Bruma", { exact: true })).toBeVisible();
 
-  const move = page.getByPlaceholder("Movimiento", { exact: true }).first();
+  const move = page.getByPlaceholder("Ataque 1", { exact: true }).first();
   await move.fill("eco");
   await expect(page.getByRole("button", { name: /^Eco de prueba/ })).toBeInViewport();
   await move.press("ArrowDown");

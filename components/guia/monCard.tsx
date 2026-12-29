@@ -106,7 +106,7 @@ export function MonCard({
     <div className="flex min-w-0 gap-3 rounded-lg border border-slate-700/50 bg-slate-900/70 p-2.5">
       {/* Panel del sprite: ocupa todo el alto de la tarjeta, centrado — el foco
           visual pasa a ser el Pokémon, no un ícono chico al lado del nombre. */}
-      <div className="flex w-16 shrink-0 items-center justify-center self-stretch rounded-md bg-slate-950/60 ring-1 ring-slate-700/40">
+      <div className="flex size-16 shrink-0 items-center justify-center self-start rounded-md bg-slate-950/60 ring-1 ring-slate-700/40">
         {sprite ? (
           <ZoneSpriteImg
             rawUrl={sprite}
@@ -152,15 +152,15 @@ export function MonCard({
           </div>
         )}
 
-        <HoverDescription label={mon.habilidad} description={getAbilityDescription(mon.habilidad)}>
-          <span className="flex items-start gap-1.5 text-[13px] leading-snug text-slate-400">
+        {mon.habilidad && <HoverDescription label={mon.habilidad} description={getAbilityDescription(mon.habilidad)}>
+          <span className="flex items-start gap-1.5 text-[13px] leading-snug text-slate-300">
             <Zap className="h-3 w-3 shrink-0 translate-y-[1.5px] text-amber-400" />
             <span>{mon.habilidad}</span>
           </span>
-        </HoverDescription>
+        </HoverDescription>}
 
-        <HoverDescription label={mon.objeto} description={getItemDescription(mon.objeto)}>
-          <span className="flex items-start gap-1.5 text-[13px] leading-snug text-slate-500">
+        {mon.objeto && <HoverDescription label={mon.objeto} description={getItemDescription(mon.objeto)}>
+          <span className="flex items-start gap-1.5 text-[13px] leading-snug text-slate-300">
             {getItemSpriteUrl(mon.objeto) ? (
               <img
                 src={getItemSpriteUrl(mon.objeto)!}
@@ -172,12 +172,12 @@ export function MonCard({
             )}
             <span>{mon.objeto}</span>
           </span>
-        </HoverDescription>
+        </HoverDescription>}
 
         <NaturalezaLine naturaleza={mon.naturaleza} />
 
         {enZona && mon.nota && (
-          <div className="text-[13px] leading-snug text-slate-500">{mon.nota}</div>
+          <div className="text-[13px] leading-snug text-slate-300">{mon.nota}</div>
         )}
 
         {enZona ? (

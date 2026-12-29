@@ -508,7 +508,7 @@ export default function TeamBuilder({ partidaZ }: { partidaZ: React.ReactNode })
       )}
       {isMounted && (
       <div className="flex flex-col gap-4">
-      <div className="grid grid-cols-1 min-[1360px]:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] gap-3 items-start">
+      <div className={`grid grid-cols-1 gap-3 items-start ${team.some(s=>s.name) ? "min-[1360px]:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]" : ""}`}>
         <TeamGrid
           team={team}
           updateSlot={updateSlot}
@@ -539,7 +539,7 @@ export default function TeamBuilder({ partidaZ }: { partidaZ: React.ReactNode })
           setTeam={setTeam}
         />
 
-        <TeamAnalysisPanel
+        {team.some(s=>s.name) && <TeamAnalysisPanel
           lang={lang}
           t={t}
           tn={tn}
@@ -558,7 +558,7 @@ export default function TeamBuilder({ partidaZ }: { partidaZ: React.ReactNode })
           statsAnalysis={statsAnalysis}
           rolesSummary={rolesSummary}
           getStatColor={getStatColor}
-        />
+        />}
       </div>
       {/* ── DASHBOARD + POKÉMON IDEAL (fila 1) — solo modo avanzado ──── */}
       {isAdvanced && (
@@ -584,7 +584,6 @@ export default function TeamBuilder({ partidaZ }: { partidaZ: React.ReactNode })
         badgeClass={badgeClass}
       />
       {/* ── POKÉMON RECOMENDADOS (fila 2 — ancho completo) ───────────── */}
-      {activePokedex==="pokemon-z" && <p className="my-3 text-sm text-slate-300">Las recomendaciones generales usan todo el catálogo. Para limitarte a tu partida, abre <a href="#planificar" className="text-sky-300 underline">Planificar equipo</a>.</p>}
       <RecommendationsPanel
         rec={rec}
         ability={ability}

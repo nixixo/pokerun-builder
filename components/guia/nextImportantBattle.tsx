@@ -12,7 +12,7 @@
 
 import { Simulador } from "./Simulador";
 import { useId, useState } from "react";
-import { Swords, ChevronRight, ChevronLeft, CornerDownRight, MapPin, ChevronDown, ChevronUp, ArrowUpNarrowWide, Repeat } from "lucide-react";
+import { Lightbulb, Users, Backpack, Crosshair, ChartNoAxesCombined, Swords, ChevronRight, ChevronLeft, CornerDownRight, MapPin, ChevronDown, ChevronUp, ArrowUpNarrowWide, Repeat } from "lucide-react";
 import type { Zone } from "./types";
 import { useSpeciesData } from "./useSpeciesData";
 import { tramoDeZona, etiquetaMax } from "./levelCaps";
@@ -51,6 +51,7 @@ export function findNextImportantBattle(zones: Zone[], activeIndex: number) {
   return null;
 }
 
+const iconos = {rival:Swords, claves:Lightbulb, equipo:Users, banco:Backpack, atrapar:Crosshair, simular:ChartNoAxesCombined};
 const secciones = [
   ["rival", "Rival"], ["claves", "Claves"], ["equipo", "Tu equipo"],
   ["banco", "Banquillo"], ["atrapar", "Qué atrapar"], ["simular", "Simulador"],
@@ -298,12 +299,12 @@ export function NextImportantBattle({
       )}
 
       <div role="tablist" aria-label="Combate importante"
-        className="my-3 flex flex-wrap gap-1 rounded-xl border border-slate-700/70 bg-slate-950/70 p-1">
+        className={`${styles.tabs} my-3 gap-1 rounded-xl border border-slate-700/70 bg-slate-950/70 p-1`}>
         {secciones.map(([clave, titulo], indice) => (
           <button key={clave} type="button" role="tab" id={id + clave}
             aria-selected={clave === pestanaActiva} aria-controls={id + "-panel-" + clave}
             tabIndex={clave === pestanaActiva ? 0 : -1}
-            className="min-h-11 flex-[1_0_5rem] rounded-lg px-1 text-[13px] font-semibold text-slate-300 hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-sky-300 aria-selected:bg-sky-900 aria-selected:text-white aria-selected:ring-1 aria-selected:ring-inset aria-selected:ring-sky-400/60"
+            className="flex min-h-14 flex-col items-center justify-center gap-1 rounded-lg px-1 py-1.5 text-xs leading-tight font-semibold text-slate-300 hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-sky-300 aria-selected:bg-sky-900 aria-selected:text-white aria-selected:ring-1 aria-selected:ring-inset aria-selected:ring-sky-400/60"
             onClick={() => seleccionar({ combate: battleKey, seccion: clave })}
             onKeyDown={e => {
               const total = secciones.length;
@@ -315,6 +316,7 @@ export function NextImportantBattle({
               seleccionar({ combate: battleKey, seccion });
               document.getElementById(id + seccion)?.focus();
             }}>
+            {(() => { const Icon = iconos[clave]; return <Icon aria-hidden="true" className="size-4"/>; })()}
             {titulo}
           </button>
         ))}

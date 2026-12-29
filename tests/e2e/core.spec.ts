@@ -102,7 +102,7 @@ test("Pokémon Z sugiere movimientos y respeta Solo aprendibles", async ({ page 
   });
   await page.goto("/");
 
-  const pokemon = page.getByPlaceholder("Buscar Pokémon por nombre", { exact: true }).first();
+  const pokemon = page.getByPlaceholder("Pokémon", { exact: true }).first();
   await pokemon.fill("pikachu");
   await expect(page.getByRole("button", { name: "Pikachu", exact: true }).first()).toBeVisible();
   await pokemon.press("ArrowDown");
@@ -110,7 +110,7 @@ test("Pokémon Z sugiere movimientos y respeta Solo aprendibles", async ({ page 
 
   const slot = page.locator('[data-slot-idx="0"]');
   await expect(slot.getByText("Eléctrico", { exact: true })).toBeVisible();
-  const move = slot.getByPlaceholder("Movimiento", { exact: true }).first();
+  const move = slot.getByPlaceholder("Ataque 1", { exact: true }).first();
   const suggestions = page.locator("body > [data-move-dropdown]");
   const learnable = page.getByRole("button", { name: "Solo aprendibles", exact: true });
 
@@ -144,7 +144,7 @@ test("el selector conserva equipos y plantillas separados por juego", async ({ p
     }
   });
   await page.goto("/");
-  const firstPokemon = page.getByPlaceholder("Buscar Pokémon por nombre", { exact: true }).first();
+  const firstPokemon = page.getByPlaceholder("Pokémon", { exact: true }).first();
   await expect(firstPokemon).toHaveValue("Pikachu");
 
   await page.getByRole("button", { name: "Pokédex: Pokedex", exact: true }).click();
