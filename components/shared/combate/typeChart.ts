@@ -1,14 +1,4 @@
-// components/guia/typeChart.ts
-//
-// Tabla estática de multiplicadores de daño tipo-contra-tipo (18x18),
-// generación estándar (sin Acero resistiendo Siniestro/Fantasma de
-// antes de Gen VI, ya que Pokémon Z es un hackrom moderno). Se usa
-// para calcular debilidades de equipos rivales y puntuar candidatos
-// de captura, SIN depender de fetches en vivo a PokéAPI — el Builder
-// sí hace eso (18 fetches por tipo), pero acá conviene que sea
-// instantáneo y offline-friendly ya que se recalcula cada vez que se
-// abre una zona.
-//
+// Tabla compartida de tipos. Las reglas de Pokémon Z se aplican en defensa.ts.
 // CHART[atacante][defensor] = multiplicador (0, 0.5, 1, o 2).
 // Cualquier combinación no listada explícitamente es 1 (neutral).
 

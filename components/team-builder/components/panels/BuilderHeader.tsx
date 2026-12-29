@@ -10,8 +10,6 @@ import { Sprout, Wrench, Backpack, Lock, Swords, Shield, TrendingUp, Puzzle, Boo
 type BuilderHeaderProps = {
   lang: Lang;
   onLangChange: (l: Lang) => void;
-  FlagES: React.ComponentType<{ className?: string }>;
-  FlagGB: React.ComponentType<{ className?: string }>;
   t: Record<string, string>;
 
   activePokedex: PokedexId;
@@ -42,8 +40,6 @@ type BuilderHeaderProps = {
 export function BuilderHeader({
   lang,
   onLangChange,
-  FlagES,
-  FlagGB,
   t,
   activePokedex,
   onSwitchPokedex,
@@ -497,3 +493,24 @@ export function BuilderHeader({
     </header>
   );
 }
+const FlagES = ({ className = "h-3.5 w-5" }: { className?: string }) => (
+  <svg viewBox="0 0 3 2" className={className} aria-hidden="true">
+    <rect width="3" height="2" y="0" fill="#AA151B" />
+    <rect width="3" height="1" y="0.5" fill="#F1BF00" />
+  </svg>
+);
+
+const FlagGB = ({ className = "h-3.5 w-5" }: { className?: string }) => (
+  <svg viewBox="0 0 60 30" className={className} aria-hidden="true">
+    <clipPath id="flag-gb-clip">
+      <rect width="60" height="30" />
+    </clipPath>
+    <g clipPath="url(#flag-gb-clip)">
+      <rect width="60" height="30" fill="#00247d" />
+      <path d="M0,0 60,30 M60,0 0,30" stroke="#fff" strokeWidth="6" />
+      <path d="M0,0 60,30 M60,0 0,30" stroke="#cf142b" strokeWidth="2" />
+      <path d="M30,0 30,30 M0,15 60,15" stroke="#fff" strokeWidth="10" />
+      <path d="M30,0 30,30 M0,15 60,15" stroke="#cf142b" strokeWidth="6" />
+    </g>
+  </svg>
+);

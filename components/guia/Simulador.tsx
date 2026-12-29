@@ -2,16 +2,16 @@ import { useFichaCombate } from "../shared/useFichaCombate";
 import { useState } from "react";
 import { clave } from "../shared/normalizar";
 import { habilidadActiva, opcionesHabilidad } from "../shared/equipamiento";
-import { useTeamStorage } from "../team-builder/hooks/useTeamStorage";
+import { useActiveTeam } from "../team-builder/hooks/useTeamStorage";
 import type { Move } from "../team-builder/types";
-import { ALL_TYPES, type PokeType } from "./typeChart";
+import { ALL_TYPES, type PokeType } from "@/components/shared/combate/typeChart";
 import { useMoveTypes } from "./useMoveTypes";
 import { useSpeciesData } from "./useSpeciesData";
-import { useAbilityDescriptions } from "./useAbilityDescriptions";
+import { useAbilityDescriptions } from "@/components/shared/combate/useAbilityDescriptions";
 import { useItemSprites } from "./useItemSprites";
 import type { TrainerMon } from "./types";
 import etapas from "./data/etapasZ.json";
-import { canon } from "./efectos";
+import { canon } from "@/components/shared/combate/efectos";
 import { estrategias, evaluar, nivelEquipo, cobertura, type Ataque, type Combatiente, type Cruce } from "./estrategia";
 
 // Número de etapas restantes según PBS/pokemon de la versión 2.19.
@@ -84,7 +84,7 @@ export function Simulador({ rivales, inverso }: { rivales: TrainerMon[]; inverso
   const [clima, tiempo] = useState<Combatiente["clima"]>();
   const [elecciones, escoger] = useState<Record<number,string>>({});
   const ficha = useFichaCombate();
-  const { team } = useTeamStorage("pokemon-z");
+  const [team] = useActiveTeam("pokemon-z");
   const { getSpeciesInfo, loaded } = useSpeciesData();
   const { findMove, loaded: movimientosListos } = useMoveTypes();
   const { getAbilityDescription } = useAbilityDescriptions();
@@ -119,7 +119,7 @@ export function Simulador({ rivales, inverso }: { rivales: TrainerMon[]; inverso
     if (!info?.stats || !Number(r.nivel)) return null;
     const id=rivales.indexOf(r);
     return {...condiciones["r"+id], clima, terreno, evoluciones:evoluciones(r.spriteBase || r.especie), nombre:r.especie, nivel:Number(r.nivel), stats:info.stats, tipos:info.types,
-      habilidad:elecciones[id] || r.habilidad || "", objeto:r.objeto || "", ...clasificar(r.movimientos)};
+      habilidad:elecciones[id] || r.habilidad || info.habilidad || "", objeto:r.objeto || "", ...clasificar(r.movimientos)};
   }
   const rival = enemigo(actual);
   const faltan: string[] = [];

@@ -25,11 +25,15 @@ const savedCodec = codecJson(normalizarPlantillas);
 const fmtSavedAt = () => new Date().toLocaleString("es-CL");
 
 /** Cada dex tiene su clave; las claves antiguas se leen sin sobrescribirlas al montar. */
-export function useTeamStorage(activePokedex: string) {
-  const [team, setTeam] = usePreferenciaLocal(
+export function useActiveTeam(activePokedex: string) {
+  return usePreferenciaLocal(
     `${STORAGE_KEY}-${activePokedex}`, EMPTY_TEAM, teamCodec,
     activePokedex === "standard" ? STORAGE_KEY : undefined
   );
+}
+
+export function useTeamStorage(activePokedex: string) {
+  const [team, setTeam] = useActiveTeam(activePokedex);
   const [savedTeams, setSavedTeams] = usePreferenciaLocal(
     `${SAVED_TEAMS_KEY}-${activePokedex}`, EMPTY_SAVED, savedCodec,
     activePokedex === "standard" ? SAVED_TEAMS_KEY : undefined

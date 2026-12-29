@@ -1,45 +1,28 @@
 import type { Slot } from "../team-builder/types";
 import { habilidadActiva } from "../shared/equipamiento";
-import { conversion, canon, inmunidad, bayas } from "./efectos";
-import { ALL_TYPES, getEffectiveness, type PokeType } from "./typeChart";
-
-export function tipos(s: Slot) {
-  return s.types.filter((t): t is PokeType => ALL_TYPES.includes(t as PokeType));
-}
-
-// Golpe de tipo conocido, sin suponer contacto, categoría, clima ni PS.
-export function defensa(s: Slot, t: PokeType, inverso=false, rompe=false) {
-  const h=rompe ? "" : canon(habilidadActiva(s) ?? "");
-  const item=canon(s.heldItem ?? "");
-  const suelo=t==="ground" && item==="bola ferrea";
-  let m=getEffectiveness(t,tipos(s).filter(x=>!suelo || x!=="flying"),inverso);
-  if ((!suelo && inmunidad[h]===t) || (t==="ground" && item==="globo helio") || (h==="superguarda" && m<=1)) return 0;
-  if ((h==="sebo" && t==="ice") || (["sebo","ignifugo","pompa"].includes(h) && t==="fire")) m*=.5;
-  if (h==="piel seca" && t==="fire") m*=1.25;
-  if (h==="peluche" && t==="fire") m*=2;
-  if (bayas[item]===t && (m>1 || t==="normal")) m*=.5;
-  return m;
-}
-
-export function tipoOfensivo(s:Slot,t:PokeType){
-  return t==="normal" ? conversion[canon(habilidadActiva(s) ?? "")] ?? t : t;
-}
+import { defensa, tipos, tipoMovimientoZ } from "@/components/shared/combate/equipo";
+import { ventaja } from "@/components/shared/combate/defensa";
+import { ALL_TYPES, getEffectiveness, type PokeType } from "@/components/shared/combate/typeChart";
 
 export type Objetivo={tipos:PokeType[], ataques:PokeType[], inverso:boolean, habilidad:string, objeto:string};
-export function perfil(s:Slot, combates:Objetivo[][]) {
+export function ataquesDe(s: Slot) {
   const ataques=s.moves.flatMap(m=>{
-    const t=m.hiddenPowerType || m.type;
-    return m.name && m.category!=="Status" && ALL_TYPES.includes(t as PokeType) ? [tipoOfensivo(s,t as PokeType)] : [];
+    const t = tipoMovimientoZ(s, m);
+    return m.name && m.category !== "Status" && t ? [t] : [];
   });
+  return [...new Set(ataques)];
+}
+
+export function perfil(s:Slot, combates:Objetivo[][]) {
+  const ataques = ataquesDe(s);
   const ofensiva=ataques.length ? ataques : tipos(s);
   return {
     estimado: !ataques.length,
     recibe: ALL_TYPES.map(t=>defensa(s,t)),
     cubre: ALL_TYPES.map(t=>ofensiva.some(a=>getEffectiveness(a,[t])>1)),
     duelos: combates.map(equipo=>equipo.map(r=>{
-      const golpe=ofensiva.some(t=>getEffectiveness(t,r.tipos,r.inverso)>1 &&
-        (canon(habilidadActiva(s)??"")==="rompemoldes" || inmunidad[canon(r.habilidad)]!==t) && !(t==="ground" && canon(r.objeto)==="globo helio"));
-      const riesgo=r.ataques.some(t=>defensa(s,t,r.inverso,canon(r.habilidad)==="rompemoldes")>1);
+      const golpe = ofensiva.some(t => ventaja(t, r, r.inverso, habilidadActiva(s)));
+      const riesgo = r.ataques.some(t => defensa(s, t, r.inverso, r.habilidad) > 1);
       return golpe && !riesgo;
     })),
   };

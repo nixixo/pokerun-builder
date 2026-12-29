@@ -2,7 +2,7 @@
 //
 // Hay DOS tablas de tipos en la app y ninguna sabe de la otra:
 //
-//   - components/guia/typeChart.ts, escrita a mano, la que usa la Guía.
+//   - components/shared/combate/typeChart.ts, escrita a mano, la que usa la Guía.
 //   - public/pokeapi/type-relations.json, congelada de PokéAPI, la que usa el
 //     Builder para su análisis defensivo.
 //
@@ -16,7 +16,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { deepStrictEqual, strictEqual } from "node:assert/strict";
 import { describe, it } from "node:test";
-import { ALL_TYPES } from "../components/guia/typeChart";
+import { ALL_TYPES } from "../components/shared/combate/typeChart";
 import {
   TIPOS,
   TYPE_RELATIONS,

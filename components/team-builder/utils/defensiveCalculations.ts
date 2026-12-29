@@ -1,3 +1,6 @@
+import { resolverDefensa } from "@/components/shared/combate/defensa";
+import type { PokeType } from "@/components/shared/combate/typeChart";
+import { perfilDefensivo } from "@/components/shared/combate/perfilDefensivo";
 import type { CandidateScoreResult, TeamDefenseProfile } from "../types";
 
 interface TypeRelation {
@@ -36,30 +39,8 @@ export const computeTeamDefenseProfile = (
   teamTypesList: string[][], // un array de tipos por cada miembro del equipo (incluyendo al candidato si se simula)
   typeRelations: Record<string, TypeRelation>
 ): TeamDefenseProfile => {
-  const profile: TeamDefenseProfile = {};
-  Object.keys(typeRelations).forEach((atkType) => {
-    const rel = typeRelations[atkType];
-    if (!rel) return;
-    const doubleTo = new Set(rel.double_damage_to?.map((t: {name: string}) => t.name) ?? []);
-    const halfTo = new Set(rel.half_damage_to?.map((t: {name: string}) => t.name) ?? []);
-    const noTo = new Set(rel.no_damage_to?.map((t: {name: string}) => t.name) ?? []);
-    let weak = 0, resist = 0, immune = 0, maxMult = 0;
-    teamTypesList.forEach((pokeTypes) => {
-      const types = pokeTypes.filter(Boolean);
-      if (!types.length) return;
-      let mult = 1;
-      types.forEach((def) => {
-        if (noTo.has(def)) mult *= 0;
-        else if (doubleTo.has(def)) mult *= 2;
-        else if (halfTo.has(def)) mult *= 0.5;
-      });
-      if (mult === 0) immune++;
-      else if (mult >= 2) { weak++; maxMult = Math.max(maxMult, mult); }
-      else if (mult <= 0.5) resist++;
-    });
-    profile[atkType] = { weak, resist, immune, maxMult };
-  });
-  return profile;
+  const perfiles = teamTypesList.filter(t => t.some(Boolean)).map(t => computeDefensiveProfile(t, typeRelations));
+  return perfilDefensivo(perfiles, Object.keys(typeRelations), (perfil, tipo) => perfil[tipo]).perfil;
 };
 
 // ─── Motor de puntuación de candidatos ──────────────────────────────────────
@@ -73,14 +54,16 @@ export const computeTeamDefenseProfile = (
 // No siempre es posible cumplir las cuatro a la vez, así que cada prioridad
 // pesa más que la suma de todas las de menor prioridad (pesos en cascada).
 export const scorePokemonCandidate = (
-  team: { types: string[] }[],
+  beforeProfile: TeamDefenseProfile,
   candidateTypes: string[],
-  typeRelations: Record<string, TypeRelation>
+  typeRelations: Record<string, TypeRelation>,
+  habilidad?: string | null,
 ): CandidateScoreResult => {
-  const currentTypesList = team.map((s) => s.types).filter((tt) => tt.filter(Boolean).length > 0);
-  const beforeProfile = computeTeamDefenseProfile(currentTypesList, typeRelations);
-  const afterProfile = computeTeamDefenseProfile([...currentTypesList, candidateTypes], typeRelations);
-  const candidateProfile = computeDefensiveProfile(candidateTypes, typeRelations);
+  const candidateProfile = habilidad === undefined
+    ? computeDefensiveProfile(candidateTypes, typeRelations)
+    : Object.fromEntries(Object.keys(typeRelations).map(tipo => [
+        tipo, resolverDefensa(tipo as PokeType, { tipos: candidateTypes as PokeType[], habilidad }).recibido,
+      ]));
 
   const reduces: string[] = [];
   const immunities: string[] = [];
@@ -116,8 +99,8 @@ export const scorePokemonCandidate = (
     // del equipo se convierte en ×4 al incorporar este Pokémon.
     // También se penaliza cuando tras añadir al candidato hay ≥3 miembros
     // débiles al mismo tipo (triple debilidad de equipo = crítico absoluto).
-    if (candidateMult >= 2) {
-      const afterWeak = afterProfile[atkType]?.weak ?? 0;
+    if (candidateMult > 1) {
+      const afterWeak = before.weak + 1;
       const becomesCritical =
         candidateMult >= 4 ||
         afterWeak >= 2;
@@ -141,7 +124,7 @@ export const scorePokemonCandidate = (
     // resistentes en el equipo aporta cada vez menos (la cobertura real ya
     // está resuelta, es redundancia, no progreso).
     if (!teamWasWeak) {
-      const depthFactor = 1 / (1 + before.resist);
+      const depthFactor = 1 / (1 + before.resist + before.immune);
       if (candidateMult === 0) {
         newResistances.push(atkType);
         priority3 += 1.2 * depthFactor;
@@ -156,7 +139,7 @@ export const scorePokemonCandidate = (
   // Pequeño ajuste por el número neto de tipos resueltos vs. número de tipos
   // de los que el candidato es débil en general (mejora la robustez global,
   // no solo frente a las debilidades actuales del equipo).
-  const candidateWeakCount = Object.values(candidateProfile).filter((m) => m >= 2).length;
+  const candidateWeakCount = Object.values(candidateProfile).filter((m) => m > 1).length;
   const candidateResistCount = Object.values(candidateProfile).filter((m) => m <= 0.5).length;
   priority4 += (candidateResistCount - candidateWeakCount) * 0.1;
 

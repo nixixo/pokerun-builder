@@ -1,32 +1,24 @@
+import type { Partida } from "./usePartidaZ";
 import { TYPE_ES_TO_API } from "../shared/tipos";
 import { useState } from "react";
 import type { Slot } from "../team-builder/types";
 import { EMPTY_SLOT } from "../team-builder/hooks/useTeamStorage";
-import { codecTexto,usePreferenciaLocal } from "../shared/preferenciaLocal";
-import { useZonesData } from "./useZonesData";
-import { useZoneProgress } from "./useZoneProgress";
 import { useSpeciesData } from "./useSpeciesData";
 import { useMoveTypes } from "./useMoveTypes";
 import { equipoSegunInicial,useStarterChoice } from "./useStarterChoice";
 import { reglasDeCombate } from "./reglasCombate";
-import { ajustarF3 } from "./regenteF3";
 import { balance,optimizar,perfil } from "./planEquipo";
-import type { Ficha } from "./EquipoGuia";
-import type { useCapturasNuzlocke } from "./capturasNuzlocke";
-import type { Lugar } from "./lugares";
-import { ALL_TYPES,type PokeType } from "./typeChart";
+import type { Ficha, Cambio } from "./banquillo";
+import { ALL_TYPES,type PokeType } from "@/components/shared/combate/typeChart";
 
 const control="min-h-11 w-full rounded-lg bg-slate-800 p-2";
-const dificultad=codecTexto(["0","1","2"] as const);
-export function Planificador({team,fichas,reserva,aplicar,ocupado,progreso,lugares}:{
+export function Planificador({team,fichas,reserva,aplicar,ocupado,partida}:{
   team:Slot[]; fichas:Ficha[]; reserva:(f:Ficha)=>Slot|null;
-  aplicar:(c:{puesto:number;f:Ficha}[])=>void; ocupado:boolean;
-  progreso:ReturnType<typeof useCapturasNuzlocke>; lugares:Lugar[];
+  aplicar:(c:Cambio[])=>void; ocupado:boolean;
+  partida: Partida;
 }){
-  const {zones,loading,error}=useZonesData();
-  const {visited}=useZoneProgress();
-  const {inicial}=useStarterChoice();
-  const [nivel]=usePreferenciaLocal("guia:f3:v1","0",dificultad);
+  const { zones, loading, error, ultima: corte, nuzlocke: progreso, localidades: lugares } = partida;
+  const { inicial } = useStarterChoice();
   const {getSpeciesInfo,loaded}=useSpeciesData();
   const {findMove,loaded:listo}=useMoveTypes();
   const [cantidad,num]=useState(3);
@@ -36,9 +28,7 @@ export function Planificador({team,fichas,reserva,aplicar,ocupado,progreso,lugar
   const [opcion,comparar]=useState("");
   if(error) return <p>{error}</p>;
   if(loading || !loaded || !listo) return <p>Cargando datos de combate…</p>;
-  const ultima=[...visited].reverse().find(id=>zones.some(z=>z.id===id));
-  const corte=zones.findIndex(z=>z.id===ultima);
-  const rivales=ajustarF3(zones,nivel).slice(Math.max(0,corte)).flatMap(z=>z.entrenadores.filter(t=>t.tipo==="importante")).slice(0,cantidad);
+  const rivales=zones.slice(Math.max(0,corte)).flatMap(z=>z.entrenadores.filter(t=>t.tipo==="importante")).slice(0,cantidad);
   const combates=rivales.map(t=>equipoSegunInicial(t.equipo,inicial).flatMap(r=>{
     const info=getSpeciesInfo(r.especie,r);
     if(!info?.types.length) return [];
@@ -46,7 +36,7 @@ export function Planificador({team,fichas,reserva,aplicar,ocupado,progreso,lugar
       const m=findMove(n);
       return m && m.categoryEn!=="Status" && ALL_TYPES.includes(m.typeApi as PokeType)?[m.typeApi as PokeType]:[];
     });
-    return [{tipos:info.types,ataques:ataques.length?ataques:info.types,inverso:reglasDeCombate(t).inverso,habilidad:r.habilidad||"",objeto:r.objeto||""}];
+    return [{tipos:info.types,ataques:ataques.length?ataques:info.types,inverso:reglasDeCombate(t).inverso,habilidad:r.habilidad||info.habilidad||"",objeto:r.objeto||""}];
   }));
   const perfiles=team.map(s=>perfil(s,combates));
   const activos=team.flatMap((s,i)=>s.name?[i]:[]);
@@ -56,7 +46,8 @@ export function Planificador({team,fichas,reserva,aplicar,ocupado,progreso,lugar
   const resto=activos.filter(i=>i!==puesto).map(i=>perfiles[i]);
   const banco=fichas.flatMap((f,i)=>{
     if(f.puesto!==undefined) return [];
-    const datos=reserva(f) ?? {...EMPTY_SLOT(),name:f.nombre,types:(getSpeciesInfo(f.nombre) ?? getSpeciesInfo(f.nombre.replace(/ Z$/, "")))?.types ?? []};
+    const info = getSpeciesInfo(f.nombre) ?? getSpeciesInfo(f.nombre.replace(/ Z$/, ""));
+    const datos=reserva(f) ?? {...EMPTY_SLOT(),name:f.nombre,types:info?.types ?? [], abilities:info?.habilidad ? [info.habilidad] : []};
     return datos.types.length?[{f,id:"b"+i,p:perfil(datos,combates),zona:lugares.find(l=>l.clave===f.zona)?.nombre}]:[];
   });
   const usadas=new Set(lugares.filter(l=>progreso.activo && progreso.estados.has(l.clave)).flatMap(l=>l.entradas));
@@ -67,7 +58,7 @@ export function Planificador({team,fichas,reserva,aplicar,ocupado,progreso,lugar
       const info=getSpeciesInfo(w.nombre,w);
       if(!info || vistos.has(w.nombre)) return [];
       vistos.add(w.nombre);
-      return [{f:{nombre:w.nombre},id:"z"+i+w.nombre,zona:z.zona,p:perfil({...EMPTY_SLOT(),types:info.types},combates)}];
+      return [{f:{nombre:w.nombre},id:"z"+i+w.nombre,zona:z.zona,p:perfil({...EMPTY_SLOT(),types:info.types, abilities:info.habilidad ? [info.habilidad] : []},combates)}];
     });
   });
   const orden=posibles.map(c=>({...c,b:balance([...resto,c.p])})).sort((a,b)=>b.b.puntos-a.b.puntos);

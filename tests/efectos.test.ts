@@ -2,7 +2,7 @@ import {test} from "node:test";
 import {equal,ok} from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {cobertura,estimar,evaluar,type Ataque,type Combatiente} from "../components/guia/estrategia";
-import {rasgos} from "../components/guia/efectos";
+import {rasgos} from "../components/shared/combate/efectos";
 import type {Zone} from "../components/guia/types";
 
 const base:Combatiente={nombre:"Prueba",nivel:40,stats:{HP:90,ATK:90,DEF:90,"SP.ATK":90,"SP.DEF":90,SPE:90},

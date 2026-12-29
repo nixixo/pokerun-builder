@@ -22,7 +22,7 @@ Cada fila cuenta apariciones en los equipos rivales, incluidas las repeticiones.
 
 ## Cómo actualizar esta lista
 
-Revisar los conjuntos `habilidades` y `objetos` y la función `cobertura` en [estrategia.ts](estrategia.ts). Usar [efectos.ts](efectos.ts) para normalizar nombres y consultar avisos. Contar cada integrante de los entrenadores de tipo `importante` de [la guía](../../data-src/pokemon_z_guia.json) antes de separar alternativas. Al añadir una regla, probar su activación y el caso en que no se aplica y actualizar los pendientes.
+Revisar los conjuntos `habilidades` y `objetos` y la función `cobertura` en [estrategia.ts](estrategia.ts). Usar [efectos.ts](../shared/combate/efectos.ts) para normalizar nombres y consultar avisos. Contar cada integrante de los entrenadores de tipo `importante` de [la guía](../../data-src/pokemon_z_guia.json) antes de separar alternativas. Al añadir una regla, probar su activación y el caso en que no se aplica y actualizar los pendientes.
 
 ## Habilidades con reglas (87)
 

@@ -1,6 +1,6 @@
-import { clave } from "../shared/normalizar";
+import { clave } from "../normalizar";
 import type { PokeType } from "./typeChart";
-import flags from "./data/efectosMovimientos.json" with {type:"json"};
+import flags from "./efectosMovimientos.json" with {type:"json"};
 
 // Pokémon Z 2.19. PBS/moves: a contacto, j puño, k sonido, m pulso, n bomba.
 // s = probabilidad de efecto adicional, c = ataque de corte del juego.

@@ -13,20 +13,18 @@
 // aquí es ventaja de tipo, movimientos y stats base — suficiente para decidir a
 // quién sacas primero, no para prometer que ganas.
 //
-// El análisis defensivo del conjunto NO se reimplementa: se llama al del
-// Builder (computeTeamDefenseProfile) a través del adaptador de typeRelations.
-
-import { computeTeamDefenseProfile } from "../team-builder/utils/defensiveCalculations";
+import { riesgoPorTipo, ventaja, type Defensa, type Amenaza } from "@/components/shared/combate/defensa";
+import { perfilDefensivo } from "@/components/shared/combate/perfilDefensivo";
+import { ALL_TYPES } from "@/components/shared/combate/typeChart";
 import type { BaseStats } from "../team-builder/types";
 import { STAT_KEYS, STAT_LABEL_ES } from "./battlePrep";
 import type { StatKey } from "./battlePrep";
-import type { PokeType } from "./typeChart";
-import { getEffectiveness } from "./typeChart";
-import { relacionesSegunReglas } from "./typeRelations";
+import type { PokeType } from "@/components/shared/combate/typeChart";
+
 import type { MiembroEquipo } from "./useEquipoBuilder";
 
 /** Un miembro del equipo rival, ya resuelto contra la Pokédex Z. */
-export type RivalMiembro = {
+export type RivalMiembro = Defensa & {
   nombre: string;
   tipos: PokeType[];
   stats: BaseStats | null;
@@ -120,8 +118,8 @@ function media(lista: (BaseStats | null)[], key: StatKey): number {
 export function analizarEquipoContraRival(
   miembros: MiembroEquipo[],
   rivales: RivalMiembro[],
-  rivalAttackTypes: { type: PokeType; count: number }[],
-  as: { nombre: string; tipos: PokeType[]; stats: BaseStats | null } | null,
+  rivalAttackTypes: Amenaza[],
+  as: Defensa & { nombre: string; stats: BaseStats | null } | null,
   // El combate va con la tabla de tipos invertida (Regente Hibis y su revancha).
   // Afecta a todo lo de tipos: a quién golpea cada miembro y qué le entra a él.
   // Lo que NO cambia es la velocidad ni el lado físico/especial.
@@ -147,7 +145,7 @@ export function analizarEquipoContraRival(
     let golpeaA = 0;
     let mejorTipo: PokeType | null = null;
     for (const t of tipos) {
-      const cuantos = rivales.filter((r) => getEffectiveness(t, r.tipos, inverso) >= 2).length;
+      const cuantos = rivales.filter((r) => ventaja(t, r, inverso, miembro.habilidad)).length;
       if (cuantos > golpeaA) {
         golpeaA = cuantos;
         mejorTipo = t;
@@ -158,18 +156,19 @@ export function analizarEquipoContraRival(
         ? { nombre: porMovimiento.get(mejorTipo)!, tipo: mejorTipo }
         : null;
 
-    const golpeaAs = as ? tipos.some((t) => getEffectiveness(t, as.tipos, inverso) >= 2) : false;
+    const golpeaAs = as ? tipos.some((t) => ventaja(t, as, inverso, miembro.habilidad)) : false;
 
     const enRiesgo: PokeType[] = [];
     const x4: PokeType[] = [];
     let riesgo = 0;
-    for (const { type, count } of rivalAttackTypes) {
-      const eff = getEffectiveness(type, miembro.tipos, inverso);
+    for (const ataque of rivalAttackTypes) {
+      const { type, count } = ataque;
+      const eff = riesgoPorTipo(ataque, miembro, inverso);
       if (eff >= 4) {
         x4.push(type);
         enRiesgo.push(type);
         riesgo += count * 7;
-      } else if (eff >= 2) {
+      } else if (eff > 1) {
         enRiesgo.push(type);
         riesgo += count * 4;
       }
@@ -245,14 +244,9 @@ export function analizarEquipoContraRival(
   orden.sort((a, b) => b.puntos - a.puntos);
 
   // ── El conjunto ────────────────────────────────────────────────────────────
-  // Aquí se reusa el motor del Builder tal cual, con la tabla estática.
-  // Con la tabla que toque: este bloque habla de ESTE combate ("nadie resiste
-  // lo que lleva"), así que en el inverso tiene que ir invertido igual que el
-  // resto, o diría lo contrario que las tarjetas de arriba.
-  const perfil = computeTeamDefenseProfile(
-    miembros.map((m) => m.tipos as string[]),
-    relacionesSegunReglas(inverso)
-  );
+  const amenazas = new Map(rivalAttackTypes.map(a => [a.type, a]));
+  const { perfil } = perfilDefensivo(miembros, ALL_TYPES,
+    (miembro, tipo) => riesgoPorTipo(amenazas.get(tipo) ?? { type: tipo, count: 0 }, miembro, inverso));
 
   const tiposDelRival = new Set(rivalAttackTypes.map((a) => a.type));
 

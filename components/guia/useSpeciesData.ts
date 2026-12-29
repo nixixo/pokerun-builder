@@ -10,13 +10,16 @@
 // en español en el JSON (mismo formato que usa TeamBuilder.tsx), así
 // que se convierten a slugs de API con TYPE_ES_TO_API_NORMALIZED.
 
+import { habilidadActiva } from "../shared/equipamiento";
 import { useMemo } from "react";
-import type { PokeType } from "./typeChart";
+import type { PokeType } from "@/components/shared/combate/typeChart";
 import { clave as normalize } from "@/components/shared/normalizar";
 import { tipoEsAApi } from "@/components/shared/tipos";
 import { recursoJson } from "@/components/shared/recursoJson";
 
 type SpeciesEntry = {
+  abilities?: string[];
+  hiddenAbility?: string | null;
   name: string;
   types: string[];
   stats: {
@@ -26,6 +29,7 @@ type SpeciesEntry = {
 };
 
 export type SpeciesInfo = {
+  habilidad?: string | null;
   types: PokeType[];
   // Los mismos tipos tal cual vienen en la Pokédex ("Psíquico", "Veneno"), para
   // pintarlos en las tarjetas sin tener que traducir de vuelta desde el slug.
@@ -56,7 +60,7 @@ export function useSpeciesData() {
         .map(normalizeTypeToApi)
         .filter((t): t is PokeType => t !== null);
       if (types.length === 0) continue;
-      map.set(normalize(p.name), { types, typesEs, stats: p.stats ?? null });
+      map.set(normalize(p.name), { types, typesEs, habilidad: habilidadActiva(p), stats: p.stats ?? null });
     }
     return map;
   }, [species]);
@@ -82,7 +86,7 @@ export function useSpeciesData() {
     const typesEs = hints.tipos.filter((t) => normalizeTypeToApi(t) !== null).slice(0, 2);
     const types = typesEs.map(normalizeTypeToApi).filter((t): t is PokeType => t !== null);
     if (types.length === 0) return base;
-    return { types, typesEs, stats: base?.stats ?? null };
+    return { types, typesEs, habilidad: byName.get(normalize(speciesName))?.habilidad, stats: base?.stats ?? null };
   }
 
   return { getSpeciesInfo, loaded: species !== null };

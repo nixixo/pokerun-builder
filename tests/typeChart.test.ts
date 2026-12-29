@@ -10,7 +10,7 @@
 
 import { deepStrictEqual, strictEqual } from "node:assert/strict";
 import { describe, it } from "node:test";
-import { ALL_TYPES, getEffectiveness } from "../components/guia/typeChart";
+import { ALL_TYPES, getEffectiveness } from "../components/shared/combate/typeChart";
 
 describe("getEffectiveness — tabla normal", () => {
   it("supereficaz, resistido y neutro contra un solo tipo", () => {

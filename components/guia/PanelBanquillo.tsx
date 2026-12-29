@@ -1,0 +1,76 @@
+import { riesgoPorTipo, resolverDefensa } from "../shared/combate/defensa";
+import { habilidadActiva } from "../shared/equipamiento";
+import { tipos as tiposDe } from "../shared/combate/equipo";
+import { useActiveTeam } from "../team-builder/hooks/useTeamStorage";
+import { useBanquillo } from "./useBanquillo";
+import { clave, reservaDe } from "./banquillo";
+import { ataquesDe } from "./planEquipo";
+import type { Partida } from "./usePartidaZ";
+import type { Zone, ZoneTrainer } from "./types";
+import type { RivalAnalysis } from "./battlePrep";
+import { useSpeciesData } from "./useSpeciesData";
+import { ZoneSpriteImg } from "./zoneSpriteImage";
+import { TYPE_LABEL_ES } from "./TipoCombate";
+
+export function PanelBanquillo({ zones, partida, rivales, rivalAnalysis, getSpriteUrl }: {
+  zones: Zone[];
+  rivales: ZoneTrainer["equipo"];
+  rivalAnalysis: RivalAnalysis;
+  partida: Partida;
+  getSpriteUrl?: (speciesName: string, spriteBase?: string) => string | null;
+}) {
+  const [team] = useActiveTeam("pokemon-z");
+  const banco = useBanquillo(partida, team);
+  const { getSpeciesInfo } = useSpeciesData();
+  const { inverso, attackTypes } = rivalAnalysis;
+  const fichas = new Map(zones.flatMap(z => z.pokemon_salvajes).map(p => [p.nombre, p]));
+  const reservas = banco.fichas.filter(f => f.puesto === undefined).map(f => {
+    const { nombre } = f;
+    const ficha = fichas.get(nombre);
+    const slot = reservaDe(f, banco.reservas);
+    const info = getSpeciesInfo(nombre, ficha);
+    const tipos = slot?.types.some(Boolean) ? tiposDe(slot) : info?.types ?? [];
+    const habilidad = slot ? habilidadActiva(slot) : info?.habilidad;
+    const defensor = { tipos, habilidad, objeto: slot?.heldItem };
+    const ataques = slot ? ataquesDe(slot) : [];
+    const opciones = (ataques.length ? ataques : tipos).map(tipo => {
+      const objetivos: string[] = [];
+      const avisos: string[] = [];
+      for (const r of rivales) {
+        const rival = getSpeciesInfo(r.especie, r);
+        if (!rival) continue;
+        const golpe = resolverDefensa(tipo, {
+          tipos: rival.types, habilidad: r.habilidad || rival.habilidad, objeto: r.objeto,
+        }, { inverso, atacante: habilidad ?? "" });
+        if (golpe.recibido >= 2) objetivos.push(r.especie);
+        if (golpe.baya && golpe.efectividad > 1) {
+          avisos.push(`La ${r.objeto} de ${r.especie} reduce a la mitad el primer golpe de ${TYPE_LABEL_ES[tipo]}.`);
+        }
+      }
+      return { tipo, objetivos, avisos };
+    }).sort((a,b) => b.objetivos.length - a.objetivos.length || b.avisos.length - a.avisos.length);
+    const riesgos = attackTypes.filter(a => riesgoPorTipo(a, defensor, inverso) > 1).map(a => a.type);
+    return { id: clave(f), nombre, mejor: opciones[0], riesgos, sprite: getSpriteUrl?.(nombre, ficha?.spriteBase) };
+  }).sort((a,b) => (b.mejor?.objetivos.length ?? 0) - (a.mejor?.objetivos.length ?? 0));
+  return <>
+    {!reservas.length && <p className="py-2 text-sm text-slate-300">Las capturas que no estén en tu equipo aparecerán aquí.</p>}
+    {reservas.length > 0 && (
+      <div className="my-4 rounded-xl border border-slate-700 bg-slate-900/70 p-3 text-sm">
+        <h3 className="font-semibold text-sky-200">Banquillo · {reservas.length} fuera del equipo</h3>
+        <p className="my-2 text-slate-400">Se usan los movimientos y el equipamiento guardados. Si faltan ataques, se estiman por tipo.</p>
+        {reservas.map(({ id, nombre, mejor, riesgos, sprite }) => (
+          <div key={id} className="flex items-center gap-3 border-t border-slate-700 py-2">
+            <ZoneSpriteImg rawUrl={sprite} alt={nombre} className="size-12 shrink-0 object-contain [image-rendering:pixelated]" />
+            <div><strong>{nombre}</strong>
+              <p className="text-slate-300">{mejor?.objetivos.length
+                ? "Con ataques de " + TYPE_LABEL_ES[mejor.tipo] + " tiene ventaja contra " + mejor.objetivos.join(", ") + "."
+                : mejor?.avisos.length ? "La baya amortigua la ventaja de tipo." : mejor ? "Sin ventaja ofensiva por tipo." : "Sin datos de tipos."}</p>
+              {mejor?.avisos.length > 0 && <p className="text-sky-200">{mejor.avisos.join(" ")}</p>}
+              {riesgos.length > 0 && <p className="text-amber-300">Cuidado con {riesgos.map(t => TYPE_LABEL_ES[t]).join(", ")}.</p>}
+            </div>
+          </div>
+        ))}
+      </div>
+    )}
+  </>;
+}

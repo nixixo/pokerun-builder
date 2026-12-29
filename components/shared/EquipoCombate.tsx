@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { Lang, Slot } from "../team-builder/types";
-import { useObjetosEquipables } from "../guia/useItemSprites";
-import { useAbilityDescriptions } from "../guia/useAbilityDescriptions";
+import { useObjetosEquipables } from "./combate/objetos";
+import { useAbilityDescriptions } from "@/components/shared/combate/useAbilityDescriptions";
 import { habilidadActiva, opcionesHabilidad } from "./equipamiento";
 import { clave } from "./normalizar";
 import { useFichaCombate } from "./useFichaCombate";

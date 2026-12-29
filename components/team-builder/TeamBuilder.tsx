@@ -1,12 +1,9 @@
 "use client";
 
-import { catalogSlotData } from "./utils/catalogSlotData";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import type {
-  Move,
   BaseStats,
-  Slot,
   SavedTeam,
   AvailablePokemon,
   Lang,
@@ -20,28 +17,16 @@ import {
   MAX_PLANTILLAS,
 } from "./utils/constants";
 import { getGame, POKEDEX_OPTIONS, type PokedexId } from "./data/gameRegistry";
-import {
-  Z_FORM_SPECIES,
-  Z_FORM_NO_STANDARD_DUPLICATE,
-} from "./utils/pokemonDefinitions";
 import { normalizeTypeToApi } from "./utils/stringNormalization";
 import { defaultCatalogRules } from "./data/catalogRules";
-import { EMPTY_MOVE, normalizeMoveSearch, buildLearnMethodsFromApi } from "./utils/moveHelpers";
-import { formatForAPI, formatForDisplay, getStandardForm } from "./utils/typeHelpers";
+import { formatForDisplay } from "./utils/typeHelpers";
 import { getTypeName, UI } from "./utils/i18n";
 import { STAT_LABELS, STAT_NAMES_I18N, STAT_ORDER, getStatColor } from "./utils/stats";
-import type { MoveZ } from "./types/pokemonZ";
-import type {
-  PokeApiMove,
-  PokeApiPokemon,
-} from "./types/pokeapi";
-import { cropFirstFrame } from "@/components/shared/cropFirstFrame";
 import { codecBooleano, codecTexto, useHidratado, usePreferenciaLocal } from "@/components/shared/preferenciaLocal";
 
 import dynamic from "next/dynamic";
 
 import { DragGhostPortal } from "./components/panels/DragGhostPortal";
-import { PartidaZ } from "../guia/PartidaZ";
 import { BuilderHeader } from "./components/panels/BuilderHeader";
 import { WhoToReplacePanel } from "./components/panels/WhoToReplacePanel";
 import { AdvancedDashboardRow } from "./components/panels/AdvancedDashboardRow";
@@ -80,13 +65,11 @@ import { useStaticPokeData } from "./data/staticPokeData";
 import { BuilderChromeProvider } from "./context/BuilderChromeContext";
 import { SlotSearchProvider } from "./context/SlotSearchContext";
 
-// EMPTY_SLOT vive junto al hook que lo usa (useTeamStorage).
-import { createRequestTracker } from "./utils/requestTracker";
+import { useTeamEditor } from "./hooks/useTeamEditor";
+import { useRecommendationSprites } from "./hooks/useRecommendationSprites";
 import { useStandardCatalogs } from "./hooks/useStandardCatalogs";
 import { useGameCatalog } from "./hooks/useGameCatalog";
 import { getGameCatalog } from "./data/gameCatalog";
-import { useTeamStorage, EMPTY_SLOT } from "./hooks/useTeamStorage";
-import { useMoveFilter } from "./hooks/useMoveFilter";
 import { useItemsFilter } from "./hooks/useItemsFilter";
 import { useAbilityFilter } from "./hooks/useAbilityFilter";
 import { useDragDrop } from "./hooks/useDragDrop";
@@ -95,50 +78,13 @@ import { useRecommendations } from "./hooks/useRecommendations";
 import { useTeamAnalysis } from "./hooks/useTeamAnalysis";
 import { useTeamSummary } from "./hooks/useTeamSummary";
 
-// ─── Banderas de idioma (SVG inline, sin depender de emoji del sistema) ─────
-// NOTA: no migrado a components/ todavía (fuera del alcance de las Fases 1-4).
-const FlagES = ({ className = "h-3.5 w-5" }: { className?: string }) => (
-  <svg viewBox="0 0 3 2" className={className} aria-hidden="true">
-    <rect width="3" height="2" y="0" fill="#AA151B" />
-    <rect width="3" height="1" y="0.5" fill="#F1BF00" />
-  </svg>
-);
-
-const FlagGB = ({ className = "h-3.5 w-5" }: { className?: string }) => (
-  <svg viewBox="0 0 60 30" className={className} aria-hidden="true">
-    <clipPath id="flag-gb-clip">
-      <rect width="60" height="30" />
-    </clipPath>
-    <g clipPath="url(#flag-gb-clip)">
-      <rect width="60" height="30" fill="#00247d" />
-      <path d="M0,0 60,30 M60,0 0,30" stroke="#fff" strokeWidth="6" />
-      <path d="M0,0 60,30 M60,0 0,30" stroke="#cf142b" strokeWidth="2" />
-      <path d="M30,0 30,30 M0,15 60,15" stroke="#fff" strokeWidth="10" />
-      <path d="M30,0 30,30 M0,15 60,15" stroke="#cf142b" strokeWidth="6" />
-    </g>
-  </svg>
-);
-
-// STAT_ORDER, STAT_LABELS, STAT_NAMES_I18N y getStatColor: ahora en
-// utils/stats.ts (importados arriba). Siguen a nivel de módulo por lo mismo de
-// siempre — identidad estable entre renders para no invalidar el contexto.
-
-// Codecs de las preferencias persistidas. A nivel de módulo porque
-// usePreferenciaLocal los mete en las dependencias de su setter: creados en
-// cada render, ese setter cambiaría de identidad continuamente.
 const CODEC_POKEDEX = codecTexto(POKEDEX_OPTIONS.map((p) => p.id));
 const CODEC_VISTA = codecTexto(["simple", "advanced"] as const);
 
 const badgeClass = (type: string) =>
   `type-badge type-${type.replace(/\s+/g, "-").toLowerCase()}`;
 
-// Z_SPRITE_ZOOM_OVERRIDES (zoom de sprites de candidatos) ahora vive dentro
-// de components/panels/RecommendationsPanel.tsx, el único lugar que lo usa.
-
-// PokemonZEntry y MoveZ: ahora en types/pokemonZ.ts, para que los paneles que
-// las reciben por props puedan nombrarlas en vez de tiparlas como any[].
-
-export default function TeamBuilder() {
+export default function TeamBuilder({ partidaZ }: { partidaZ: React.ReactNode }) {
   // El equipo se pinta solo en cliente: sus datos salen de localStorage, que en
   // el servidor no existe.
   const isMounted = useHidratado();
@@ -156,8 +102,6 @@ export default function TeamBuilder() {
   const catalogRules = activeGame.source === "catalog" ? activeGame.rules ?? defaultCatalogRules : undefined;
   const catalogData = useGameCatalog(catalog);
   const { pokemon: pokemonZData, moves: movesZData, abilities: abilitiesZDescData } = catalogData;
-  const requests = useMemo(() => createRequestTracker(activePokedex), [activePokedex]);
-  useEffect(() => () => requests.invalidateAll(), [requests]);
   // Catálogo de objetos del buscador del header: carga, mapa de "útiles en
   // combate" y estado del modal/filtros, todo en useItemsFilter.
   const {
@@ -177,26 +121,6 @@ export default function TeamBuilder() {
   } = useItemsFilter(activePokedex);
   const { movesStandardData, abilitiesStandardData, moveEsMap, moveEsDisplay } = useStandardCatalogs();
   const activeMoves = catalog ? movesZData : movesStandardData;
-  // Mapa "NOMBREENSINGUIONES" (ej. "WATERABSORB", tal como viene en nameEn)
-  // → nombre legible en inglés (ej. "Water Absorb"), construido una sola vez
-  // a partir del listado oficial de PokéAPI. abilities_descriptions.json NO
-  // trae un campo "nameEnDisplay" utilizable, así que sin este mapa el
-  // nombre de la habilidad se quedaba siempre en español aunque la
-  // descripción sí cambiara de idioma.
-  // (abilityEnDisplayNames ahora sale de useStaticPokeData, más abajo.)
-  // Nombre de una habilidad Z según el idioma activo: en español se muestra
-  // tal cual viene del JSON (clave del registro); en inglés se busca el
-  // nombre legible, ya sea en el propio JSON (nameEnDisplay, si algún día
-  // se agrega) o en el mapa derivado de PokéAPI (abilityEnDisplayNames), y
-  // si ninguno está disponible cae al nombre en español como último recurso.
-  // Cache de sprites recortados para las tarjetas de recomendación en modo Z
-  // key = id del Pokémon Z (string), value = dataURL del primer frame
-  const [zSpritesCache, setZSpritesCache] = useState<Record<string, string>>({});
-  // Tamaño natural (px) de cada sprite Z una vez que carga, para escalar dinámicamente
-  const [zSpriteNaturalSizes, setZSpriteNaturalSizes] = useState<Record<string, number>>({});
-  // Cache de sprites Z con bounding box recortado (sin transparencia vacía alrededor)
-  // Generado en el onLoad del <img> a partir de zSpritesCache
-  const [zSpritesTrimmed, setZSpritesTrimmed] = useState<Record<string, string>>({});
   const t = UI[lang];
   // useCallback: `tn` es parte de BuilderChromeContext. Si su identidad
   // cambiara en cada render, el contexto se invalidaría en cada render y
@@ -226,25 +150,6 @@ export default function TeamBuilder() {
     false,
     codecBooleano
   );
-  const {
-    team,
-    setTeam: setTeamRaw,
-    savedTeams,
-    saveCurrentTeam: saveCurrentTeamAs,
-    loadSavedTeam: loadSavedTeamRaw,
-    deleteSavedTeam,
-    overwriteSavedTeam,
-  } = useTeamStorage(activePokedex);
-  const setTeam = (next: Slot[] | ((previous: Slot[]) => Slot[])) => {
-    requests.invalidateAll();
-    setTeamRaw(next);
-  };
-  // Datos estáticos de PokéAPI (tipos + relaciones, índices de nombres para
-  // autocompletar, nombres de habilidades en inglés y el dataset base de
-  // candidatos). Congelados en public/generated/ por
-  // scripts/generate-pokeapi-data.mjs: antes esto eran ~22 requests
-  // cross-origin encadenados entre renders en CADA carga de página, para
-  // datos que solo cambian cuando sale una generación nueva.
   const { data: staticData, loading: loadingStaticData } = useStaticPokeData();
   const {
     allTypes,
@@ -272,17 +177,6 @@ export default function TeamBuilder() {
     return esName;
   }, [lang, abilitiesZDescData, abilityEnDisplayNames]);
 
-  // (statLabels, getStatColor y badgeClass viven a nivel de módulo: no
-  // dependen de nada del render, y así su identidad es estable — de lo
-  // contrario invalidarían el contexto del chrome en cada render.)
-  // ─── Estado del motor de recomendaciones: migrado a useRecommendations ──
-  // (hook llamado más abajo, después de `analysis`, `activeCandidates` y
-  // `useAbilityFilter`, de los que depende). Acá solo queda el wrapper
-  // `toggleRecFilterSortStat`, que combina dos setters que el hook expone
-  // sueltos (no hace falta que viva dentro del hook).
-  // (toggleRecFilterSortStat vive justo después de useRecommendations, que es
-  // de donde salen los dos setters que combina.)
-  // showRestContribution: ahora vive dentro de WhoToReplacePanel (estado de UI local a ese panel).
   const [toast, setToast] = useState<string | null>(null); // notificación flotante estilo la página (reemplaza los alert() feos del navegador)
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   // useCallback: lo consumen callbacks memoizados (addCandidateToTeam y
@@ -292,87 +186,21 @@ export default function TeamBuilder() {
     if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
     toastTimerRef.current = setTimeout(() => setToast(null), 3200);
   }, []);
-  // (moveEsMap y moveEsDisplay se derivan de movesStandardData más abajo)
-  const [pokemonSearch, setPokemonSearch] = useState<string[]>(() => Array.from({ length: 6 }, () => ""));
-  // Borrador del input de nombre de Pokémon del equipo: mientras el usuario
-  // está escribiendo/editando, el texto vive acá (no en slot.name), para que
-  // cosas que dependen del nombre YA CONFIRMADO (ej. Z_SLOT_SPRITE_ZOOM_OVERRIDES,
-  // el ajuste de sprite de "Mega Delphox Z") no se rompan a mitad de tipeo.
-  // null = no está editando (se muestra slot.name tal cual).
-  const [pokemonInputDraft, setPokemonInputDraft] = useState<(string | null)[]>(() => Array.from({ length: 6 }, () => null));
-  // failedSpriteUrls/markSpriteFailed: ahora viven dentro de TeamGrid.
-  const [pokemonResults, setPokemonResults] = useState<string[][]>(() => Array.from({ length: 6 }, () => []));
-  const [pokemonOpen, setPokemonOpen] = useState<boolean[]>(() => Array.from({ length: 6 }, () => false));
-  const [pokemonSelectedIdx, setPokemonSelectedIdx] = useState<number[]>(() => Array.from({ length: 6 }, () => -1));
-  // moveInputDraft: what the user is currently TYPING in each move input (independent of m.name/m.nameEs)
-  // null = not editing (show translated name from move data)
-  const [moveInputDraft, setMoveInputDraft] = useState<(string | null)[][]>(
-    () => Array.from({ length: 6 }, () => Array.from({ length: 4 }, () => null))
-  );
-  const [moveResults, setMoveResults] = useState<string[][][]>(() => Array.from({ length: 6 }, () => Array.from({ length: 4 }, () => [])));
-  const [moveOpen, setMoveOpen] = useState<boolean[][]>(() => Array.from({ length: 6 }, () => Array.from({ length: 4 }, () => false)));
-  const [moveSelectedIdx, setMoveSelectedIdx] = useState<number[][]>(() => Array.from({ length: 6 }, () => Array.from({ length: 4 }, () => -1)));
 
-  // ── Modal de filtros de movimientos (Pokémon Z) ──────────────────────────
-  // `selectMoveSuggestion` se declara con `function` y más abajo, junto a
-  // `fetchMove`: usa a ese y a `updateMove`, que viven al final del componente.
-  // Como declaración de función sí puede nombrarse aquí arriba — el binding
-  // existe desde que se entra al cuerpo — y solo se LLAMA cuando el usuario
-  // elige un movimiento, mucho después de que todo esté definido.
-  const moveFilter = useMoveFilter(selectMoveSuggestion);
-  const { onlyLearnableMoves } = moveFilter;
-  // ── Drag & drop simple de movimientos (reordenar los 4 ataques de un mismo
-  // Pokémon). A diferencia del drag&drop de Pokémon del equipo (que sigue el
-  // puntero con una tarjeta fantasma), este usa el drag&drop nativo de HTML5:
-  // mucho más simple porque solo reordena un array corto (4 elementos) dentro
-  // del mismo slot, sin necesitar sprite fantasma ni cálculos de posición.
-  // roleSelectOpenIdx, slotCollapsed (+ toggleSlotCollapsed), openRoleKeys
-  // (+ toggleRoleOpen), moveInputWrapRefs/pokemonInputWrapRefs,
-  // statsTooltipOpen (+ open/scheduleClose), hpTypeOpen/fakeTypeOpen
-  // (+ toggles): todo esto ahora vive dentro de TeamGrid (estado de UI
-  // exclusivo de esa sección, nada más en TeamBuilder.tsx lo necesitaba).
+  const {
+    team, setTeam, updateSlot, swapMoves, swapSlots, setSlotManualRole,
+    savedTeams, saveCurrentTeamAs, deleteSavedTeam, overwriteSavedTeam,
+    loadSavedTeamRaw, cancelPending, moveFilter, getMoveLearnBadge,
+    slotSearchValue, clearDrafts,
+  } = useTeamEditor({
+    activePokedex, lang, catalog, catalogRules, pokemonZData, movesZData,
+    pokemonList, moveList, moveEsDisplay, showToast,
+  });
+  const { setPokemonOpen, setMoveOpen, selectPokemonSuggestion } = slotSearchValue;
   const [showPlantillas, setShowPlantillas] = useState(false);
   const [plantillaDraftName, setPlantillaDraftName] = useState("");
   const [savingNew, setSavingNew] = useState(false);
   const rootRef = useRef<HTMLDivElement | null>(null);
-
-
-  // NOTA: el mapa "NOMBREENSINGUIONES" → "Nombre Legible" (ej. "WATERABSORB"
-  // → "Water Absorb") se pedía acá a /ability?limit=400 en cada carga; ahora
-  // viene precalculado en public/generated/ability-display-names.json vía
-  // useStaticPokeData.
-
-  // NOTA: antes acá había un useEffect que precargaba y recortaba los
-  // sprites de TODO el roster Z apenas se entraba al modo pokemon-z
-  // (~700-900 requests de golpe, la causa principal de las ~1500
-  // solicitudes / 50 MB al cargar la página). Se sacó porque el panel de
-  // recomendados ya carga sus sprites bajo demanda (ver el useEffect de
-  // "priorizar carga de candidatos visibles" más abajo) con spinner +
-  // fade-in, así que la precarga global no aportaba nada que el usuario
-  // fuera a notar, solo costo de red/CPU al abrir la app.
-
-
-  // ── Equipo guardado por Pokédex ─────────────────────────────────────────
-  // La carga/guardado en localStorage (equipo activo + plantillas, por dex)
-  // ahora vive en el hook useTeamStorage. Acá solo quedan los wrappers que
-  // conectan ese hook con la UI local de "plantillas" (plantillaDraftName,
-  // savingNew, showPlantillas), que el hook deliberadamente no conoce.
-
-  // When lang changes, fetch missing translations for moves that don't have them yet
-  useEffect(() => {
-    team.forEach((slot, slotIdx) => {
-      slot.moves.forEach((m, moveIdx) => {
-        if (!m.name || m.isFake) return;
-        if (/hidden.?power|poder.?oculto/i.test(m.name)) return;
-        // If switching to ES and no Spanish name stored, or switching to EN and name looks Spanish → re-fetch
-        const needsFetch = lang === "es" ? !m.nameEs : false;
-        if (needsFetch) {
-          fetchMove(m.name, slotIdx, moveIdx);
-        }
-      });
-    });
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [lang]);
 
   /** Wrapper: usa el nombre en borrador de la UI y limpia el form de "nueva plantilla" al guardar. */
   const saveCurrentTeam = () => {
@@ -383,22 +211,10 @@ export default function TeamBuilder() {
 
   /** Wrapper: además de cargar el equipo, cierra el panel de plantillas. */
   const loadSavedTeam = (saved: SavedTeam) => {
-    requests.invalidateAll();
+    cancelPending();
     loadSavedTeamRaw(saved);
     setShowPlantillas(false);
   };
-
-  // NOTA: acá vivían cuatro efectos que en CADA carga de página pedían a
-  // PokéAPI la lista de tipos, las 18 tablas de relaciones (encadenadas
-  // detrás de la anterior, un waterfall entre renders), los índices de
-  // nombres para autocompletar y el dataset masivo de candidatos vía
-  // GraphQL — más de 20 requests cross-origin para datos que solo cambian
-  // cuando sale una generación nueva. Todo eso está congelado en
-  // public/generated/ y se carga en un único lote paralelo desde
-  // useStaticPokeData (ver components/team-builder/data/staticPokeData.ts).
-  //
-  // Los nombres en español de movimientos se derivan de movesStandardData
-  // en un useEffect más abajo, sin red extra.
 
   useEffect(() => {
     const handler = (event: MouseEvent) => {
@@ -419,23 +235,7 @@ export default function TeamBuilder() {
     };
     document.addEventListener("mousedown", handler);
     return () => document.removeEventListener("mousedown", handler);
-  }, []);
-
-  const updateSlot = (idx: number, patch: Partial<Slot>) => {
-    if (patch.name !== undefined || patch.isFake !== undefined) requests.invalidateSlot(idx);
-    setTeamRaw((t) =>
-      t.map((s, i) => {
-        if (i !== idx) return s;
-        if (patch.name !== undefined && patch.name.trim() === "") {
-          return EMPTY_SLOT();
-        }
-        if (patch.name !== undefined && patch.name !== s.name) {
-          return { ...s, activeAbility: null, heldItem: null, ...patch };
-        }
-        return { ...s, ...patch };
-      })
-    );
-  };
+  }, [setPokemonOpen, setMoveOpen]);
 
   // ── Modal "Configurar Fakemon" (tipos/stats/sprite + editor de encuadre) ──
   // El objeto entero viaja a FakemonConfigModal; aquí solo se sacan los pocos
@@ -452,317 +252,6 @@ export default function TeamBuilder() {
     handleSpriteEditorSave,
     handleSpriteEditorCancel,
   } = spriteEditor;
-
-  useEffect(() => {
-    const timers: ReturnType<typeof setTimeout>[] = [];
-    pokemonSearch.forEach((query, idx) => {
-      const isFake = team[idx]?.isFake;
-      if (query.trim().length >= 2 && !isFake) {
-        const timer = setTimeout(() => {
-          let filtered: string[];
-          if (catalogRules) {
-            // Buscar en el JSON de Pokémon Z por nombre crudo O por el label
-            // ya formateado (ej. "Gigamax", "Mega", "Alola"), para que el
-            // buscador devuelva resultados tanto al escribir "Butterfree" como
-            // al escribir "Gigamax".
-            const matches = pokemonZData.filter((p) => {
-              const label = catalogRules.displayName(p).toLowerCase();
-              return (
-                label.includes(query.toLowerCase()) ||
-                p.name?.toLowerCase().includes(query.toLowerCase())
-              );
-            });
-            // Solo las especies con una forma Z realmente distinta (lista
-            // curada Z_FORM_SPECIES) se etiquetan con el sufijo " Z" y reciben
-            // su contraparte "estándar" vía PokéAPI. Las 4 especies "solo
-            // mega" (Z_MEGA_ONLY_SPECIES) muestran su entrada base sin
-            // sufijo, ya que es 1:1 igual a la oficial; solo su Mega lleva
-            // sufijo " Z". El resto de la Pokedex Z (copia 1:1 de stats
-            // oficiales, sin mega) se muestra igual que antes: una sola
-            // entrada, sin sufijo. getZDisplayName centraliza estas reglas,
-            // incluyendo el caso especial de Raichu → "Raichu Alola".
-            const zMatches = matches.map((p) => {
-              const label = catalogRules.displayName(p);
-              return `${label}#z:${p.id}`;
-            });
-            // Para las especies de la lista curada (forma Z realmente
-            // alterada), además ofrecemos su forma "estándar" (Pokedex
-            // normal) buscada en vivo contra PokéAPI. Las 4 especies "solo
-            // mega" (Z_MEGA_ONLY_SPECIES) NO entran acá: su entrada base del
-            // JSON Z ya es 1:1 igual a la oficial, así que pedirla de nuevo
-            // a PokéAPI generaría una entrada duplicada con el mismo nombre.
-            // Si esa forma estándar todavía no existe en PokéAPI, simplemente
-            // no se agrega (sin romper nada).
-            const standardForms = catalogRules.includeStandardForms ? matches : [];
-            const stdBaseNames = new Set(
-              standardForms
-                .filter((p) => Z_FORM_SPECIES.has(p.name?.toLowerCase() ?? ""))
-                .filter((p) => !Z_FORM_NO_STANDARD_DUPLICATE.has(p.name?.toLowerCase() ?? ""))
-                .map((p) => p.name?.toLowerCase())
-                .filter(Boolean)
-            );
-            const stdMegaBaseNames = new Set(
-              standardForms
-                .filter((p) => p.formLabel === "Mega")
-                .map((p) => p.name?.toLowerCase())
-                .filter(Boolean)
-            );
-            const stdMatches: string[] = [];
-            stdBaseNames.forEach((baseName) => {
-              // getStandardForm resuelve el slug/nombre correctos de PokéAPI,
-              // usando REGIONAL_FORM_OVERRIDE cuando la especie tiene una
-              // forma regional/alterna como contraparte "estándar" relevante
-              // (ej. Raichu → Raichu-Alola) en vez de su forma base nacional.
-              const { slug, display } = getStandardForm(baseName);
-              if (!pokemonList.includes(slug)) return; // no existe esa forma en PokéAPI
-              stdMatches.push(`${display}#std:${slug}`);
-            });
-            stdMegaBaseNames.forEach((baseName) => {
-              const slug = baseName.replace(/\s+/g, "-");
-              const display = formatForDisplay(slug);
-              // Algunas especies tienen una sola mega oficial ("-mega"), otras
-              // tienen mega dual ("-mega-x" / "-mega-y", ej. Raichu, Charizard).
-              // Probamos los 3 sufijos posibles y agregamos los que existan
-              // realmente en PokéAPI.
-              ["-mega", "-mega-x", "-mega-y"].forEach((suffix) => {
-                const megaSlug = `${slug}${suffix}`;
-                if (pokemonList.includes(megaSlug)) {
-                  const suffixLabel = suffix === "-mega" ? "" : suffix.endsWith("x") ? " X" : " Y";
-                  stdMatches.push(`Mega ${display}${suffixLabel}#std:${megaSlug}`);
-                }
-              });
-            });
-            filtered = [...zMatches, ...stdMatches].slice(0, 12);
-          } else {
-            filtered = pokemonList
-              .filter((name) => name.toLowerCase().includes(query.toLowerCase()))
-              .slice(0, 8);
-          }
-          setPokemonResults((prev) => prev.map((list, i) => (i === idx ? filtered : list)));
-          setPokemonOpen((prev) => prev.map((open, i) => (i === idx ? true : open)));
-        }, 300);
-        timers.push(timer);
-      } else {
-        setPokemonResults((prev) => prev.map((list, i) => (i === idx ? [] : list)));
-        setPokemonOpen((prev) => prev.map((open, i) => (i === idx ? false : open)));
-      }
-    });
-    return () => timers.forEach((timer) => clearTimeout(timer));
-  }, [pokemonSearch, pokemonList, team, catalogRules, pokemonZData]);
-
-  useEffect(() => {
-    const timers: ReturnType<typeof setTimeout>[] = [];
-    moveInputDraft.forEach((slotDrafts, idx) => {
-      // Si el filtro "solo movimientos aprendibles" está activo, restringimos
-      // las sugerencias de este slot al learnset real del Pokémon elegido
-      // (null = sin learnset conocido todavía → no se filtra, para no dejar
-      // el buscador vacío mientras carga o si el slot está vacío).
-      const learnableSet =
-        onlyLearnableMoves && team[idx]?.learnableMoves
-          ? new Set(team[idx]!.learnableMoves as string[])
-          : null;
-
-      slotDrafts.forEach((draft, mi) => {
-        // Caso especial: si "solo aprendibles" está activo y el campo está
-        // vacío (recién enfocado, sin escribir nada todavía), mostramos de
-        // una vez la lista completa y ordenada del learnset, sin esperar a
-        // que el usuario escriba algo.
-        if (draft !== null && draft.trim().length === 0 && learnableSet) {
-          const lm = team[idx]?.learnMethods || {};
-          // Orden: nivel (ascendente) → MT → tutor → huevo → sin dato conocido.
-          const rank = (key: string) => {
-            const info = lm[key];
-            if (!info) return 4;
-            if (info.type === "level") return 0;
-            if (info.type === "mt") return 1;
-            if (info.type === "tutor") return 2;
-            if (info.type === "egg") return 3;
-            return 4;
-          };
-          const compareByLearnMethod = (keyA: string, keyB: string, labelA: string, labelB: string) => {
-            const ra = rank(keyA);
-            const rb = rank(keyB);
-            if (ra !== rb) return ra - rb;
-            if (ra === 0) {
-              const la = lm[keyA]?.level ?? 0;
-              const lb = lm[keyB]?.level ?? 0;
-              if (la !== lb) return la - lb;
-            }
-            return labelA.localeCompare(labelB);
-          };
-          let fullList: string[];
-          if (catalog && movesZData.length > 0) {
-            fullList = movesZData
-              .filter((m) => learnableSet.has(m.internalName))
-              .sort((a, b) => compareByLearnMethod(a.internalName, b.internalName, a.name ?? "", b.name ?? ""))
-              .map((m) => m.name as string);
-          } else {
-            fullList = moveList
-              .filter((enSlug) => learnableSet.has(enSlug))
-              .sort((a, b) => {
-                const la = lang === "es" ? (moveEsDisplay[a] ?? a) : a;
-                const lb = lang === "es" ? (moveEsDisplay[b] ?? b) : b;
-                return compareByLearnMethod(a, b, la, lb);
-              });
-          }
-          setMoveResults((prev) => prev.map((s, si) => si === idx ? s.map((l, mj) => mj === mi ? fullList : l) : s));
-          setMoveOpen((prev) => prev.map((s, si) => si === idx ? s.map((o, mj) => mj === mi ? fullList.length > 0 : o) : s));
-          return;
-        }
-        // Only search when there's an active draft
-        if (draft === null || draft.trim().length < 2) {
-          setMoveResults((prev) => prev.map((s, si) => si === idx ? s.map((l, mj) => mj === mi ? [] : l) : s));
-          setMoveOpen((prev) => prev.map((s, si) => si === idx ? s.map((o, mj) => mj === mi ? false : o) : s));
-          return;
-        }
-        const timer = setTimeout(() => {
-          const query = normalizeMoveSearch(draft);
-          let merged: string[];
-
-          if (catalog && movesZData.length > 0) {
-            // En modo Z: buscar por nombre español o internalName en el JSON Z
-            merged = movesZData
-              .filter((m) => {
-                const matchesQuery =
-                  normalizeMoveSearch(m.name ?? "").includes(query) ||
-                  normalizeMoveSearch(m.internalName ?? "").includes(query);
-                if (!matchesQuery) return false;
-                if (learnableSet && !learnableSet.has(m.internalName)) return false;
-                return true;
-              })
-              .map((m) => m.name)
-              .slice(0, 8);
-          } else {
-            const matches = moveList.filter((enSlug) => {
-              const en = normalizeMoveSearch(enSlug.replace(/-/g, " "));
-              const es = normalizeMoveSearch(moveEsDisplay[enSlug] ?? "");
-              const matchesQuery = en.includes(query) || es.includes(query);
-              if (!matchesQuery) return false;
-              if (learnableSet && !learnableSet.has(enSlug)) return false;
-              return true;
-            });
-            merged = matches.slice(0, 8);
-          }
-
-          setMoveResults((prev) => prev.map((s, si) => si === idx ? s.map((l, mj) => mj === mi ? merged : l) : s));
-          setMoveOpen((prev) => prev.map((s, si) => si === idx ? s.map((o, mj) => mj === mi ? merged.length > 0 : o) : s));
-        }, 250);
-        timers.push(timer);
-      });
-    });
-    return () => timers.forEach(clearTimeout);
-  }, [moveInputDraft, moveList, moveEsDisplay, catalog, movesZData, onlyLearnableMoves, team, lang]);
-
-  // Dado el nombre mostrado en una sugerencia del buscador de movimientos
-  // (slug en inglés en modo estándar, nombre en español en modo Pokémon Z),
-  // resuelve la etiqueta a mostrar a la derecha: "Nv. X" (nivel), "MT",
-  // "Tutor" o "Huevo". Devuelve null si no se conoce el método.
-  const getMoveLearnBadge = (slotIdx: number, name: string): string | null => {
-    const slot = team[slotIdx];
-    const lm = slot?.learnMethods;
-    if (!lm) return null;
-    let key = name;
-    if (catalog && movesZData.length > 0) {
-      const zm = movesZData.find((m) => m.name === name || m.internalName === name);
-      if (zm?.internalName) key = zm.internalName;
-    }
-    const info = lm[key];
-    if (!info) return null;
-    if (info.type === "level") return info.level ? `${t.moveBadgeLevelPrefix} ${info.level}` : t.moveBadgeLevelPrefix;
-    if (info.type === "mt") return t.moveBadgeMt;
-    if (info.type === "tutor") return t.moveBadgeTutor;
-    if (info.type === "egg") return t.moveBadgeEgg;
-    return null;
-  };
-
-  const updateMove = (slotIdx: number, moveIdx: number, patch: Partial<Move>) => {
-    requests.invalidate(`move:${slotIdx}:${moveIdx}`);
-    setTeamRaw((t) =>
-      t.map((s, i) => {
-        if (i !== slotIdx) return s;
-        const moves = s.moves.map((m, j) => {
-          if (j !== moveIdx) return m;
-          // Only reset to EMPTY_MOVE when explicitly clearing the name on a real (non-fake) move
-          if (patch.name !== undefined && patch.name.trim() === "" && !m.isFake && patch.isFake === undefined) {
-            return EMPTY_MOVE();
-          }
-          // When toggling isFake off, preserve the name but clear API-derived fields
-          if (patch.isFake === false) {
-            return { ...m, isFake: false, type: null, category: "Physical" as Move["category"] };
-          }
-          // When toggling isFake on, just set the flag (keep existing name/type)
-          if (patch.isFake === true) {
-            return { ...m, isFake: true };
-          }
-          // Name update from autocomplete: also bring type + category + nameEs from patch
-          if (patch.name !== undefined) {
-            return {
-              ...m,
-              name: patch.name,
-              type: patch.type ?? m.type ?? null,
-              category: patch.category ?? m.category,
-              // Preserve nameEs from patch if provided, else keep existing
-              nameEs: patch.nameEs !== undefined ? patch.nameEs : m.nameEs,
-              // Datos para el tooltip de descripción: si vienen en el patch los
-              // tomamos, si no, mantenemos los que ya tenía el movimiento.
-              descriptionEs: patch.descriptionEs !== undefined ? patch.descriptionEs : m.descriptionEs,
-              descriptionEn: patch.descriptionEn !== undefined ? patch.descriptionEn : m.descriptionEn,
-              power: patch.power !== undefined ? patch.power : m.power,
-              accuracy: patch.accuracy !== undefined ? patch.accuracy : m.accuracy,
-              pp: patch.pp !== undefined ? patch.pp : m.pp,
-            };
-          }
-          // Generic partial update (hiddenPowerType, category, type, etc.)
-          return { ...m, ...patch };
-        });
-        return { ...s, moves };
-      })
-    );
-  };
-
-  // Intercambia dos movimientos dentro del mismo Pokémon (drag & drop simple).
-  // También resetea el estado de UI por-movimiento (draft de búsqueda, dropdown
-  // abierto, índice seleccionado, etc.) de ese slot para evitar que quede
-  // desalineado con su nueva posición.
-  const swapMoves = (slotIdx: number, fromMoveIdx: number, toMoveIdx: number) => {
-    if (fromMoveIdx === toMoveIdx) return;
-    requests.invalidate(`move:${slotIdx}:${fromMoveIdx}`);
-    requests.invalidate(`move:${slotIdx}:${toMoveIdx}`);
-    setTeamRaw((t) =>
-      t.map((s, i) => {
-        if (i !== slotIdx) return s;
-        const moves = [...s.moves];
-        const tmp = moves[fromMoveIdx];
-        moves[fromMoveIdx] = moves[toMoveIdx];
-        moves[toMoveIdx] = tmp;
-        return { ...s, moves };
-      })
-    );
-    const resetRow4 = <TVal,>(fill: TVal) => Array.from({ length: 4 }, () => fill);
-    setMoveInputDraft((prev) => prev.map((row, i) => (i === slotIdx ? resetRow4(null) : row)));
-    setMoveResults((prev) => prev.map((row, i) => (i === slotIdx ? resetRow4([] as string[]) : row)));
-    setMoveOpen((prev) => prev.map((row, i) => (i === slotIdx ? resetRow4(false) : row)));
-    setMoveSelectedIdx((prev) => prev.map((row, i) => (i === slotIdx ? resetRow4(-1) : row)));
-  };
-
-  // Fija (o borra, con null) el rol elegido a mano para un Pokémon puntual
-  // del equipo, que reemplaza al rol calculado automáticamente por stats en
-  // TODOS los cálculos del equipo (resumen de roles, redundancia, rol que
-  // le falta al equipo, recomendaciones), no solo en su propia tarjeta.
-  const setSlotManualRole = (slotIdx: number, roleEn: string | null) => {
-    setTeamRaw((t) => t.map((s, i) => (i === slotIdx ? { ...s, manualRoleEn: roleEn } : s)));
-  };
-
-  const swapSlots = (fromIdx: number, toIdx: number) => {
-    if (fromIdx === toIdx) return;
-    setTeam((t) => {
-      const next = [...t];
-      const tmp = next[fromIdx];
-      next[fromIdx] = next[toIdx];
-      next[toIdx] = tmp;
-      return next;
-    });
-  };
 
   // ── Drag & drop (slots del equipo + movimientos de un slot) ──────────────
   const {
@@ -782,240 +271,6 @@ export default function TeamBuilder() {
     handleMoveDragOver,
     handleMoveDrop,
   } = useDragDrop(team, swapSlots, swapMoves);
-
-  // selectPokemonSuggestion y addCandidateToTeam viven más abajo, después de
-  // fetchPokemon y de useRecommendations: son de los que dependen. Declarados
-  // aquí arriba eran referencias hacia adelante a un `const` todavía en su zona
-  // muerta temporal — funcionaba solo porque nadie los llamaba tan pronto.
-
-  // cropFirstFrame: ahora en @/components/shared/cropFirstFrame (importado
-  // arriba). Estaba declarado aquí dentro, o sea recreado en cada render, sin
-  // caché y sin deduplicar peticiones en vuelo: el mismo sprite se volvía a
-  // descargar y decodificar cada vez que se pedía.
-
-  const fetchPokemon = async (name: string, idx: number) => {
-    if (!name) return;
-    const isCurrent = requests.begin(`pokemon:${idx}`);
-    let zEntries = pokemonZData;
-    if (catalog) {
-      try {
-        zEntries = await catalog.pokemon();
-        if (!isCurrent()) return;
-      } catch {
-        if (isCurrent()) showToast(lang === "es" ? "No se pudieron cargar los datos de Pokémon Z. Reintenta la selección." : "Could not load Pokémon Z data. Try selecting again.");
-        return;
-      }
-    }
-
-    // ── Pokémon Z: usar datos del JSON local ─────────────────────────────────
-    if (catalogRules && zEntries.length > 0) {
-      // El selector codifica la forma exacta como "Label#z:id" (entradas del
-      // JSON local de Pokémon Z, ej. "Mega Delphox Z#z:90005") o como
-      // "Label#std:slug" (formas estándar/oficiales buscadas en PokéAPI, ej.
-      // "Mega Delphox#std:delphox-mega"). Si no viene codificado así (flujos
-      // viejos), caemos al match por nombre dentro del JSON local.
-      const hashIdx = name.lastIndexOf("#");
-      const encoded = hashIdx >= 0 ? name.slice(hashIdx + 1) : "";
-      const needle = (hashIdx >= 0 ? name.slice(0, hashIdx) : name).toLowerCase().trim();
-
-      // Forma estándar/oficial (Pokedex normal o su Mega real) vía PokéAPI,
-      // aunque estemos en modo Pokémon Z.
-      if (encoded.startsWith("std:")) {
-        const slug = encoded.slice(4);
-        try {
-          const r = await fetch(`https://pokeapi.co/api/v2/pokemon/${slug}`);
-          if (!r.ok) throw new Error("not found");
-          const data = (await r.json()) as PokeApiPokemon;
-          const types = data.types.map((t) => t.type.name);
-          const sprite = data.sprites.front_default || data.sprites.other?.["official-artwork"]?.front_default || null;
-          const stats: BaseStats = {
-            HP: data.stats.find((s) => s.stat.name === "hp")?.base_stat ?? 0,
-            ATK: data.stats.find((s) => s.stat.name === "attack")?.base_stat ?? 0,
-            DEF: data.stats.find((s) => s.stat.name === "defense")?.base_stat ?? 0,
-            "SP.ATK": data.stats.find((s) => s.stat.name === "special-attack")?.base_stat ?? 0,
-            "SP.DEF": data.stats.find((s) => s.stat.name === "special-defense")?.base_stat ?? 0,
-            SPE: data.stats.find((s) => s.stat.name === "speed")?.base_stat ?? 0,
-          };
-          const isMega = /-mega(-x|-y)?$/.test(slug);
-          const baseSlug = isMega ? slug.replace(/-mega(-x|-y)?$/, "") : slug;
-          const xyMatch = slug.match(/-mega-(x|y)$/);
-          const megaSuffix = xyMatch ? ` ${xyMatch[1].toUpperCase()}` : "";
-          const displayName = isMega ? `Mega ${formatForDisplay(baseSlug)}${megaSuffix}` : formatForDisplay(baseSlug);
-          const learnableMoves: string[] = Array.isArray(data.moves)
-            ? Array.from(new Set(data.moves.map((mv) => mv?.move?.name).filter(Boolean)))
-            : [];
-          const learnMethods = buildLearnMethodsFromApi(data.moves);
-          if (!isCurrent()) return;
-          updateSlot(idx, { name: displayName, types, sprite, stats, abilities: null, hiddenAbility: null, learnableMoves, learnMethods });
-        } catch {
-          if (isCurrent()) showToast("Pokémon no encontrado: " + name);
-        }
-        return;
-      }
-
-      const encodedId = encoded.startsWith("z:") ? parseInt(encoded.slice(2), 10) : NaN;
-
-      // Buscamos primero por id (comparando como número en ambos lados, ya
-      // que algunos JSON pueden traer el id como string) y, si no aparece
-      // nada (id inconsistente o ausente), caemos a buscar por nombre en vez
-      // de seguir de largo hacia el fetch estándar de la API con un nombre
-      // codificado (p.ej. "Pikachu#z:25") que ahí sí fallaría siempre. Esto
-      // evita que el sprite quede sin cargar al agregar un Pokémon desde el
-      // botón "+" de recomendados.
-      const zEntry =
-        (!isNaN(encodedId)
-          ? zEntries.find((p) => Number(p.id) === encodedId)
-          : undefined) ??
-        zEntries.find(
-          (p) =>
-            p.name?.toLowerCase() === needle ||
-            p.internalName?.toLowerCase() === needle ||
-            formatForDisplay(p.name ?? "").toLowerCase() === needle ||
-            catalogRules.displayName(p).toLowerCase() === needle
-        );
-      if (zEntry) {
-        const data = await catalogSlotData(zEntry, catalogRules);
-        if (!isCurrent()) return;
-        updateSlot(idx, data);
-        return;
-      }
-      // Si no está en el JSON Z, cae al fetch normal de la API
-    }
-
-    // ── Estándar: PokéAPI ────────────────────────────────────────────────────
-    try {
-      const apiName = formatForAPI(name);
-      const r = await fetch(`https://pokeapi.co/api/v2/pokemon/${apiName}`);
-      if (!r.ok) throw new Error("not found");
-      const data = (await r.json()) as PokeApiPokemon;
-      const types = data.types.map((t) => t.type.name);
-      const sprite = data.sprites.front_default || data.sprites.other?.['official-artwork']?.front_default || null;
-      const stats: BaseStats = {
-        HP: data.stats.find((s) => s.stat.name === "hp")?.base_stat ?? 0,
-        ATK: data.stats.find((s) => s.stat.name === "attack")?.base_stat ?? 0,
-        DEF: data.stats.find((s) => s.stat.name === "defense")?.base_stat ?? 0,
-        "SP.ATK": data.stats.find((s) => s.stat.name === "special-attack")?.base_stat ?? 0,
-        "SP.DEF": data.stats.find((s) => s.stat.name === "special-defense")?.base_stat ?? 0,
-        SPE: data.stats.find((s) => s.stat.name === "speed")?.base_stat ?? 0,
-      };
-      const learnableMoves: string[] = Array.isArray(data.moves)
-        ? Array.from(new Set(data.moves.map((mv) => mv?.move?.name).filter(Boolean)))
-        : [];
-      const learnMethods = buildLearnMethodsFromApi(data.moves);
-      if (!isCurrent()) return;
-      updateSlot(idx, { name: formatForDisplay(data.name), types, sprite, stats, abilities: null, hiddenAbility: null, learnableMoves, learnMethods });
-    } catch {
-      if (isCurrent()) showToast("Pokémon no encontrado: " + name);
-    }
-  };
-
-  // También `function` y no `const`: se la llama desde varios sitios de más
-  // arriba (el efecto que completa los nombres ES, selectMoveSuggestion) y
-  // solo así el binding existe en todo el cuerpo del componente.
-  async function fetchMove(moveName: string, slotIdx: number, moveIdx: number) {
-    if (!moveName) return;
-    const isCurrent = requests.begin(`move:${slotIdx}:${moveIdx}`);
-    // Skip API fetch for fake moves or Hidden Power (no real data needed)
-    const isHiddenPower = /hidden.?power|poder.?oculto/i.test(moveName);
-    if (isHiddenPower) {
-      updateMove(slotIdx, moveIdx, { name: moveName, category: "Special", type: "normal" });
-      return;
-    }
-
-    // ── Pokémon Z: buscar en el JSON de movimientos ──────────────────────────
-    if (catalog) {
-      let zMoves: MoveZ[];
-      try {
-        zMoves = await catalog.moves();
-        if (!isCurrent()) return;
-      } catch {
-        if (isCurrent()) showToast(lang === "es" ? "No se pudieron cargar los movimientos. Reintenta la selección." : "Could not load moves. Try selecting again.");
-        return;
-      }
-      const needle = moveName.toLowerCase().trim();
-      const zMove = zMoves.find(
-        (m) =>
-          m.internalName?.toLowerCase() === needle ||
-          m.name?.toLowerCase() === needle ||
-          // también buscar por slug estilo API (guiones → sin espacios)
-          m.internalName?.toLowerCase().replace(/_/g, "") === needle.replace(/[-\s]/g, "")
-      );
-      if (zMove) {
-        const category: Move["category"] =
-          zMove.category === "Special" ? "Special" :
-          zMove.category === "Status"  ? "Status"  : "Physical";
-        updateMove(slotIdx, moveIdx, {
-          type: zMove.type ?? null,
-          category,
-          name: zMove.name,       // nombre en español del juego Z
-          nameEs: zMove.name,
-          descriptionEs: zMove.descriptionEs ?? null,
-          descriptionEn: zMove.descriptionEn ?? null,
-          power: zMove.power ?? null,
-          accuracy: zMove.accuracy ?? null,
-          pp: zMove.pp ?? null,
-        });
-        return;
-      }
-      // Si no está en el JSON Z, cae al fetch normal de la API
-    }
-
-    // ── Estándar: PokéAPI ────────────────────────────────────────────────────
-    try {
-      const apiName = formatForAPI(moveName);
-      const r = await fetch(`https://pokeapi.co/api/v2/move/${apiName}`);
-      if (!r.ok) throw new Error("move not found");
-      const data = (await r.json()) as PokeApiMove;
-      const mType = data.type.name;
-      const category = data.damage_class?.name?.toLowerCase() === "status" ? "Status" : data.damage_class?.name?.toLowerCase() === "special" ? "Special" : "Physical";
-      // Try to get Spanish name, fallback to formatted English
-      const esName = data.names?.find((n) => n.language.name === "es")?.name ?? null;
-      const enName = formatForDisplay(data.name);
-      // Descripción ("flavor text"): tomamos la entrada más reciente disponible
-      // para cada idioma (el array trae una por versión de juego).
-      const flavorEntries: NonNullable<PokeApiMove["flavor_text_entries"]> =
-        Array.isArray(data.flavor_text_entries) ? data.flavor_text_entries : [];
-      const cleanFlavor = (txt: string) => txt.replace(/[\n\f\r]+/g, " ").replace(/\s+/g, " ").trim();
-      const descEs = [...flavorEntries].reverse().find((f) => f.language?.name === "es")?.flavor_text;
-      const descEn = [...flavorEntries].reverse().find((f) => f.language?.name === "en")?.flavor_text;
-      // Store both so we can switch language without re-fetching
-      if (!isCurrent()) return;
-      updateMove(slotIdx, moveIdx, {
-        type: mType,
-        category,
-        name: enName,
-        nameEs: esName ?? enName,
-        descriptionEs: descEs ? cleanFlavor(descEs) : null,
-        descriptionEn: descEn ? cleanFlavor(descEn) : null,
-        power: typeof data.power === "number" ? data.power : null,
-        accuracy: typeof data.accuracy === "number" ? data.accuracy : null,
-        pp: typeof data.pp === "number" ? data.pp : null,
-      });
-    } catch {
-      // ignore, leave type null
-    }
-  }
-
-  // Elegir un movimiento de la lista de sugerencias: cierra el desplegable de
-  // ese hueco, lo escribe en el equipo y pide sus datos. Se pasa a
-  // useMoveFilter allá arriba (ver la nota de por qué es `function`).
-  function selectMoveSuggestion(slotIdx: number, moveIdx: number, name: string) {
-    // Clear the draft (back to display mode)
-    setMoveInputDraft((prev) =>
-      prev.map((s, si) => si === slotIdx ? s.map((d, mi) => mi === moveIdx ? null : d) : s)
-    );
-    setMoveResults((prev) =>
-      prev.map((s, si) => si === slotIdx ? s.map((l, mi) => mi === moveIdx ? [] : l) : s)
-    );
-    setMoveOpen((prev) =>
-      prev.map((s, si) => si === slotIdx ? s.map((o, mi) => mi === moveIdx ? false : o) : s)
-    );
-    setMoveSelectedIdx((prev) =>
-      prev.map((s, si) => si === slotIdx ? s.map((sel, mi) => mi === moveIdx ? -1 : sel) : s)
-    );
-    updateMove(slotIdx, moveIdx, { name });
-    fetchMove(name, slotIdx, moveIdx);
-  }
 
   // ─── Análisis del equipo por tipos ──────────────────────────────────────
   // Debilidades y resistencias compartidas, cobertura ofensiva, qué tipo
@@ -1083,7 +338,6 @@ export default function TeamBuilder() {
   // encapsulado dentro de RecommendationsPanel.
   const { recFilterAbility, setRecFilterAbility } = ability;
 
-
   // Lista para el modal "estilo movimientos": nombre + descripción de cada
   // habilidad de Pokémon Z. Solo tiene sentido en esa pokédex porque es la
   // única con descripciones locales precargadas.
@@ -1108,7 +362,6 @@ export default function TeamBuilder() {
     if (!entry) return "";
     return (lang === "es" ? entry.descriptionEs : entry.descriptionEn) || (lang === "es" ? entry.descriptionEn : entry.descriptionEs) || "";
   }, [abilitiesStandardBySlug, lang]);
-
 
   // ─── Motor de recomendaciones (panel "Pokémon recomendados") ───────────
   const rec = useRecommendations(
@@ -1145,26 +398,6 @@ export default function TeamBuilder() {
     });
   }, [setRecFilterSortStat, setRecFilterMinStats]);
 
-  const selectPokemonSuggestion = (idx: number, name: string) => {
-    setPokemonSearch((prev) => prev.map((value, i) => (i === idx ? "" : value)));
-    setPokemonInputDraft((prev) => prev.map((value, i) => (i === idx ? null : value)));
-    setPokemonResults((prev) => prev.map((list, i) => (i === idx ? [] : list)));
-    setPokemonOpen((prev) => prev.map((open, i) => (i === idx ? false : open)));
-    setPokemonSelectedIdx((prev) => prev.map((sel, i) => (i === idx ? -1 : sel)));
-    // `name` puede venir codificado como "Label#id" (formas/megas Z). Guardamos
-    // el label limpio de inmediato para evitar parpadeo; fetchPokemon resuelve
-    // la forma exacta por id y confirma el nombre final al terminar.
-    const hashIdx = name.lastIndexOf("#");
-    const displayLabel = hashIdx >= 0 ? name.slice(0, hashIdx) : name;
-    // Limpiamos el sprite y su transform de inmediato: si no lo hacemos, el
-    // sprite del Pokémon ANTERIOR se queda visible mientras fetchPokemon (que
-    // es async) trae el nuevo, dando la sensación de que "el cambio de imagen
-    // se mantiene un poco". Con esto se ve la Pokéball de placeholder en su
-    // lugar hasta que el sprite nuevo esté listo.
-    updateSlot(idx, { name: displayLabel, isFake: false, sprite: null, spriteTransform: null });
-    fetchPokemon(name, idx);
-  };
-
   // Agrega un candidato de "Pokémon recomendados" directo al primer slot
   // vacío del equipo (si hay lugar). Reutiliza el mismo pipeline de fetch
   // que usa el buscador normal (selectPokemonSuggestion → fetchPokemon),
@@ -1191,24 +424,10 @@ export default function TeamBuilder() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [team, lang, activePokedex, pokemonZData, showToast, setRecDiscarded]);
 
-
-  // Priorizar la carga de sprites de los candidatos visibles actualmente
-  useEffect(() => {
-    if (!catalogRules || pokemonZData.length === 0) return;
-    let cancelled = false;
-    const priorityEntries = pokemonRecommendations.map(({ candidate }) => candidate);
-    if (priorityEntries.length === 0) return;
-    Promise.all(priorityEntries.map(async (c) => {
-      const key = `${activePokedex}:${c.id}`;
-      if (zSpritesCache[key]) return;
-      const url = c.sprite;
-      if (!url) return;
-      const cropped = await cropFirstFrame(url);
-      if (!cancelled) setZSpritesCache((prev) => ({ ...prev, [key]: cropped }));
-    }));
-    return () => { cancelled = true; };
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activePokedex, pokemonRecommendations]);
+  const {
+    zSpritesCache, zSpriteNaturalSizes, zSpritesTrimmed,
+    setZSpriteNaturalSizes, setZSpritesTrimmed,
+  } = useRecommendationSprites(activePokedex, Boolean(catalogRules && pokemonZData.length), pokemonRecommendations);
 
   // ─── Lectura de alto nivel del equipo ───────────────────────────────────
   // Balance de stats, reparto de roles, dashboard, desglose por tipo, resumen
@@ -1229,14 +448,6 @@ export default function TeamBuilder() {
     }),
     [lang, t, tn, isAdvanced, activePokedex, allTypes]
   );
-
-  const slotSearchValue = {
-      pokemonInputDraft, setPokemonInputDraft, pokemonSearch, setPokemonSearch,
-      pokemonResults, pokemonOpen, setPokemonOpen, pokemonSelectedIdx, setPokemonSelectedIdx,
-      fetchPokemon, selectPokemonSuggestion,
-      moveInputDraft, setMoveInputDraft, moveResults, moveOpen, setMoveOpen,
-      moveSelectedIdx, setMoveSelectedIdx, updateMove, fetchMove, selectMoveSuggestion,
-  };
 
   return (
     <BuilderChromeProvider value={chromeValue}>
@@ -1266,12 +477,10 @@ export default function TeamBuilder() {
       <BuilderHeader
         lang={lang}
         onLangChange={setLang}
-        FlagES={FlagES}
-        FlagGB={FlagGB}
         t={t}
         activePokedex={activePokedex}
         onSwitchPokedex={(id) => {
-          requests.invalidateAll();
+          cancelPending();
           setActivePokedex(id);
           setPokedexDropdownOpen(false);
           setRecFilterMoves([]);
@@ -1289,7 +498,7 @@ export default function TeamBuilder() {
         teamScore={teamScore}
         getStatColor={getStatColor}
       />
-      {activePokedex === "pokemon-z" && <PartidaZ />}
+      {activePokedex === "pokemon-z" && partidaZ}
       {catalog && (catalogData.failed || catalogData.loading) && (
         <div role="status" className="my-3 rounded-xl border border-amber-500/40 bg-slate-950 p-3 text-sm text-amber-200">
           {catalogData.loading ? (lang === "es" ? `Cargando datos de ${activeGame.label}…` : `Loading ${activeGame.label} data…`) :
@@ -1408,7 +617,7 @@ export default function TeamBuilder() {
       />
       </div>
       )}
-      
+
       {showPlantillas && (
       <SavedTeamsModal
         show={showPlantillas}
@@ -1417,8 +626,7 @@ export default function TeamBuilder() {
         team={team}
         onImportTeam={(imported) => {
           setTeam(imported);
-          setPokemonInputDraft(Array.from({ length: 6 }, () => null));
-          setPokemonSearch(Array.from({ length: 6 }, () => ""));
+          clearDrafts();
         }}
         savedTeams={savedTeams}
         maxPlantillas={MAX_PLANTILLAS}

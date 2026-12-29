@@ -43,6 +43,8 @@ export type BaseStatsInput = {
 // Resultado del análisis de tipos calculado por useTeamAnalysis.
 // Necesario acá porque useRecommendations.ts lo recibe como parámetro tipado.
 export type TeamAnalysis = {
+  perfil: TeamDefenseProfile;
+  pokemonZ: boolean;
   weaknesses: Record<string, number>;
   strengths: Record<string, number>;
   weakMemberIdx: Record<string, number[]>;

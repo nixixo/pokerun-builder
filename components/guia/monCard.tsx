@@ -27,7 +27,7 @@ import { CategoriaBadge, NaturalezaLine } from "./monBadges";
 import { HoverDescription } from "./hoverDescription";
 import { StatsHover } from "./statsHover";
 import { moveTypeChipStyle, typeEsChipStyle } from "./typeColors";
-import { useAbilityDescriptions } from "./useAbilityDescriptions";
+import { useAbilityDescriptions } from "@/components/shared/combate/useAbilityDescriptions";
 import { useItemSprites } from "./useItemSprites";
 import { useMoveTypes } from "./useMoveTypes";
 import { useSpeciesData } from "./useSpeciesData";

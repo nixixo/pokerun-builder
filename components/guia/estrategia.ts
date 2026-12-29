@@ -1,6 +1,7 @@
 import type { BaseStats } from "../team-builder/types";
-import { getEffectiveness, type PokeType } from "./typeChart";
-import { conversion, canon, rasgos, limites, inmunidad, bayas, gemas, avisos } from "./efectos";
+import { resolverDefensa } from "@/components/shared/combate/defensa";
+import { type PokeType } from "@/components/shared/combate/typeChart";
+import { conversion, canon, rasgos, limites, inmunidad, bayas, gemas, avisos } from "@/components/shared/combate/efectos";
 
 export type Ataque = { codigo?: string; infalible?: boolean; nombre: string; tipo: PokeType; potencia: number; especial: boolean; precision: number };
 export type Combatiente = {
@@ -114,20 +115,11 @@ export function estimar(a:Combatiente,d:Combatiente,m:Ataque,inverso:boolean,ent
   const terreno=campo(a,d);
   const efectos:string[]=[];
   if (clima!=="normal") efectos.push("Clima · "+clima);
-  let tipos=d.tipos;
-  if (ha==="intrepido" && (tipo==="normal" || tipo==="fighting")) tipos=tipos.filter(t=>t!=="ghost");
-  if (defensa==="bola ferrea" && tipo==="ground") tipos=tipos.filter(t=>t!=="flying");
-  let efectividad=getEffectiveness(tipo,tipos,inverso);
-  const absorbe=inmunidad[activo]===tipo && !(tipo==="ground" && defensa==="bola ferrea");
-  if (absorbe || (activo==="antibalas" && datos.includes("n")) || (activo==="insonorizar" && datos.includes("k"))
-    || (activo==="superguarda" && efectividad<=1)) {
-    efectividad=0;
-    efectos.push(d.habilidad+" · inmunidad");
-  }
-  if (tipo==="ground" && defensa==="globo helio") {
-    efectividad=0;
-    efectos.push("Globo Helio · inmunidad mientras siga intacto");
-  }
+  const respuesta = resolverDefensa(tipo, { tipos: d.tipos, habilidad: hd, objeto: defensa },
+    { inverso, atacante: ha, rasgos: datos });
+  const { efectividad, absorbe } = respuesta;
+  if (respuesta.inmune) efectos.push(d.habilidad+" · inmunidad");
+  if (respuesta.globo) efectos.push("Globo Helio · inmunidad mientras siga intacto");
   let factor=efectividad;
   let ataque=stat(a,fisico?"ATK":"SP.ATK"), resiste=stat(d,fisico?"DEF":"SP.DEF");
   function mult(origen:string,valor:number,parte:"daño"|"ataque"|"defensa"="daño") {
@@ -196,10 +188,9 @@ export function estimar(a:Combatiente,d:Combatiente,m:Ataque,inverso:boolean,ent
   if (ha==="poder arena" && clima==="arena" && ["ground","rock","steel"].includes(tipo)) mult(a.habilidad,1.3);
   if (["sol","lluvia"].includes(clima) && ["fire","water"].includes(tipo)) mult("Clima",(clima==="sol")===(tipo==="fire")?1.5:.5);
   if (clima==="arena" && d.tipos.includes("rock") && m.especial) mult("Arena",1.5,"defensa");
-  if ((activo==="sebo" && ["fire","ice"].includes(tipo)) || (activo==="compensacion" && vida===100)
-    || (activo==="pelaje recio" && fisico) || (["ignifugo","pompa"].includes(activo) && tipo==="fire")) mult(d.habilidad,.5);
-  if (activo==="piel seca" && tipo==="fire") mult(d.habilidad,1.25);
-  if (activo==="peluche" && (tipo==="fire" || datos.includes("a"))) mult(d.habilidad,tipo==="fire"?2:.5);
+  if (respuesta.factor !== 1) mult(d.habilidad, respuesta.factor);
+  if ((activo==="compensacion" && vida===100) || (activo==="pelaje recio" && fisico)
+    || (activo==="peluche" && tipo!=="fire" && datos.includes("a"))) mult(d.habilidad,.5);
   if (["filtro","roca solida"].includes(activo) && efectividad>1) mult(d.habilidad,.75);
   if (item===(fisico?"cinta fuerte":"gafas especiales")) mult(a.objeto,1.1);
   if (item===(fisico?"cinta eleccion":"gafas eleccion")) mult(a.objeto,1.5,"ataque");
@@ -218,7 +209,7 @@ export function estimar(a:Combatiente,d:Combatiente,m:Ataque,inverso:boolean,ent
   // En la versión 2.19 la comprobación real es pbIsSpecial?, aunque la ficha dice Defensa.
   if (defensa==="coraza asalto" && m.especial) mult("Coraza Asalto (especial en v2.19)",1.4,"defensa");
   if (defensa==="bola ferrea" && fisico) mult(d.objeto,1.25,"defensa");
-  if (bayas[defensa]===tipo && (efectividad>1 || tipo==="normal") && ha!=="nerviosismo") mult(d.objeto+" (se consume)",.5);
+  if (respuesta.baya) mult(d.objeto+" (se consume)",.5);
   if (ha==="nerviosismo" && defensa.startsWith("baya ")) efectos.push("Nerviosismo · impide consumir la baya");
   let precision=m.precision;
   if (!m.infalible) {

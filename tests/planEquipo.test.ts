@@ -1,6 +1,7 @@
 import {test} from "node:test";
 import {equal,ok} from "node:assert/strict";
-import {defensa,perfil,optimizar,balance} from "../components/guia/planEquipo";
+import { defensa } from "../components/shared/combate/equipo";
+import {perfil,optimizar,balance} from "../components/guia/planEquipo";
 import type {Slot} from "../components/team-builder/types";
 const mon={name:"Prueba",types:["electric"],moves:[],abilities:["Levitación"]} as unknown as Slot;
 test("el análisis Z distingue los efectos defensivos de habilidad y objeto",()=>{

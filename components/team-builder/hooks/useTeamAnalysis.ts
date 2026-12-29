@@ -1,3 +1,5 @@
+import { perfilDefensivo } from "@/components/shared/combate/perfilDefensivo";
+import { computeDefensiveProfile } from "../utils/defensiveCalculations";
 // components/team-builder/hooks/useTeamAnalysis.ts
 //
 // Todo lo que el Builder deduce del equipo por tipos y, en Pokémon Z, equipamiento: debilidades y
@@ -9,11 +11,16 @@
 // vistazo de qué depende cada cálculo, y deja de estar mezclado con el estado
 // de la interfaz.
 
-import { defensa, tipoOfensivo } from "../../guia/planEquipo";
-import type { PokeType } from "../../guia/typeChart";
+import { defensa, tipoMovimientoZ } from "@/components/shared/combate/equipo";
+import type { PokeType } from "@/components/shared/combate/typeChart";
 import { useMemo } from "react";
 import type { Slot } from "../types";
 import type { DamageRelations } from "../data/staticPokeData";
+
+function porTipos(types: string[], relations: Record<string, DamageRelations>) {
+  const perfil = computeDefensiveProfile(types, relations);
+  return (tipo: string) => perfil[tipo];
+}
 
 export function useTeamAnalysis(
   team: Slot[],
@@ -24,57 +31,23 @@ export function useTeamAnalysis(
 ) {
   // Analysis: weaknesses & strengths
   const analysis = useMemo(() => {
-    const attackingTypes = Object.keys(typeRelations);
-    const weaknessesCount: Record<string, number> = {};
-    const strengthsCount: Record<string, number> = {};
-    // Conteo aparte de inmunidades (mult === 0): NO se mezcla con
-    // strengthsCount (que sigue significando específicamente "resiste 0.5x",
-    // usado tal cual en el desglose de TeamAnalysisPanel y en "quién conviene
-    // reemplazar"). Se agrega solo para que el Dashboard pueda calcular la
-    // cobertura defensiva incluyendo inmunidades, como promete su tooltip.
-    const immunesCount: Record<string, number> = {};
-    // Por cada tipo atacante, qué índices del equipo (0-5) son débiles/resisten.
-    // Esto permite detectar, para un miembro dado, si es EL ÚNICO que cubre
-    // algo (crítico, no reemplazable) o si su cobertura es redundante
-    // (ya la aporta otro miembro también) — base del sistema de "quién
-    // conviene reemplazar".
-    const weakMemberIdx: Record<string, number[]> = {};
-    const resistMemberIdx: Record<string, number[]> = {};
-
-    if (!attackingTypes.length) return { weaknesses: weaknessesCount, strengths: strengthsCount, immunes: immunesCount, weakMemberIdx, resistMemberIdx };
-
-    // For each attacking type, compute how many Pokémon are >=2 multiplier (weak) or <=0.5 (resistant)
-    attackingTypes.forEach((atk) => {
-      const rel = typeRelations[atk];
-      if (!rel) return;
-      const doubleTo = new Set(rel.double_damage_to.map((t) => t.name));
-      const halfTo = new Set(rel.half_damage_to.map((t) => t.name));
-      const noTo = new Set(rel.no_damage_to.map((t) => t.name));
-
-      let weak = 0;
-      let resist = 0;
-      let immune = 0;
-      team.forEach((poke, idx) => {
-        const pokeTypes = poke.types.filter(Boolean);
-        if (!pokeTypes.length) return;
-        let mult = 1;
-        pokeTypes.forEach((def) => {
-          if (noTo.has(def)) mult *= 0;
-          else if (doubleTo.has(def)) mult *= 2;
-          else if (halfTo.has(def)) mult *= 0.5;
-        });
-        if (pokemonZ) mult = defensa(poke, atk as PokeType);
-        if (mult > 1) { weak++; (weakMemberIdx[atk] ??= []).push(idx); }
-        if (mult <= 0.5 && mult > 0) { resist++; (resistMemberIdx[atk] ??= []).push(idx); }
-        if (mult === 0) immune++;
-      });
-
-      if (weak > 0) weaknessesCount[atk] = weak;
-      if (resist > 0) strengthsCount[atk] = resist;
-      if (immune > 0) immunesCount[atk] = immune;
+    const datos = team.map(poke => {
+      if (!poke.types.some(Boolean)) return null;
+      return pokemonZ ? (t: string) => defensa(poke, t as PokeType)
+        : porTipos(poke.types, typeRelations);
     });
-
-    return { weaknesses: weaknessesCount, strengths: strengthsCount, immunes: immunesCount, weakMemberIdx, resistMemberIdx };
+    const { perfil, respuestas, weakMemberIdx, resistMemberIdx } = perfilDefensivo(
+      datos, Object.keys(typeRelations), (calcular, tipo) => calcular?.(tipo) ?? null
+    );
+    function contar(campo: "weak" | "resist" | "immune") {
+      return Object.fromEntries(Object.entries(perfil)
+        .filter(([, p]) => p[campo] > 0).map(([tipo, p]) => [tipo, p[campo]]));
+    }
+    return {
+      perfil, respuestas, pokemonZ,
+      weaknesses: contar("weak"), strengths: contar("resist"), immunes: contar("immune"),
+      weakMemberIdx, resistMemberIdx,
+    };
   }, [team, typeRelations, pokemonZ]);
 
   // ─── Tipos recomendados para agregar (sección "Tipos") ────────────────────
@@ -119,7 +92,7 @@ export function useTeamAnalysis(
         let resistBonus = 0;
         attackingTypes.forEach((t) => {
           if (!candidateResists.has(t)) return;
-          const existingResistCount = currentResist[t] ?? 0;
+          const existingResistCount = (currentResist[t] ?? 0) + (analysis.immunes[t] ?? 0);
           if (existingResistCount <= 1) {
             addsResistTypes.push(t);
             resistBonus += existingResistCount === 0 ? 3 : 1.5;
@@ -164,9 +137,9 @@ export function useTeamAnalysis(
         if (!m.name || m.category === "Status") return;
         // For Hidden Power, use the chosen hiddenPowerType; otherwise use m.type
         const isHP = /hidden.?power|poder.?oculto/i.test(m.name);
-        const effectiveType = isHP ? (m.hiddenPowerType ?? null) : m.type;
+        const effectiveType = pokemonZ ? tipoMovimientoZ(slot, m) : isHP ? m.hiddenPowerType : m.type;
         if (!effectiveType) return;
-        const rel = typeRelations[pokemonZ ? tipoOfensivo(slot,effectiveType as PokeType) : effectiveType];
+        const rel = typeRelations[effectiveType];
         if (!rel) return;
         rel.double_damage_to.forEach((d) => (canHitSupereffective[d.name]++));
         rel.half_damage_to.forEach((d) => (canHitReduced[d.name]++));
@@ -211,7 +184,7 @@ export function useTeamAnalysis(
       (s) => s.name.trim() !== "" && s.types.filter(Boolean).length > 0
     ).length;
     if (filledSlotsCount < 3) return [];
-    const { weakMemberIdx, resistMemberIdx, weaknesses: teamWeaknesses } = analysis;
+    const { weakMemberIdx, respuestas, weaknesses: teamWeaknesses } = analysis;
 
     return team
       .map((slot, idx) => ({ slot, idx }))
@@ -221,7 +194,7 @@ export function useTeamAnalysis(
         const redundantResistTypes: string[] = [];
         const dragWeaknessTypes: string[] = [];
 
-        Object.entries(resistMemberIdx).forEach(([atkType, members]) => {
+        Object.entries(respuestas).forEach(([atkType, members]) => {
           if (!members.includes(idx)) return;
           if (members.length === 1) uniqueResistTypes.push(atkType);
           else redundantResistTypes.push(atkType);
@@ -341,7 +314,7 @@ export function useTeamAnalysis(
       slot.moves.forEach((m) => {
         if (!m.name || m.category === "Status") return;
         const isHP = /hidden.?power|poder.?oculto/i.test(m.name);
-        const effectiveType = isHP ? (m.hiddenPowerType ?? null) : m.type;
+        const effectiveType = pokemonZ ? tipoMovimientoZ(slot, m) : isHP ? m.hiddenPowerType : m.type;
         if (!effectiveType) return;
         countByType[effectiveType] = (countByType[effectiveType] ?? 0) + 1;
         const names = (byType[effectiveType] ??= []);
@@ -353,7 +326,7 @@ export function useTeamAnalysis(
       .filter(([, count]) => count >= 3)
       .sort((a, b) => b[1] - a[1])
       .map(([atkType, count]) => ({ atkType, count, pokemonNames: byType[atkType] }));
-  }, [team]);
+  }, [team, pokemonZ]);
 
   // Debilidades compartidas del equipo (fusiona lo que antes estaban eran dos
   // cosas separadas: el resumen "debilidad más compartida" acá en Tipos, y la

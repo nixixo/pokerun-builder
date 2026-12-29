@@ -16,6 +16,65 @@
   `scripts/guia-identities.mjs` preserva IDs durante la regeneración y valida
   que no se publiquen identificadores ausentes o duplicados.
 
+## Cómo se conectan la guía y el builder
+
+La ruta [app/page.tsx](../app/page.tsx) entrega el panel de partida al builder.
+El builder decide si lo muestra según la Pokédex activa. ESLint impide que
+`team-builder/` y `shared/` importen módulos de `guia/`. Así se puede cambiar
+la guía sin añadir una dependencia inversa al editor estándar.
+
+| Si cambia… | Editar primero |
+| --- | --- |
+| El esquema del equipo activo o sus claves por juego | [useActiveTeam](../components/team-builder/hooks/useTeamStorage.ts) y [validation](../components/team-builder/utils/validation.ts) |
+| La consulta o conversión de movimientos | [moveData](../components/team-builder/data/moveData.ts) |
+| La última visita, la dificultad o las capturas de Pokémon Z | [usePartidaZ](../components/guia/usePartidaZ.ts) |
+| La identificación de capturas repetidas o los intercambios | [banquillo](../components/guia/banquillo.ts) |
+| Una habilidad defensiva, inmunidad o baya por tipo | [resolverDefensa](../components/shared/combate/defensa.ts) |
+| El recuento de debilidades, resistencias e inmunidades | [perfilDefensivo](../components/shared/combate/perfilDefensivo.ts) |
+| Los efectos que requieren PS, turno, clima o categoría del golpe | [estrategia](../components/guia/estrategia.ts) |
+| La presentación del equipo frente al rival | [EquipoContraRival](../components/guia/EquipoContraRival.tsx) |
+
+### Qué comparten los análisis
+
+El perfil defensivo recibe una función que calcula el multiplicador de cada
+integrante. La Pokédex estándar usa sus relaciones de tipos. Pokémon Z resuelve
+también las habilidades y los objetos conocidos. Un puesto vacío se omite y
+una inmunidad cuenta por separado de una resistencia.
+
+En Pokémon Z se distinguen la efectividad y el daño relativo. Una baya puede
+reducir a la mitad un golpe supereficaz sin quitarle esa clasificación. El
+simulador usa los factores por separado para explicar su origen y evitar
+aplicarlos dos veces. Las recomendaciones de ventaja inmediata requieren
+un multiplicador recibido de al menos ×2. El banquillo explica si una baya
+amortigua el primer golpe.
+
+El ranking del builder recibe el perfil ya calculado por `useTeamAnalysis`.
+Las capturas y el planificador usan la habilidad elegida o la única disponible.
+Si hay varias y ninguna está elegida, no se asigna una al azar. `useBanquillo`
+vincula las fichas de la partida con el equipo y las reservas por zona o índice.
+Los movimientos de Pokémon Z se normalizan mediante `tipoMovimientoZ`.
+
+El resumen de la guía estima amenazas a partir de los tipos propios del rival.
+Conserva las habilidades de los atacantes de cada tipo para detectar casos
+como Rompemoldes frente a Levitación. El planificador usa movimientos conocidos
+y el simulador añade condiciones específicas del golpe y del turno. Por eso
+una ventaja general puede cambiar al evaluar un ataque concreto.
+
+[Pruebas de coherencia](../tests/coherenciaZ.test.ts) cubre ambos sentidos
+del enfrentamiento y las excepciones de habilidad y objeto.
+
+Para ampliar una regla, cubrir el caso activo y su excepción en
+[las pruebas de integración](../tests/arquitectura.test.ts) y comprobar los
+efectos de combate en [efectos.test.ts](../tests/efectos.test.ts).
+
+## Dónde modificar cada pantalla
+
+- **Guía.** `Guia.tsx` coordina las vistas. `useNavegacionGuia` conserva la visita y los filtros al alternar entre lista y mapa. `PanelZonas` y `FilasZona` muestran los resultados de `filtrosZona`. Las acciones de captura viven en `useCapturasGuia`.
+- **Builder.** `useTeamEditor` gestiona los puestos y la edición del equipo. `useSlotSearch` controla la búsqueda y `slotSuggestions` filtra y ordena los resultados. `pokemonData` adapta las respuestas de PokéAPI.
+- **Combate importante.** `nextImportantBattle.tsx` coordina las pestañas. Los paneles de equipo, banquillo y capturas calculan sus recomendaciones cuando se abre la pestaña correspondiente.
+
+Para verificar cambios en las sugerencias, consulta `tests/buscadoresEquipo.test.ts`. Las pruebas de `tests/e2e` cubren la navegación móvil, la planificación del equipo y las pestañas de combate.
+
 ## Convenciones para cambios nuevos
 
 Componentes nuevos en PascalCase, hooks con prefijo `use`, utilidades en

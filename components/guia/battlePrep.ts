@@ -11,14 +11,15 @@
 // de cada función, pero se cuenta y se expone en el resultado para que
 // la UI pueda avisar "cobertura parcial: faltan datos de X, Y".
 
-import { computeTeamDefenseProfile } from "../team-builder/utils/defensiveCalculations";
+import { perfilDefensivo } from "../shared/combate/perfilDefensivo";
+import { resolverDefensa, riesgoPorTipo, ventaja, type Amenaza, type Defensa } from "../shared/combate/defensa";
 import { claveEspacios } from "@/components/shared/normalizar";
 import { objetosDisponiblesAntesDe } from "./objetosEvolutivosDisponibles";
 import type { Zone } from "./types";
-import type { PokeType } from "./typeChart";
-import { ALL_TYPES, getEffectiveness } from "./typeChart";
+import type { PokeType } from "@/components/shared/combate/typeChart";
+import { ALL_TYPES } from "@/components/shared/combate/typeChart";
 import { reglasDeCombate } from "./reglasCombate";
-import { TYPE_RELATIONS } from "./typeRelations";
+
 import type { PasoEvolucion } from "./useEvolutions";
 import type { SpeciesInfo } from "./useSpeciesData";
 import type { Starter } from "./useStarterChoice";
@@ -73,11 +74,11 @@ export function findPreviousImportantBattle(zones: Zone[], activeIndex: number) 
 export type RivalAnalysis = {
   sharedWeaknesses: { type: PokeType; count: number }[];
   weakestStats: { key: StatKey; label: string; avg: number }[]; // las 2 más flojas, ascendente
-  ace: { name: string; level: number; types: PokeType[] } | null;
+  ace: { name: string; level: number; types: PokeType[]; habilidad: string; objeto: string } | null;
   aceWeaknesses: PokeType[];
   // Con qué pega el rival: sus tipos, con cuántos miembros los llevan. Es lo
   // que decide si un candidato, por potente que sea, va a durar dos turnos.
-  attackTypes: { type: PokeType; count: number }[];
+  attackTypes: Amenaza[];
   /** Suma de stats media del equipo rival. 0 si no hay stats de nadie. */
   bstMedio: number;
   /**
@@ -119,7 +120,7 @@ export function analyzeRivalTeam(
   // saber qué habilidad lleva CADA miembro (ver `multiplicadorPorHabilidad`).
   const matchedConMon: { info: SpeciesInfo; mon: Trainer["equipo"][number] }[] = [];
   for (const m of equipoFijo) {
-    const info = getSpeciesInfo(m.especie, { spriteBase: m.spriteBase });
+    const info = getSpeciesInfo(m.especie, m);
     if (info) {
       matched.push(info);
       matchedConMon.push({ info, mon: m });
@@ -130,8 +131,8 @@ export function analyzeRivalTeam(
   const weaknessCounts: Partial<Record<PokeType, number>> = {};
   for (const atk of ALL_TYPES) {
     let count = 0;
-    for (const info of matched) {
-      if (getEffectiveness(atk, info.types, inverso) >= 2) count++;
+    for (const { info, mon } of matchedConMon) {
+      if (ventaja(atk, { tipos: info.types, habilidad: mon.habilidad || info.habilidad, objeto: mon.objeto }, inverso)) count++;
     }
     if (count >= 2) weaknessCounts[atk] = count;
   }
@@ -174,20 +175,21 @@ export function analyzeRivalTeam(
     },
     null
   );
-  const aceInfo = aceMember ? getSpeciesInfo(aceMember.member.especie) : null;
-  const ace = aceMember && aceInfo ? { name: aceMember.member.especie, level: aceMember.level, types: aceInfo.types } : null;
-  const aceWeaknesses = ace ? ALL_TYPES.filter((atk) => getEffectiveness(atk, ace.types, inverso) >= 2) : [];
+  const aceInfo = aceMember ? getSpeciesInfo(aceMember.member.especie, aceMember.member) : null;
+  const ace = aceMember && aceInfo ? { name: aceMember.member.especie, level: aceMember.level, types: aceInfo.types,
+    habilidad: aceMember.member.habilidad || aceInfo.habilidad || "", objeto: aceMember.member.objeto } : null;
+  const aceWeaknesses = ace ? ALL_TYPES.filter((atk) => ventaja(atk, { ...ace, tipos: ace.types }, inverso)) : [];
 
   // Con qué ataca el rival. Se toman sus TIPOS y no sus movimientos a
   // propósito: los movimientos de cobertura son medio equipo y darían por
   // amenazado casi cualquier candidato, mientras que el STAB es lo que de
   // verdad pega fuerte y lo que uno mira al elegir con quién plantarse.
-  const attackCounts: Partial<Record<PokeType, number>> = {};
-  for (const info of matched) {
-    for (const t of info.types) attackCounts[t] = (attackCounts[t] ?? 0) + 1;
+  const fuentes = new Map<PokeType, string[]>();
+  for (const { info, mon } of matchedConMon) {
+    for (const t of info.types) fuentes.set(t, [...(fuentes.get(t) ?? []), mon.habilidad || info.habilidad || ""]);
   }
-  const attackTypes = Object.entries(attackCounts)
-    .map(([type, count]) => ({ type: type as PokeType, count: count as number }))
+  const attackTypes = [...fuentes]
+    .map(([type, atacantes]) => ({ type, count: atacantes.length, atacantes }))
     .sort((a, b) => b.count - a.count);
 
   // Con cuánta stat viene el rival. Es la vara para decidir si un candidato es
@@ -407,12 +409,12 @@ export function buildCaptureCandidates(
   // Tipos con los que pega el rival, para descontar a quien vaya a comerse un
   // x2. Sin esto solo se premia atacar bien, y se acaba recomendando algo que
   // cae de un golpe.
-  rivalAttackTypes: { type: PokeType; count: number }[] = [],
+  rivalAttackTypes: Amenaza[] = [],
   // Los tipos de TU equipo del Builder, si lo hay. Con ellos la lista deja de
   // recomendar en el vacío: entre dos candidatos igual de buenos contra el
   // rival, sube el que además tapa un agujero que hoy nadie cubre. Vacío =
   // exactamente el comportamiento de antes.
-  equipoTipos: string[][] = [],
+  equipo: Defensa[] = [],
   // Suma de stats media del rival. Es la vara de "potente": ver `umbralPoder`.
   rivalBstMedio = 0,
   // El combate se pelea con la tabla de tipos invertida (Regente Hibis y su
@@ -442,7 +444,7 @@ export function buildCaptureCandidates(
   // cumple casi cualquier tipo: el bonus dejaba de distinguir nada. Un agujero
   // es que sufran dos, o que nadie tenga con qué responder.
   const perfilEquipo =
-    equipoTipos.length > 0 ? computeTeamDefenseProfile(equipoTipos, TYPE_RELATIONS) : null;
+    equipo.length ? perfilDefensivo(equipo, ALL_TYPES, (m, t) => resolverDefensa(t, m).recibido).perfil : null;
   const huecosEquipo: PokeType[] = perfilEquipo
     ? ALL_TYPES.filter((t) => {
         const p = perfilEquipo[t];
@@ -451,7 +453,8 @@ export function buildCaptureCandidates(
       })
     : [];
 
-  const puntuar = (types: PokeType[], stats: SpeciesInfo["stats"]) => {
+  const puntuar = ({ types, stats, habilidad }: SpeciesInfo) => {
+    const candidato = { tipos: types, habilidad };
     const offensiveHits = types.filter((t) => weaknessTypes.has(t));
     const hitsAce = types.some((t) => aceWeaknessTypes.has(t));
     const sharedScore = offensiveHits.reduce((sum, t) => {
@@ -471,13 +474,14 @@ export function buildCaptureCandidates(
     // rival te pega x2 a ti. Topado, porque si no un doble x4 hunde a un
     // candidato que por lo demás es el mejor del tramo.
     const enRiesgo = rivalAttackTypes
-      .filter(({ type }) => getEffectiveness(type, types, inverso) >= 2)
+      .filter(ataque => riesgoPorTipo(ataque, candidato, inverso) > 1)
       .map(({ type }) => type);
     const riesgo = Math.min(
       RIESGO_MAXIMO,
-      rivalAttackTypes.reduce((sum, { type, count }) => {
-        const eff = getEffectiveness(type, types, inverso);
-        return sum + (eff >= 4 ? count * 7 : eff >= 2 ? count * 4 : 0);
+      rivalAttackTypes.reduce((sum, ataque) => {
+        const { count } = ataque;
+        const eff = riesgoPorTipo(ataque, candidato, inverso);
+        return sum + (eff >= 4 ? count * 7 : eff > 1 ? count * 4 : 0);
       }, 0)
     );
 
@@ -496,8 +500,8 @@ export function buildCaptureCandidates(
     // un criterio de equipo para toda la partida ("me falta quien aguante
     // Hielo"), no para este combate. La inversión solo vale dentro de la Torre
     // Oscura; el agujero sigue ahí cuando sales.
-    const tapaHuecos = huecosEquipo.filter((t) => getEffectiveness(t, types) <= 0.5);
-    const empeora = huecosEquipo.filter((t) => getEffectiveness(t, types) >= 2);
+    const tapaHuecos = huecosEquipo.filter((t) => resolverDefensa(t, candidato).recibido <= 0.5);
+    const empeora = huecosEquipo.filter((t) => resolverDefensa(t, candidato).recibido > 1);
     const encaje = Math.max(
       ENCAJE_MINIMO,
       Math.min(ENCAJE_MAXIMO, tapaHuecos.length * 6 - empeora.length * 6)
@@ -549,7 +553,7 @@ export function buildCaptureCandidates(
         const formaInfo =
           forma.pasos.length === 0 ? info : getSpeciesInfo(forma.nombre);
         if (!formaInfo) continue;
-        const puntos = puntuar(formaInfo.types, formaInfo.stats);
+        const puntos = puntuar(formaInfo);
         const mejorEs =
           mejor === null ||
           puntos.score > mejor.puntos.score ||

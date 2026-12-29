@@ -13,8 +13,8 @@
 // Se construye una vez al cargar el módulo: 18x18 llamadas a getEffectiveness,
 // que es una consulta a dos Sets. Ni se nota.
 
-import type { PokeType } from "./typeChart";
-import { ALL_TYPES, getEffectiveness } from "./typeChart";
+import type { PokeType } from "@/components/shared/combate/typeChart";
+import { ALL_TYPES, getEffectiveness } from "@/components/shared/combate/typeChart";
 
 /** Misma forma que espera defensiveCalculations.ts (la de PokéAPI). */
 export type TypeRelation = {

@@ -5,6 +5,7 @@ import { isLegendary } from "../utils/pokemonHelpers";
 import { normalizeApostrophe } from "../utils/stringNormalization";
 import { formatForDisplay, typeMatchesRole } from "../utils/typeHelpers";
 import { getEffectiveRole, getRole, matchesRole, scoreAllRoles } from "../utils/roleCalculations";
+import { habilidadActiva } from "@/components/shared/equipamiento";
 import { scorePokemonCandidate } from "../utils/defensiveCalculations";
 import { useLearnsets } from "../data/staticPokeData";
 import type { DamageRelations } from "../data/staticPokeData";
@@ -284,7 +285,8 @@ export function useRecommendations(
         return true;
       })
       .map(({ candidate, realRole, roleMatch }) => {
-        const result = scorePokemonCandidate(team, candidate.types as string[], typeRelations);
+        const result = scorePokemonCandidate(analysis.perfil, candidate.types, typeRelations,
+          analysis.pokemonZ ? habilidadActiva(candidate) : undefined);
         // Bonus de priorización hacia el rol que el equipo necesita.
         // Graduado según qué tan bien encaja el candidato en el rol:
         //   exact   → rol #1 del Pokémon coincide con el buscado  → bonus máximo

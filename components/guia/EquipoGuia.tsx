@@ -1,82 +1,36 @@
 import { MovimientosZ } from "./MovimientosZ";
 import { Planificador } from "./Planificador";
-import type { Slot } from "../team-builder/types";
-import { isValidSlot } from "../team-builder/utils/validation";
-import { codecJson,usePreferenciaLocal } from "../shared/preferenciaLocal";
+import { useBanquillo } from "./useBanquillo";
 import { EquipoCombate } from "@/components/shared/EquipoCombate";
 import { habilidadActiva } from "@/components/shared/equipamiento";
 import { useState } from "react";
-import { Z_FORM_SPECIES } from "@/components/team-builder/utils/pokemonDefinitions";
-import { claveEspecie } from "@/components/shared/normalizar";
-import { EMPTY_SLOT, useTeamStorage } from "@/components/team-builder/hooks/useTeamStorage";
-import type { useCapturasNuzlocke } from "./capturasNuzlocke";
-import type { Lugar } from "./lugares";
+import { clave, intercambiar, reservaDe, type Cambio, type Ficha } from "./banquillo";
+import { EMPTY_SLOT, useActiveTeam } from "@/components/team-builder/hooks/useTeamStorage";
+import type { Partida } from "./usePartidaZ";
 import { datosParaGuia } from "./capturarParaBuilder";
 import { useEvolutions } from "./useEvolutions";
 
-const vacio:Record<string,Slot>={};
-const codec=codecJson<Record<string,Slot>>(v=>v && typeof v==="object" ?
-  Object.fromEntries(Object.entries(v).filter(([,s])=>isValidSlot(s))) : null);
-
-function especieEquipo(nombre: string) {
-  const base = nombre.replace(/ Z$/, "");
-  return claveEspecie(Z_FORM_SPECIES.has(base.toLowerCase()) ? base : nombre);
-}
-
-export type Ficha = { nombre: string; zona?: string; indice?: number; puesto?: number };
-
-export function EquipoGuia({ historial, guardar, progreso, lugares, builder=false }: {
-  builder?:boolean;
-  historial: string[];
-  guardar: (fn: (prev: string[]) => string[]) => void;
-  progreso: ReturnType<typeof useCapturasNuzlocke>;
-  lugares: Lugar[];
-}) {
-  const { team, setTeam } = useTeamStorage("pokemon-z");
+export function EquipoGuia({ partida, builder = false }: { partida: Partida; builder?: boolean }) {
+  const { historial, guardar, nuzlocke: progreso, localidades: lugares } = partida;
+  const [team, setTeam] = useActiveTeam("pokemon-z");
   const { pasosDesde } = useEvolutions();
   const [ocupado, bloquear] = useState(false);
   const [error, avisar] = useState("");
-  const fichas: Ficha[] = progreso.activo
-    ? progreso.registro.flatMap(([zona, estado, nombre]) => estado === "capturado" && nombre ? [{ zona, nombre }] : [])
-    : historial.map((nombre, indice) => ({ nombre, indice }));
-  const [reservas,guardarReservas]=usePreferenciaLocal("guia:reservas:v1",vacio,codec);
+  const { fichas, reservas, guardarReservas } = useBanquillo(partida, team);
   const [destino,elegir]=useState(-1);
   const hueco=team.findIndex(s=>!s.name);
   const puesto=destino<0 ? (hueco<0 ? 0 : hueco) : destino;
-  function clave(f:Ficha){
-    return f.zona ? "z:"+f.zona : "n:"+f.indice;
-  }
-  function reserva(f:Ficha){
-    const slot=reservas[clave(f)];
-    return slot && especieEquipo(slot.name)===especieEquipo(f.nombre) ? slot : null;
-  }
-  // Las capturas antiguas solo tienen especie. Vincular cada puesto una sola vez.
-  team.forEach(({ name }, puesto) => {
-    if (!name.trim()) return;
-    const candidatas = fichas.filter(f => f.puesto === undefined && especieEquipo(f.nombre) === especieEquipo(name));
-    const captura = candidatas.find(f=>!reserva(f)) ?? candidatas[0];
-    if (captura) captura.puesto = puesto;
-    else fichas.push({ nombre: name, puesto });
-  });
-  async function aplicar(cambios:{f:Ficha;puesto:number}[]){
-    if(ocupado || !cambios.length) return;
-    bloquear(true); avisar("");
-    try{
-      const entradas=await Promise.all(cambios.map(async ({f})=>reserva(f) ?? {...EMPTY_SLOT(),...await datosParaGuia({nombre:f.nombre})}));
-      const copia={...reservas}, altas:string[]=[];
-      const nuevo=[...team];
-      cambios.forEach(({f,puesto:i},j)=>{
-        const anterior=fichas.find(a=>a.puesto===i);
-        if(anterior){
-          if(anterior.zona || anterior.indice!==undefined) copia[clave(anterior)]=team[i];
-          else if(!progreso.activo){
-            copia["n:"+(historial.length+altas.length)]=team[i];
-            altas.push(team[i].name);
-          } else throw new Error("Ese puesto no tiene captura registrada. Regístrala en la guía antes de intercambiar.");
-        }
-        nuevo[i]=entradas[j];
-        delete copia[clave(f)];
-      });
+  const reserva = (f: Ficha) => reservaDe(f, reservas);
+  async function aplicar(cambios: Cambio[]) {
+    if (ocupado || !cambios.length) return;
+    bloquear(true);
+    avisar("");
+    try {
+      const lote = await Promise.all(cambios.map(async cambio => ({
+        ...cambio,
+        entrada: reserva(cambio.f) ?? { ...EMPTY_SLOT(), ...await datosParaGuia({ nombre: cambio.f.nombre }) },
+      })));
+      const { nuevo, copia, altas } = intercambiar(team, fichas, reservas, lote, historial.length, progreso.activo);
       setTeam(prev=>{
         if(JSON.stringify(prev)!==JSON.stringify(team)) throw new Error("El equipo cambió. Vuelve a intentarlo.");
         return nuevo;
@@ -127,7 +81,7 @@ export function EquipoGuia({ historial, guardar, progreso, lugares, builder=fals
   }
 
   return <>
-  {builder && <Planificador {...{team,fichas,reserva,aplicar,ocupado,progreso,lugares}}/>}
+  {builder && <Planificador {...{team,fichas,reserva,aplicar,ocupado,partida}}/>}
   {error && <p role="alert" className="my-2 text-rose-300">{error}</p>}
   <details open={builder || undefined} className="mb-3 rounded-xl border border-slate-700 bg-slate-900 p-3 text-slate-100">
     <summary className="cursor-pointer py-2 font-semibold">Mi equipo y banquillo · {fichas.length}</summary>

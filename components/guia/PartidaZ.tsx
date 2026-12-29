@@ -1,20 +1,16 @@
+"use client";
+
 import { useSearchParams } from "next/navigation";
 import { NavegacionZ } from "./NavegacionZ";
 import { Suspense,useState } from "react";
-import { codecJson,usePreferenciaLocal } from "../shared/preferenciaLocal";
-import { useCapturasNuzlocke } from "./capturasNuzlocke";
+import { usePartidaZ } from "./usePartidaZ";
 import { EquipoGuia } from "./EquipoGuia";
-import { useZonesData } from "./useZonesData";
-import { resolverLugares } from "./lugares";
 
-const vacio:string[]=[];
-const codec=codecJson<string[]>(v=>Array.isArray(v)?v.filter(n=>typeof n==="string"):null);
-function Gestion(){
-  const [historial,guardar]=usePreferenciaLocal("guia:capturas:v1",vacio,codec);
-  const progreso=useCapturasNuzlocke();
-  const {zones}=useZonesData();
-  return <EquipoGuia historial={historial} guardar={guardar} progreso={progreso} lugares={resolverLugares(zones)} builder/>;
+function Gestion() {
+  const partida = usePartidaZ();
+  return <EquipoGuia partida={partida} builder />;
 }
+
 export function PartidaZ(){
   return <Suspense fallback={null}><Ruta/></Suspense>;
 }

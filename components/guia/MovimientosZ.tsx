@@ -1,9 +1,10 @@
 import { useState } from "react";
+import { catalogMove } from "@/components/team-builder/data/moveData";
 import { getGameCatalog } from "../team-builder/data/gameCatalog";
 import { EMPTY_MOVE } from "../team-builder/utils/moveHelpers";
 import type { MoveZ } from "../team-builder/types/pokemonZ";
 import type { Slot, Move } from "../team-builder/types";
-import { canon } from "./efectos";
+import { canon } from "@/components/shared/combate/efectos";
 
 export function MovimientosZ({slot, cambiar}:{slot:Slot; cambiar:(moves:Move[])=>void}){
   const [lista, cargar]=useState<MoveZ[]>([]);
@@ -28,10 +29,7 @@ export function MovimientosZ({slot, cambiar}:{slot:Slot; cambiar:(moves:Move[])=
       <button onClick={()=>elegir(-1)}>Cancelar</button></div>
       {error ? "No se pudo cargar el catálogo. Vuelve a elegir el puesto." : <p>Catálogo de Pokémon Z · comprueba que lo pueda aprender.</p>}
       {lista.filter(m=>canon(m.name).includes(canon(texto)) && !slot.moves.some((a,i)=>i!==indice && a.name===m.name)).slice(0,12).map(m=>
-        <button key={m.internalName} className="min-h-11 w-full border-b border-slate-700 text-left" onClick={()=>aplicar({
-          ...EMPTY_MOVE(),name:m.name,nameEs:m.name,category:m.category==="Special" || m.category==="Status"?m.category:"Physical",
-          type:m.type,power:m.power,accuracy:m.accuracy,pp:m.pp,descriptionEs:m.descriptionEs,descriptionEn:m.descriptionEn
-        })}>{m.name} · {m.power || "—"}</button>)}
+        <button key={m.internalName} className="min-h-11 w-full border-b border-slate-700 text-left" onClick={()=>aplicar(catalogMove(m))}>{m.name} · {m.power || "—"}</button>)}
     </div>}
   </details>
 }

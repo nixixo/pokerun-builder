@@ -35,7 +35,8 @@ for (const width of [390, 1280]) {
     await abrir();
     await detail.getByRole("tab",{name:"Banquillo"}).click();
     const banco = detail.getByRole("tabpanel",{name:"Banquillo"});
-    await expect(banco).toContainText(/Fuego.*Ariados/);
+    await expect(banco).toContainText(/Fuego tiene ventaja contra Galvantula/);
+    await expect(banco).toContainText(/Baya Caoca de Ariados reduce a la mitad el primer golpe de Fuego/);
     await expect(banco.locator('img[alt="Magmar"]')).toHaveAttribute("src",/^data:image\/png/);
     await buscar("Regente F3");
     await expect(detail.getByText("Regente F3",{exact:true}).first()).toBeVisible();

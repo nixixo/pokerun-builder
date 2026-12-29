@@ -50,5 +50,6 @@ export function crearAlmacenLocal(acceder: () => StorageAccess) {
 
 export const almacenLocal = crearAlmacenLocal(() => window.localStorage);
 if (typeof window !== "undefined") {
+  window.addEventListener("focus", () => almacenLocal.avisar());
   window.addEventListener("storage", () => almacenLocal.avisar());
 }
