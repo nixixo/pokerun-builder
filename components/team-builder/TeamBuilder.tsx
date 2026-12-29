@@ -455,7 +455,7 @@ export default function TeamBuilder({ partidaZ }: { partidaZ: React.ReactNode })
     {/* `pantalla-segura` (globals.css) pone los laterales y el inferior
         teniendo en cuenta la muesca y la barra de gestos del móvil; el
         superior se queda en Tailwind porque no depende de ellas. */}
-    <div ref={rootRef} className="min-h-screen pantalla-segura pt-4 sm:pt-6 bg-linear-to-b from-slate-900 via-[#041229] to-[#031022] text-slate-100">
+    <div ref={rootRef} className="min-h-screen pantalla-segura pt-2 lg:pt-6 bg-linear-to-b from-slate-900 via-[#041229] to-[#031022] text-slate-100">
       {/* Notificación flotante estilo la página (reemplaza los alert() del navegador) */}
       {toast && (
         <div className="fixed bottom-4 right-4 z-[9999] max-w-xs rounded-lg border border-amber-500/40 bg-slate-900/95 backdrop-blur px-4 py-3 shadow-xl shadow-black/40 animate-[fadeInUp_0.2s_ease-out]">
@@ -508,7 +508,7 @@ export default function TeamBuilder({ partidaZ }: { partidaZ: React.ReactNode })
       )}
       {isMounted && (
       <div className="flex flex-col gap-4">
-      <div className="grid grid-cols-1 md:grid-cols-[1.05fr_0.95fr] gap-4">
+      <div className="grid grid-cols-1 min-[1360px]:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] gap-3 items-start">
         <TeamGrid
           team={team}
           updateSlot={updateSlot}

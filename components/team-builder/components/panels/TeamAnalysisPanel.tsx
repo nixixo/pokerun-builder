@@ -1,3 +1,4 @@
+import { SectionHelp } from "../SectionHelp";
 import { memo } from "react";
 import type { BaseStats, Lang } from "../../types";
 import type { DamageRelations } from "../../data/staticPokeData";
@@ -78,15 +79,15 @@ function TeamAnalysisPanelImpl({
             {lang === "es" ? "Análisis del equipo" : "Team Analysis"}
           </h2>
           <div className="flex gap-0 flex-1 min-h-0 overflow-hidden">
-          <div className="w-px bg-gradient-to-b from-blue-700/40 via-slate-700/20 to-transparent shrink-0 mr-3 ml-1" />
-          <div className="grid gap-2 flex-1 min-h-0 overflow-hidden">
+          <div className="hidden sm:block w-px bg-gradient-to-b from-blue-700/40 via-slate-700/20 to-transparent shrink-0 mr-3 ml-1" />
+          <div className="grid grid-cols-1 gap-2 flex-1 min-h-0 min-w-0 overflow-hidden">
             <CollapsibleSection
               as="div"
               className="p-3 sm:p-4 pokedex-card rounded-lg border-blue-800/30 h-full min-h-0 overflow-hidden"
               headerClassName="mb-2 sm:mb-3"
               icon={<span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-slate-900/80 text-slate-200"><Swords className="h-3.5 w-3.5" /></span>}
               title={lang === "es" ? "Tipos" : "Types"}
-              guide={!isAdvanced ? t.guideDefenseSection : undefined}
+              guide={!isAdvanced && <SectionHelp lang={lang}>{t.guideDefenseSection}</SectionHelp>}
               storageKey="defensive-coverage"
             >
               {loadingRelations ? (
@@ -348,7 +349,7 @@ function TeamAnalysisPanelImpl({
               headerClassName="mb-2 sm:mb-3"
               icon={<span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-slate-900/80 text-slate-200"><Zap className="h-3.5 w-3.5" /></span>}
               title={t.coverageTitle}
-              guide={!isAdvanced ? t.guideCoverageSection : undefined}
+              guide={!isAdvanced && <SectionHelp lang={lang}>{t.guideCoverageSection}</SectionHelp>}
               storageKey="offensive-coverage"
               bodyClassName="flex-1 grid gap-3 min-h-0 overflow-hidden"
             >

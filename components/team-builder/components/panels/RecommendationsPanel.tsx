@@ -1,3 +1,4 @@
+import { SectionHelp } from "../SectionHelp";
 import { Switch } from "@/components/shared/booleanControls";
 import { memo, useState } from "react";
 import dynamic from "next/dynamic";
@@ -17,7 +18,7 @@ import type { useRecommendations } from "../../hooks/useRecommendations";
 import type { useAbilityFilter } from "../../hooks/useAbilityFilter";
 import { FloatingTooltip } from "../FloatingTooltip";
 import {
-  Star, Search, Lightbulb, BookOpen, Sparkles, Shield, Ban, Crown, Diamond,
+  Star, Search, BookOpen, Sparkles, Shield, Ban, Crown, Diamond,
   RefreshCw, X, CheckCircle2, AlertTriangle,
 } from "lucide-react";
 import { RoleBadge } from "../RoleBadge";
@@ -177,10 +178,7 @@ function RecommendationsPanelImpl(props: RecommendationsPanelProps) {
                 </div>
               </div>
               {!isAdvanced && (
-                <div className="flex items-start gap-3 rounded-xl border border-sky-700/50 bg-sky-950/40 px-4 py-3 text-[14px] sm:text-[15px] leading-relaxed text-sky-200">
-                  <Lightbulb className="h-5 w-5 shrink-0" />
-                  <span>{t.guideRecommendedSection}</span>
-                </div>
+                <SectionHelp lang={lang}>{t.guideRecommendedSection}</SectionHelp>
               )}
 
               {/* Panel de filtros desplegable */}

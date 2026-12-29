@@ -69,21 +69,21 @@ export function BuilderHeader({
   ).length;
 
   return (
-    <header className="mb-6 sm:mb-8">
+    <header className="mb-3 lg:mb-8">
       {/* Top bar.
           Envuelve en las dos filas: la marca y el bloque de controles (selector
           de Pokédex + Sencillo/Avanzado + idioma) sumaban 463px dentro de una
           pantalla de 375, y sin envolver le sacaban scroll horizontal a la
           página entera. En pantalla ancha caben de sobra en una línea y no
           cambia nada. Mismo arreglo que ya lleva la cabecera de la Guía. */}
-      <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-2 mb-4 sm:mb-5">
+      <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-2 mb-2 lg:mb-5">
         <div className="flex min-w-0 items-center gap-2">
           <Image
             src="/logo.png"
             alt="Pokerun Builder"
             width={512}
             height={512}
-            className="h-14 w-14 shrink-0 object-contain drop-shadow"
+            className="size-10 lg:size-14 shrink-0 object-contain drop-shadow"
           />
           <span className="truncate text-[13px] uppercase tracking-[0.25em] text-slate-500 font-medium">PokeRun Builder</span>
         </div>

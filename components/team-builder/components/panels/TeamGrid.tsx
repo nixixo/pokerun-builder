@@ -1,3 +1,4 @@
+import { SectionHelp } from "../SectionHelp";
 import { EquipoCombate } from "@/components/shared/EquipoCombate";
 import { Checkbox, Switch } from "@/components/shared/booleanControls";
 import React, { useRef, useState } from "react";
@@ -180,6 +181,7 @@ export function TeamGrid(props: TeamGridProps) {
     NINGUNO_COLAPSADO,
     codecColapsados
   );
+  const allCollapsed = slotCollapsed.every(Boolean);
   const toggleSlotCollapsed = (idx: number) => {
     captureSlotRects();
     setSlotCollapsed((prev) => prev.map((v, i) => (i === idx ? !v : v)));
@@ -256,11 +258,11 @@ export function TeamGrid(props: TeamGridProps) {
     <>
         <CollapsibleSection
           as="section"
-          className={`pokedex-panel p-3 sm:p-4 rounded-lg h-full relative ${moveOpen.some((s) => s?.some(Boolean)) ? "z-40" : ""}`}
-          headerClassName="mb-4"
+          className={`pokedex-panel min-w-0 p-3 lg:p-4 rounded-lg relative ${moveOpen.some((s) => s?.some(Boolean)) ? "z-40" : ""}`}
+          headerClassName="mb-2"
           icon={<span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-slate-900/80 text-slate-200"><Clipboard className="h-3.5 w-3.5" /></span>}
           title={t.myTeam}
-          guide={!isAdvanced ? t.guideTeamSection : undefined}
+          guide={!isAdvanced && <SectionHelp lang={lang}>{t.guideTeamSection}</SectionHelp>}
           storageKey="my-team"
           headerExtra={
             <>
@@ -302,7 +304,21 @@ export function TeamGrid(props: TeamGridProps) {
             </>
           }
         >
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3">
+          <div className="mb-2 flex items-center justify-between gap-2">
+            <span className="text-xs font-medium text-slate-400">
+              {team.filter(s => s.name.trim()).length} / 6 Pokémon
+            </span>
+            <button type="button"
+              className="min-h-10 rounded-lg border border-sky-700/50 bg-sky-950/50 px-3 text-sm font-medium text-sky-200 hover:bg-sky-900/60"
+              onClick={() => {
+                captureSlotRects();
+                setSlotCollapsed(prev => prev.map(() => !allCollapsed));
+              }}
+            >
+              {allCollapsed ? (lang === "es" ? "Expandir todos" : "Expand all") : (lang === "es" ? "Plegar todos" : "Collapse all")}
+            </button>
+          </div>
+          <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,19rem),1fr))] items-start gap-2">
             {team.map((slot, idx) => {
               const hasOpenMoveDropdown = moveOpen[idx]?.some(Boolean);
               const primaryType = normalizeTypeToApi(slot.types.find((type) => type.trim()) ?? "");
@@ -316,16 +332,16 @@ export function TeamGrid(props: TeamGridProps) {
                 style={typeColor ? {
                   backgroundImage: `radial-gradient(ellipse 12rem 7rem at top left, ${typeColor}45, transparent 100%), linear-gradient(180deg, rgba(8,10,20,0.6), rgba(3,7,18,0.7))`,
                 } : undefined}
-                className={`pokedex-card relative hover:z-20 ${hasOpenMoveDropdown ? "z-30" : ""} p-1.5 rounded-lg border-blue-800/30 hover:shadow-lg btn-interactive flex flex-col gap-1.5 transition-[box-shadow,border-color] ${dragOverIdx === idx && dragFromIdx !== idx ? "ring-2 ring-blue-400/70 bg-blue-950/30 scale-[1.02]" : ""} ${dragFromIdx === idx ? "opacity-30" : ""}`}
+                className={`pokedex-card min-w-0 relative hover:z-20 ${hasOpenMoveDropdown ? "z-30" : ""} p-1.5 rounded-lg border-blue-800/30 hover:shadow-lg btn-interactive flex flex-col gap-1.5 transition-[box-shadow,border-color] ${dragOverIdx === idx && dragFromIdx !== idx ? "ring-2 ring-blue-400/70 bg-blue-950/30 scale-[1.02]" : ""} ${dragFromIdx === idx ? "opacity-30" : ""}`}
               >
-                {/* Drag handle */}
+                <div className="flex items-center gap-1">
                 <div
                   onPointerDown={(e) => {
                     e.preventDefault();
                     startSlotDrag(idx, e.clientX, e.clientY, e.currentTarget);
                   }}
-                  className="touch-drag-handle flex items-center justify-between text-slate-600 hover:text-slate-400 cursor-grab active:cursor-grabbing select-none py-0.5"
-                  title="Arrastra para reordenar"
+                  className="touch-drag-handle flex min-h-11 min-w-11 shrink-0 items-center justify-center text-slate-400 hover:text-slate-400 cursor-grab active:cursor-grabbing select-none py-0.5"
+                  title={lang === "es" ? "Arrastra para reordenar" : "Drag to reorder"}
                   style={{ touchAction: "none" }}
                 >
                   <span className="flex items-center gap-1.5">
@@ -336,58 +352,49 @@ export function TeamGrid(props: TeamGridProps) {
                     )}
                     <span className="text-lg tracking-widest">⠿</span>
                   </span>
-                  <span className="text-[13px] sm:text-[13px] uppercase tracking-widest opacity-50">{t.dragHandle}</span>
                 </div>
                 {/* Fila compacta: siempre visible, sprite chico + nombre. Click para expandir/colapsar. */}
                 <button
                   type="button"
                   onClick={() => toggleSlotCollapsed(idx)}
-                  className="flex items-center gap-2 w-full text-left rounded-md px-1 py-1 -mx-1 transition hover:bg-slate-800/40"
+                  aria-expanded={!slotCollapsed[idx]}
+                  className="flex min-w-0 flex-1 items-center gap-2 text-left rounded-md px-1 py-1 transition hover:bg-slate-800/40"
                 >
-                  <div className="w-9 h-9 bg-[#031421] rounded-md overflow-hidden flex items-center justify-center shrink-0">
+                  <div className="size-12 bg-[#031421] rounded-md overflow-hidden flex items-center justify-center shrink-0">
                     <SpriteImg
                       src={slot.sprite && !failedSpriteUrls.has(slot.sprite) ? slot.sprite : null}
                       alt={slot.name}
-                      className="w-8 h-8 object-contain"
+                      className="size-11 object-contain"
                       style={buildSpriteStyle(slot.spriteTransform, Z_SLOT_SPRITE_ZOOM_OVERRIDES[slot.name])}
                       onError={() => markSpriteFailed(slot.sprite!)}
                       placeholderClassName="h-5 w-5 opacity-40"
                     />
                   </div>
                   <span className="flex-1 min-w-0 text-sm font-semibold text-slate-100 capitalize truncate">
-                    {slot.name || "Pokémon"}
+                    {slot.name || `Pokémon ${idx + 1}`}
                   </span>
+                  <span title={t.guideMoves} className="text-xs tabular-nums text-slate-400">{slot.moves.filter(m => m.name).length}/4</span>
                   <span className={`shrink-0 text-slate-500 text-xs transition-transform ${slotCollapsed[idx] ? "" : "rotate-180"}`}>▾</span>
                 </button>
+                </div>
                 {!slotCollapsed[idx] && (
                 <>
                 <div className="flex gap-2 items-start">
-                  <div className="w-16 h-16 sm:w-32 sm:h-32 bg-[#031421] flex items-center justify-center rounded-lg shrink-0 overflow-hidden">
-                    <SpriteImg
-                      src={slot.sprite && !failedSpriteUrls.has(slot.sprite) ? slot.sprite : null}
-                      alt={slot.name}
-                      className="w-14 h-14 sm:w-28 sm:h-28 object-contain"
-                      style={buildSpriteStyle(slot.spriteTransform, Z_SLOT_SPRITE_ZOOM_OVERRIDES[slot.name])}
-                      onError={() => markSpriteFailed(slot.sprite!)}
-                      placeholderClassName="h-8 w-8 sm:h-12 sm:w-12 opacity-40"
-                    />
-                  </div>
-                  <div className="flex-1 space-y-0.5">
+                  <div className="min-w-0 flex-1 space-y-0.5">
                     <div className="flex flex-col gap-0.5">
-                      <div className="flex items-center gap-2 flex-nowrap min-w-0">
-                        <div className="text-base font-semibold text-slate-100 capitalize truncate min-w-0" title={slot.name || "Pokémon"}>{slot.name || "Pokémon"}</div>
+                      <div className="relative flex flex-wrap items-center gap-2 min-w-0">
                         {slot.stats && isAdvanced ? (
                           <div
-                            className="relative inline-flex items-center group shrink-0"
-                            onMouseEnter={() => openStatsTooltip(idx)}
-                            onMouseLeave={() => scheduleCloseStatsTooltip(idx)}
+                            className="inline-flex items-center group shrink-0"
+                            onPointerEnter={e => { if (e.pointerType === "mouse") openStatsTooltip(idx); }}
+                            onPointerLeave={e => { if (e.pointerType === "mouse") scheduleCloseStatsTooltip(idx); }}
                           >
-                            <span
-                              className="inline-flex h-6 w-6 items-center justify-center rounded-full border border-slate-600 bg-slate-900 text-[14px] text-slate-300 cursor-pointer"
+                            <button type="button" aria-expanded={statsTooltipOpen[idx]} aria-label={lang === "es" ? "Stats base" : "Base stats"}
+                              className="inline-flex size-10 items-center justify-center rounded-full border border-slate-600 bg-slate-900 text-[14px] text-slate-300 cursor-pointer"
                               onClick={() => setStatsTooltipOpen((prev) => prev.map((v, i) => i === idx ? !v : v))}
-                            >ⓘ</span>
+                            >ⓘ</button>
                             {/* Desktop: hover con margen de gracia (onMouseEnter/Leave arriba); Mobile: tap toggle */}
-                            <div className={`absolute top-0 z-50 w-72 sm:w-80 rounded-2xl border border-slate-700 bg-slate-950/97 p-4 text-sm text-slate-100 shadow-xl shadow-black/50 ${statsTooltipOpen[idx] ? "block" : "hidden"} ${idx % 2 === 0 ? "left-full ml-2" : "right-full mr-2"}`}
+                            <div className={`absolute top-full left-0 z-50 w-full max-w-80 rounded-2xl border border-slate-700 bg-slate-950/97 p-4 text-sm text-slate-100 shadow-xl shadow-black/50 ${statsTooltipOpen[idx] ? "block" : "hidden"}`}
                               style={{ maxHeight: "70vh", overflowY: "auto" }}
                             >
                               <div className="flex justify-between items-center mb-2">
@@ -395,7 +402,7 @@ export function TeamGrid(props: TeamGridProps) {
                                 {/* Solo existe en móvil (`sm:hidden`) y solo lleva una X:
                                     sin aria-label un lector de pantalla lo anuncia como
                                     "botón" y nada más. */}
-                                <button type="button" aria-label={lang === "es" ? "Cerrar stats base" : "Close base stats"} className="sm:hidden text-slate-500 hover:text-slate-300 text-xs px-1" onClick={() => { if (statsTooltipCloseTimers.current[idx]) clearTimeout(statsTooltipCloseTimers.current[idx]); setStatsTooltipOpen((prev) => prev.map((v, i) => i === idx ? false : v)); }}><X className="h-3.5 w-3.5" aria-hidden="true" /></button>
+                                <button type="button" aria-label={lang === "es" ? "Cerrar stats base" : "Close base stats"} className="grid size-10 place-items-center text-slate-300 hover:text-white" onClick={() => { if (statsTooltipCloseTimers.current[idx]) clearTimeout(statsTooltipCloseTimers.current[idx]); setStatsTooltipOpen((prev) => prev.map((v, i) => i === idx ? false : v)); }}><X className="h-3.5 w-3.5" aria-hidden="true" /></button>
                               </div>
                               <div className="space-y-2 mb-4">
                                 {statLabels.map(([key, _label]) => {
@@ -496,7 +503,7 @@ export function TeamGrid(props: TeamGridProps) {
                           const isManual = !!slot.manualRoleEn;
                           const isOpen = roleSelectOpenIdx === idx;
                           return (
-                            <span className="relative shrink-0">
+                            <span className="min-w-0">
                               <button
                                 type="button"
                                 onClick={() => setRoleSelectOpenIdx(isOpen ? null : idx)}
@@ -528,7 +535,7 @@ export function TeamGrid(props: TeamGridProps) {
                               </button>
                               {isOpen && (
                                 <div
-                                  className="absolute right-0 top-full z-20 mt-1 w-56 max-h-64 overflow-y-auto rounded-xl border border-slate-700 bg-slate-950/95 p-1.5 shadow-xl shadow-black/60"
+                                  className="absolute left-0 top-full z-20 mt-1 w-56 max-w-full max-h-64 overflow-y-auto rounded-xl border border-slate-700 bg-slate-950/95 p-1.5 shadow-xl shadow-black/60"
                                   onClick={(e) => e.stopPropagation()}
                                 >
                                   <button
@@ -679,7 +686,7 @@ export function TeamGrid(props: TeamGridProps) {
                     <button
                       type="button"
                       onClick={() => fetchPokemon(pokemonInputDraft[idx] ?? slot.name, idx)}
-                      className="inline-flex items-center gap-1.5 rounded-full bg-blue-700 px-2.5 sm:px-3.5 py-1.5 text-white btn-interactive whitespace-nowrap text-xs sm:text-sm font-semibold shadow-sm shadow-blue-950/40 transition hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-400"
+                      className="inline-flex items-center gap-1.5 rounded-full min-h-10 min-w-10 justify-center bg-blue-700 px-2.5 sm:px-3.5 py-1.5 text-white btn-interactive whitespace-nowrap text-xs sm:text-sm font-semibold shadow-sm shadow-blue-950/40 transition hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-400"
                     >
                       <svg width="14" height="14" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
                         <circle cx="9" cy="9" r="6.2" stroke="currentColor" strokeWidth="2" />
@@ -785,9 +792,9 @@ export function TeamGrid(props: TeamGridProps) {
                 ) : null}
 
                 {!isAdvanced && (
-                  <div className="mt-3 mb-1 text-[12px] uppercase tracking-[0.2em] text-slate-500">{t.guideMoves}</div>
+                  <div className="mt-1 text-[12px] uppercase tracking-[0.2em] text-slate-500">{t.guideMoves}</div>
                 )}
-                <div className="grid grid-cols-1 gap-2 xl:grid-cols-2">
+                <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))] gap-1.5">
                   {slot.moves.map((m, mi) => {
                     const isHP = /hidden.?power|poder.?oculto/i.test(m.name);
                     const CategoryIcon = ({ cat, size = 18 }: { cat: string; size?: number }) => {
@@ -820,12 +827,12 @@ export function TeamGrid(props: TeamGridProps) {
                     return (
                       <div
                         key={mi}
-                        className={`pokedex-card rounded-xl border-blue-800/30 p-2 sm:p-2.5 transition ${isDraggingThisMove ? "opacity-40" : ""} ${isDragOverThisMove ? "ring-2 ring-sky-400/70" : ""}`}
+                        className={`pokedex-card min-w-0 rounded-lg border-blue-800/30 p-1.5 transition ${slot.isFake ? "" : "grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-1.5"} ${isDraggingThisMove ? "opacity-40" : ""} ${isDragOverThisMove ? "ring-2 ring-sky-400/70" : ""}`}
                         style={moveBgStyle(m.category, m.type)}
                         onDragOver={(e) => handleMoveDragOver(idx, mi, e)}
                         onDrop={(e) => handleMoveDrop(idx, mi, e)}
                       >
-                        <div className="mb-1.5 flex items-center justify-between gap-3">
+                        <div className={`flex items-center justify-between gap-3 ${slot.isFake ? "mb-1.5" : "min-h-10"}`}>
                           <div className="flex items-center gap-1.5 min-w-0">
                             {/* Handle simple de drag & drop: solo reordena movimientos dentro del mismo Pokémon */}
                             <span
@@ -837,7 +844,7 @@ export function TeamGrid(props: TeamGridProps) {
                             >
                               ⠿
                             </span>
-                            <div className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-400">{t.attackSlot} {mi + 1}</div>
+                            <div className="text-sm font-semibold text-slate-400"><span className={slot.isFake ? "" : "sr-only"}>{t.attackSlot} </span>{mi + 1}</div>
                           </div>
                           {slot.isFake && (
                             <Checkbox checked={!!m.isFake} onChange={(checked) => updateMove(idx, mi, { isFake: checked })} className="text-sm text-slate-400">
@@ -892,6 +899,7 @@ export function TeamGrid(props: TeamGridProps) {
                           <div className="relative">
                             <div className="relative" ref={(el) => { moveInputWrapRefs.current[`${idx}-${mi}`] = el; }}>
                             <input
+                              aria-label={`${slot.name || idx + 1} · ${t.attackSlot} ${mi + 1}`}
                               placeholder={t.movePlaceholder}
                               value={moveInputDraft[idx][mi] !== null
                                 ? moveInputDraft[idx][mi]!
@@ -1010,7 +1018,7 @@ const enSlug =
                               <button
                                 type="button"
                                 onClick={() => openMoveFilter(idx, mi)}
-                                className="absolute right-1.5 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-md text-slate-400 transition hover:bg-slate-800/80 hover:text-sky-300"
+                                className="absolute right-0 top-1/2 flex size-10 -translate-y-1/2 items-center justify-center rounded-md text-slate-400 transition hover:bg-slate-800/80 hover:text-sky-300"
                                 title={lang === "es" ? "Filtrar movimientos" : "Filter moves"}
                               >
                                 <Search className="h-4 w-4" />
@@ -1094,7 +1102,7 @@ const enSlug =
                           </div>
                         )}
 
-                        <div className="mt-3 flex items-center justify-between gap-2 border-t border-slate-800/70 pt-3">
+                        {(m.name || m.isFake) && <div className="col-span-full mt-1 flex flex-wrap items-center justify-between gap-1">
                           {isAdvanced ? (
                           <div className="flex items-center gap-1.5 min-w-0 shrink-0">
                             <span className="shrink-0"><CategoryIcon cat={m.category} size={22} /></span>
@@ -1111,7 +1119,7 @@ const enSlug =
                           ) : (
                             <span className="ml-auto inline-flex min-h-7 items-center rounded-full border border-slate-700 px-2.5 py-0.5 text-[12px] text-slate-500 whitespace-nowrap shrink-0">—</span>
                           )}
-                        </div>
+                        </div>}
                       </div>
                     );
                   })}

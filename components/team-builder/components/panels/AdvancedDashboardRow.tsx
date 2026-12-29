@@ -76,7 +76,7 @@ function AdvancedDashboardRowImpl({
   if (!dashboard && !teamSummary) return null;
 
   return (
-    <div className={`grid grid-cols-1 gap-4 items-stretch ${dashboard && teamSummary ? "md:grid-cols-[1.05fr_0.95fr]" : ""}`}>
+    <div className={`grid grid-cols-1 gap-4 items-stretch ${dashboard && teamSummary ? "xl:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)]" : ""}`}>
       {dashboard && (
         <div className="pokedex-panel p-3 sm:p-4 rounded-lg h-full flex flex-col">
           <div className="flex items-center gap-2 mb-3">
@@ -85,7 +85,7 @@ function AdvancedDashboardRowImpl({
               {lang === "es" ? "Dashboard del equipo" : "Team Dashboard"}
             </h2>
           </div>
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 flex-1">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 xl:grid-cols-3 min-[1700px]:grid-cols-5 gap-3 flex-1">
             {/* Cobertura ofensiva */}
             <DashCard
               label={lang === "es" ? "Cob. ofensiva" : "Off. coverage"}

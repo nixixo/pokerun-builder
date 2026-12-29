@@ -117,12 +117,7 @@ export function CollapsibleSection({
         }}
       >
         <div ref={contentRef} className={bodyClassName}>
-          {guide && (
-            <div className="mb-4 flex items-start gap-3 rounded-xl border border-sky-700/50 bg-sky-950/40 px-4 py-3 text-[14px] sm:text-[15px] leading-relaxed text-sky-200">
-              <span className="shrink-0 text-xl leading-none">💡</span>
-              <span>{guide}</span>
-            </div>
-          )}
+          {guide && <div className="mb-2 xl:mb-4">{guide}</div>}
           {children}
         </div>
       </div>
