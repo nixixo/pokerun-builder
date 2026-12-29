@@ -226,3 +226,8 @@ La decisión histórica sobre memoización está en
 El código del proyecto se distribuye bajo [MIT](LICENSE). Los recursos de terceros
 conservan sus derechos y licencias de origen. Pokémon es marca de Nintendo/Game Freak/The Pokémon Company; este es un
 proyecto de fans sin ánimo de lucro.
+
+## Guía y simulador
+
+- [Habilidades, objetos y pendientes](components/guia/EFECTOS.md)
+- [Resumen de los seis cambios de la sesión](docs/resumen-sesion.md)
