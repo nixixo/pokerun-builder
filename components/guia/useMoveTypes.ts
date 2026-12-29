@@ -117,5 +117,5 @@ export function useMoveTypes() {
     return m ? [m.description, [m.type, m.category, m.basePower > 0 && "Potencia " + m.basePower, m.accuracy > 0 && "Precisión " + m.accuracy + "%", m.pp && m.pp + " PP"].filter(Boolean).join(" · ")].filter(Boolean).join(" ") : null;
   }
 
-  return { getMoveDescription, getMoveTypeApi, getMoveCategory, getAttackProfile, loaded: moves !== null };
+  return { findMove, getMoveDescription, getMoveTypeApi, getMoveCategory, getAttackProfile, loaded: moves !== null };
 }

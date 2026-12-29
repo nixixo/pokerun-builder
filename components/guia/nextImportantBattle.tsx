@@ -10,6 +10,7 @@
 // Si no hay ninguna batalla importante más adelante (por ejemplo,
 // estás en las últimas zonas), no se renderiza nada.
 
+import { Simulador } from "./Simulador";
 import { useId, useMemo, useState } from "react";
 import { Swords, ChevronRight, ChevronLeft, CornerDownRight, MapPin, UserRound, Skull, ChevronDown, ChevronUp, ShieldAlert, TrendingDown, Info as InfoIcon, Crown, ArrowUpNarrowWide, CornerRightDown, TrendingUp, Repeat } from "lucide-react";
 import type { Zone } from "./types";
@@ -336,7 +337,7 @@ export function findNextImportantBattle(zones: Zone[], activeIndex: number) {
 
 const secciones = [
   ["rival", "Rival"], ["claves", "Claves"], ["equipo", "Tu equipo"],
-  ["banco", "Banquillo"], ["atrapar", "Qué atrapar"],
+  ["banco", "Banquillo"], ["atrapar", "Qué atrapar"], ["simular", "Simulador"],
 ] as const;
 type Seccion = typeof secciones[number][0];
 
@@ -700,6 +701,7 @@ export function NextImportantBattle({
       {secciones.map(([clave]) => clave !== pestanaActiva &&
         <div key={clave} role="tabpanel" hidden id={id + "-panel-" + clave} aria-labelledby={id + clave} />)}
       <div role="tabpanel" tabIndex={0} id={id + "-panel-" + pestanaActiva} aria-labelledby={id + pestanaActiva}>
+      {pestanaActiva === "simular" && <Simulador key={battleKey + nivelF3 + inicial} rivales={rivales} inverso={!!rivalAnalysis?.inverso} />}
       {pestanaActiva === "rival" && (
       <div className={styles.roster}>
         {/* Sprite del entrenador — placeholder de prueba (mismo para

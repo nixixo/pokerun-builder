@@ -56,6 +56,8 @@ export type SpriteTransform = {
 };
 
 export type Slot = {
+  activeAbility?: string | null;
+  heldItem?: string | null;
   name: string;
   isFake: boolean;
   types: string[];

@@ -1,3 +1,4 @@
+import { EquipoCombate } from "@/components/shared/EquipoCombate";
 import { Checkbox, Switch } from "@/components/shared/booleanControls";
 import React, { useRef, useState } from "react";
 import dynamic from "next/dynamic";
@@ -722,6 +723,9 @@ export function TeamGrid(props: TeamGridProps) {
                     ) : null}
                   </div>
                 </div>
+                {activePokedex === "pokemon-z" && slot.name && !slot.isFake && (
+                  <EquipoCombate key={slot.name} slot={slot} index={idx} lang={lang} update={patch => updateSlot(idx, patch)} />
+                )}
                 {!slot.isFake && (
                   <AnchoredDropdown
                     anchorRefs={pokemonInputWrapRefs}

@@ -9588,8 +9588,8 @@
           {
             "especie": "Shedinja",
             "nivel": "44",
-            "objeto": "No especificado",
-            "habilidad": "Banda Focus/SuperGuarda",
+            "objeto": "Banda Focus",
+            "habilidad": "Superguarda",
             "naturaleza": null,
             "movimientos": [
               "Tijera X",
@@ -22290,7 +22290,7 @@
           {
             "especie": "Venomoth",
             "nivel": "78",
-            "objeto": "Lodo Líquido",
+            "objeto": "Lodo Negro",
             "habilidad": "Cromolente",
             "naturaleza": null,
             "movimientos": [
@@ -23037,7 +23037,7 @@
           {
             "nivel": "81",
             "objeto": "Vidasfera",
-            "habilidad": "Fuerza Mental",
+            "habilidad": "Foco Interno",
             "naturaleza": "+Vel. / -Atq.",
             "movimientos": [
               "Puño Hielo",
@@ -23076,7 +23076,7 @@
           {
             "nivel": "82",
             "objeto": "Baya Zidra",
-            "habilidad": "Voz Valquiria",
+            "habilidad": "Voz de Valquiria",
             "naturaleza": "Neutra",
             "movimientos": [
               "Vozarrón",
@@ -24910,8 +24910,8 @@
         "equipo": [
           {
             "nivel": "88",
-            "objeto": "Banda Aguante",
-            "habilidad": "Ojo Compuesto",
+            "objeto": "Banda Focus",
+            "habilidad": "Ojocompuesto",
             "naturaleza": "+Vel. / -Atq.",
             "movimientos": [
               "Red Viscosa",
@@ -29208,7 +29208,7 @@
             "especie": "Freyjynx",
             "nivel": "100",
             "objeto": "Baya Zidra",
-            "habilidad": "Voz Valquiria",
+            "habilidad": "Voz de Valquiria",
             "naturaleza": null,
             "movimientos": [
               "Vozarrón",
@@ -29323,8 +29323,8 @@
           {
             "especie": "Galvantula",
             "nivel": "98",
-            "objeto": "Banda Aguante",
-            "habilidad": "Ojo Compuesto",
+            "objeto": "Banda Focus",
+            "habilidad": "Ojocompuesto",
             "naturaleza": null,
             "movimientos": [
               "Red Viscosa",
@@ -30982,7 +30982,7 @@
             ]
           },
           {
-            "especie": "Marowak",
+            "especie": "Marolier",
             "nivel": "98",
             "objeto": "Hueso Grueso",
             "habilidad": "Potencia Bruta",

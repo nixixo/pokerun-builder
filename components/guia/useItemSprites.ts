@@ -98,6 +98,14 @@ const UtilesEnCombate = recursoJson<Record<string, boolean>>(
   { etiqueta: "useItemSprites/combate" }
 );
 
+export function useObjetosEquipables() {
+  const { datos: items } = Objetos.useRecurso();
+  const { datos: utiles } = UtilesEnCombate.useRecurso();
+  return useMemo(() => items?.filter(it => utiles?.[it.id] || it.pocket === 5 || it.internalName === "AIRBALLOON" ||
+    /megaevolucionar|portador|al llevarlo|equipado/i.test(it.description ?? ""))
+    .sort((a,b) => a.name.localeCompare(b.name, "es")) ?? [], [items, utiles]);
+}
+
 export function useItemSprites() {
   const { datos: items } = Objetos.useRecurso();
   const { datos: utilesCombate } = UtilesEnCombate.useRecurso();

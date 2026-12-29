@@ -1,3 +1,5 @@
+import { EquipoCombate } from "@/components/shared/EquipoCombate";
+import { habilidadActiva } from "@/components/shared/equipamiento";
 import { useState } from "react";
 import { Z_FORM_SPECIES } from "@/components/team-builder/utils/pokemonDefinitions";
 import { claveEspecie } from "@/components/shared/normalizar";
@@ -47,7 +49,7 @@ export function EquipoGuia({ historial, guardar, progreso, lugares }: {
         setTeam(actual => {
           if (JSON.stringify(actual[puesto]) !== JSON.stringify(team[puesto])) throw new Error();
           return actual.map((slot, i) => i !== puesto ? slot : datos
-            ? { ...slot, ...datos, spriteTransform: null }
+            ? { ...slot, ...datos, activeAbility: habilidadActiva({ ...slot, ...datos }), spriteTransform: null }
             : EMPTY_SLOT());
         });
       }
@@ -69,6 +71,11 @@ export function EquipoGuia({ historial, guardar, progreso, lugares }: {
       {fichas.map((f, i) => <li key={f.zona ?? i} className="flex flex-wrap items-center gap-2 rounded-lg bg-slate-950/60 p-2 text-sm">
         <div className="w-full"><strong>{f.nombre}</strong> · {f.puesto === undefined ? "Banquillo" : `Puesto ${f.puesto + 1}`}
           {f.zona && " · " + (lugares.find(l => l.clave === f.zona)?.nombre ?? f.zona)}</div>
+        {f.puesto !== undefined && !team[f.puesto].isFake && (
+          <EquipoCombate key={f.nombre} slot={team[f.puesto]} index={f.puesto}
+            update={patch => setTeam(prev => prev.map((s,j) =>
+              j === f.puesto && s.name === team[j].name ? { ...s, ...patch } : s))} />
+        )}
         {pasosDesde(f.nombre).map(p => <button key={p.a} disabled={ocupado} onClick={() => cambiar(f, p.a)}
           className="min-h-11 rounded-lg bg-sky-900 px-3 text-sky-100">Evolucionar a {p.a} · {p.nivel ? `Nv. ${p.nivel}` : p.metodo}</button>)}
         <button disabled={ocupado} onClick={() => cambiar(f)} className="min-h-11 rounded-lg bg-rose-950 px-3 text-rose-200">Descartar</button>

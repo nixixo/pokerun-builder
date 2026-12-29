@@ -428,6 +428,9 @@ export default function TeamBuilder() {
         if (patch.name !== undefined && patch.name.trim() === "") {
           return EMPTY_SLOT();
         }
+        if (patch.name !== undefined && patch.name !== s.name) {
+          return { ...s, activeAbility: null, heldItem: null, ...patch };
+        }
         return { ...s, ...patch };
       })
     );

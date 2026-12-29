@@ -11,7 +11,7 @@ for (const width of [360, 1280]) {
     if (width === 360) await page.getByRole("button",{name:"Ver",exact:true}).click();
     const tabs = page.getByRole("tablist",{name:"Combate importante"});
     const rival = page.getByRole("tabpanel",{name:"Rival",exact:true});
-    await expect(tabs.getByRole("tab")).toHaveCount(5);
+    await expect(tabs.getByRole("tab")).toHaveCount(6);
     for (const ataque of ["Bomba Lodo", "Carga Tóxica", "Colmillo Veneno", "Veneno X", "Puya Nociva"]) {
       await expect(rival.getByText(ataque,{exact:true})).toHaveCSS("color", "rgb(195, 138, 255)");
     }

@@ -35938,7 +35938,8 @@
     ],
     "sprite": "https://assets.fakedex.es/fakedex/z/sprites/Battlers/273.png",
     "abilities": [
-      "Espesura"
+      "Silvano",
+      "Surcavientos"
     ],
     "hiddenAbility": "Hurto",
     "tmMoves": [
@@ -36054,7 +36055,8 @@
     ],
     "sprite": "https://assets.fakedex.es/fakedex/z/sprites/Battlers/274.png",
     "abilities": [
-      "Espesura"
+      "Silvano",
+      "Surcavientos"
     ],
     "hiddenAbility": "Hurto",
     "tmMoves": [
@@ -38011,7 +38013,7 @@
     "abilities": [
       "Pereza"
     ],
-    "hiddenAbility": null,
+    "hiddenAbility": "Inicio Lento",
     "tmMoves": [
       "AERIALACE",
       "ATTRACT",
@@ -46021,7 +46023,8 @@
     ],
     "sprite": "https://assets.fakedex.es/fakedex/z/sprites/Battlers/347.png",
     "abilities": [
-      "Coraza Ira"
+      "Armadura Batalla",
+      "Brutalidad"
     ],
     "hiddenAbility": "Nado Rápido",
     "tmMoves": [
@@ -46143,7 +46146,8 @@
     ],
     "sprite": "https://assets.fakedex.es/fakedex/z/sprites/Battlers/348.png",
     "abilities": [
-      "Coraza Ira"
+      "Armadura Batalla",
+      "Brutalidad"
     ],
     "hiddenAbility": "Nado Rápido",
     "tmMoves": [
@@ -51157,7 +51161,7 @@
     "abilities": [
       "Espesura"
     ],
-    "hiddenAbility": "Cabeza Roca",
+    "hiddenAbility": "Caparazón",
     "tmMoves": [
       "ABRECAMINOS",
       "ATTRACT",
@@ -57198,12 +57202,12 @@
       "Hada"
     ],
     "stats": {
-      "HP": 60,
+      "HP": 40,
       "ATK": 25,
       "DEF": 45,
       "SP.ATK": 90,
       "SP.DEF": 90,
-      "SPE": 90
+      "SPE": 60
     },
     "moves": [
       {
@@ -68263,7 +68267,7 @@
     ],
     "sprite": "https://assets.fakedex.es/fakedex/z/sprites/Battlers/522.png",
     "abilities": [
-      "Audaz"
+      "Electromotor"
     ],
     "hiddenAbility": "Herbívoro",
     "tmMoves": [
@@ -72967,7 +72971,7 @@
       "Robustez",
       "Caparazón"
     ],
-    "hiddenAbility": "Coraza Ira",
+    "hiddenAbility": "Armadura Frágil",
     "tmMoves": [
       "AERIALACE",
       "ATTRACT",
@@ -76287,7 +76291,7 @@
       "Gélido",
       "Nevada"
     ],
-    "hiddenAbility": "Poder Gélido",
+    "hiddenAbility": "Armadura Frágil",
     "tmMoves": [
       "ATTRACT",
       "BLIZZARD",
@@ -76419,7 +76423,7 @@
       "Gélido",
       "Nevada"
     ],
-    "hiddenAbility": "Poder Gélido",
+    "hiddenAbility": "Armadura Frágil",
     "tmMoves": [
       "ATTRACT",
       "BLIZZARD",
@@ -76559,7 +76563,7 @@
       "Gélido",
       "Nevada"
     ],
-    "hiddenAbility": "Poder Gélido",
+    "hiddenAbility": "Armadura Frágil",
     "tmMoves": [
       "ATTRACT",
       "BLIZZARD",
@@ -100247,7 +100251,7 @@
     ],
     "sprite": "https://assets.fakedex.es/fakedex/z/sprites/Battlers/771.png",
     "abilities": [
-      "Punta Acero"
+      "Revés"
     ],
     "hiddenAbility": "Ignorante",
     "tmMoves": [
@@ -100874,7 +100878,7 @@
     "stats": {
       "HP": 65,
       "ATK": 98,
-      "DEF": 63,
+      "DEF": 98,
       "SP.ATK": 40,
       "SP.DEF": 73,
       "SPE": 96
@@ -111742,12 +111746,12 @@
       "Siniestro"
     ],
     "stats": {
-      "HP": 58,
-      "ATK": 95,
+      "HP": 68,
+      "ATK": 105,
       "DEF": 58,
       "SP.ATK": 70,
       "SP.DEF": 58,
-      "SPE": 97
+      "SPE": 107
     },
     "moves": [
       {
@@ -113683,7 +113687,7 @@
     "eggMoves": [],
     "sprite": "https://assets.fakedex.es/fakedex/z/sprites/Battlers/894.png",
     "abilities": [
-      "Pararrayos"
+      "Aura Dorada"
     ],
     "hiddenAbility": null,
     "tmMoves": [
@@ -113768,7 +113772,7 @@
     "eggMoves": [],
     "sprite": "https://assets.fakedex.es/fakedex/z/sprites/Battlers/895.png",
     "abilities": [
-      "Garra Dura"
+      "Fauce Dragón"
     ],
     "hiddenAbility": null,
     "tmMoves": [
@@ -113853,7 +113857,7 @@
     "eggMoves": [],
     "sprite": "https://assets.fakedex.es/fakedex/z/sprites/Battlers/896.png",
     "abilities": [
-      "Nerviosismo"
+      "Autoestima"
     ],
     "hiddenAbility": null,
     "tmMoves": [
@@ -113938,7 +113942,7 @@
     "eggMoves": [],
     "sprite": "https://assets.fakedex.es/fakedex/z/sprites/Battlers/897.png",
     "abilities": [
-      "Nerviosismo"
+      "Relincho Negro"
     ],
     "hiddenAbility": null,
     "tmMoves": [
@@ -123065,7 +123069,7 @@
     "eggMoves": [],
     "sprite": "https://assets.fakedex.es/fakedex/z/sprites/Battlers/975.png",
     "abilities": [
-      "Piel Tosca"
+      "Surcavientos"
     ],
     "hiddenAbility": "Allanamiento",
     "tmMoves": [
@@ -123191,7 +123195,7 @@
     "eggMoves": [],
     "sprite": "https://assets.fakedex.es/fakedex/z/sprites/Battlers/976.png",
     "abilities": [
-      "Piel Tosca"
+      "Surcavientos"
     ],
     "hiddenAbility": "Allanamiento",
     "tmMoves": [
@@ -123356,7 +123360,7 @@
     "eggMoves": [],
     "sprite": "https://assets.fakedex.es/fakedex/z/sprites/Battlers/978.png",
     "abilities": [
-      "Muro Mágico"
+      "Cuerpo Áureo"
     ],
     "hiddenAbility": null,
     "tmMoves": [

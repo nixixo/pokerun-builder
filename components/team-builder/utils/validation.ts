@@ -50,6 +50,8 @@ export const isValidSlot = (value: unknown): value is Slot => {
   return moves.every(isValidMove)
     && optional(value.stats, (s) => isRecord(s) && ["HP", "ATK", "DEF", "SP.ATK", "SP.DEF", "SPE"].every((k) => finite(s[k])))
     && optional(value.spriteTransform, (s) => isRecord(s) && ["x", "y", "zoom"].every((k) => finite(s[k])))
+    && optional(value.activeAbility, text)
+    && optional(value.heldItem, text)
     && optional(value.abilities, texts)
     && optional(value.learnableMoves, texts)
     && optional(value.hiddenAbility, text)
