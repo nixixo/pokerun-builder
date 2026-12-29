@@ -26,7 +26,7 @@ export function moveTypeChipStyle(typeApi: string | null): React.CSSProperties |
   const color = typeApi ? TYPE_COLORS[typeApi] : undefined;
   if (!color) return undefined;
   return {
-    backgroundColor: `${color}26`, // ~15% opacidad
+    backgroundColor: `${color}1a`, // ~10% opacidad
     color,
     borderColor: `${color}55`,
   };

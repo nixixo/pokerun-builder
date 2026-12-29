@@ -40,9 +40,9 @@ export function tipoEsAApi(tipoEs: string): string | null {
 
 // ─── Colores ────────────────────────────────────────────────────────────────
 export const TYPE_COLORS: Record<string, string> = {
-  normal: "#a8a878", fire: "#f08030", water: "#6890f0", electric: "#f8d030",
-  grass: "#78c850", ice: "#98d8d8", fighting: "#c03028", poison: "#a040a0",
-  ground: "#e0c068", flying: "#a890f0", psychic: "#f85888", bug: "#a8b820",
-  rock: "#b8a038", ghost: "#705898", dragon: "#7038f8", dark: "#705848",
-  steel: "#b8b8d0", fairy: "#ee99ac",
+  normal: "#c4c4b0", fire: "#ff984f", water: "#71b7ff", electric: "#ffda44",
+  grass: "#86d65e", ice: "#86eceb", fighting: "#ff796d", poison: "#c38aff",
+  ground: "#f0bb77", flying: "#b2c3ff", psychic: "#ff80ae", bug: "#bdd143",
+  rock: "#d5bd68", ghost: "#a59ae8", dragon: "#90a0ff", dark: "#c19f92",
+  steel: "#b1c5d4", fairy: "#f8b6e4",
 };

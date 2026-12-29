@@ -33,8 +33,8 @@ for (const width of [390, 1280]) {
     await page.reload();
     await expect(detail.locator("h2").first()).toContainText(/Novarte.*2/i);
     await abrir();
-    const banco = detail.locator("details").filter({hasText:"Banquillo ·"});
-    await banco.locator("summary").first().click();
+    await detail.getByRole("tab",{name:"Banquillo"}).click();
+    const banco = detail.getByRole("tabpanel",{name:"Banquillo"});
     await expect(banco).toContainText(/Fuego.*Ariados/);
     await expect(banco.locator('img[alt="Magmar"]')).toHaveAttribute("src",/^data:image\/png/);
     await buscar("Regente F3");

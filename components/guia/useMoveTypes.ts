@@ -34,7 +34,7 @@ function normalizeLoose(s: string): string {
   return normalize(s)
     .replace(/\s*\([^)]*\)\s*/g, " ")
     .replace(/[.\-\u2013\u2014]/g, " ")
-    .replace(/\s+/g, " ")
+    .replace(/\s+/g, "")
     .trim();
 }
 
@@ -46,6 +46,19 @@ export type MoveCategory = string;
 const MovimientosZ = recursoJson<MoveEntry[]>("/generated/moves_z_completo.json", {
   etiqueta: "useMoveTypes",
 });
+
+// El catálogo del juego abrevia nombres que la guía escribe completos.
+const equivalencias = new Map(Object.entries({
+  "Patada Salto Alta": "HIJUMPKICK", "Ataque Fulgor": "BOLTSTRIKE",
+  "Armadura Ácida": "ACIDARMOR", "Colmillo Veneno": "POISONFANG", "Picotazo Veneno": "POISONSTING",
+  "Disparo Lodo": "MUDSHOT", "Colmillo Ígneo": "FIREFANG", "Colmillo Rayo": "THUNDERFANG",
+  "Colmillo Hielo": "ICEFANG", "Foco Resplandor": "FLASHCANNON", "Cañón Resplandor": "FLASHCANNON",
+  "Contador": "COUNTER", "Recurrente": "BULLETSEED", "Fuego Embrujado": "MYSTICALFIRE",
+  "Rep.Metal": "METALBURST", "Cabeza de Hierro": "IRONHEAD", "Disparo Espejo": "MIRRORSHOT",
+  "Defensa Férrea": "IRONDEFENSE", "Hipercolmillo": "HYPERFANG", "Golpe Fantasma": "PHANTOMFORCE",
+  "Velocidad Extrema": "EXTREMESPEED", "Tormenta Diamantes": "DIAMONDSTORM",
+  "Tormenta de Diamantes": "DIAMONDSTORM", "Placaje Eléctrico": "VOLTTACKLE", "Pantalla de Luz": "LIGHTSCREEN",
+}).map(([nombre, codigo]) => [normalizeLoose(nombre), codigo]));
 
 export function useMoveTypes() {
   const { datos: moves } = MovimientosZ.useRecurso();
@@ -59,6 +72,11 @@ export function useMoveTypes() {
       // relajado, gana el primero en vez de quedarse con el último.
       const k = normalizeLoose(mv.name);
       if (!loose.has(k)) loose.set(k, mv);
+    }
+    const porCodigo = new Map(moves?.map(m => [m.internalName, m]));
+    for (const [nombre, codigo] of equivalencias) {
+      const movimiento = porCodigo.get(codigo);
+      if (movimiento && !loose.has(nombre)) loose.set(nombre, movimiento);
     }
     return { byName: exact, byLooseName: loose };
   }, [moves]);

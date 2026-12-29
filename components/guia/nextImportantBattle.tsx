@@ -10,8 +10,8 @@
 // Si no hay ninguna batalla importante más adelante (por ejemplo,
 // estás en las últimas zonas), no se renderiza nada.
 
-import { useMemo, useState } from "react";
-import { Swords, ChevronRight, ChevronLeft, CornerDownRight, MapPin, UserRound, Skull, ChevronDown, ChevronUp, ShieldAlert, TrendingDown, Sparkles, Info as InfoIcon, Crown, ArrowUpNarrowWide, CornerRightDown, TrendingUp, Repeat } from "lucide-react";
+import { useId, useMemo, useState } from "react";
+import { Swords, ChevronRight, ChevronLeft, CornerDownRight, MapPin, UserRound, Skull, ChevronDown, ChevronUp, ShieldAlert, TrendingDown, Info as InfoIcon, Crown, ArrowUpNarrowWide, CornerRightDown, TrendingUp, Repeat } from "lucide-react";
 import type { Zone } from "./types";
 import { ZoneSpriteImg } from "./zoneSpriteImage";
 import { useSpeciesData } from "./useSpeciesData";
@@ -59,10 +59,10 @@ function TypeBadge({ type, destacado = false }: { type: PokeType; destacado?: bo
     <span
       className="rounded-full px-2 py-0.5 text-[12px] font-bold uppercase tracking-wide"
       style={{
-        backgroundColor: destacado ? `${color}40` : `${color}18`,
+        backgroundColor: destacado ? `${color}1a` : `${color}18`,
         color,
         border: `1px solid ${color}${destacado ? "cc" : "40"}`,
-        opacity: destacado ? 1 : 0.75,
+
       }}
     >
       {TYPE_LABEL_ES[type]}
@@ -334,6 +334,12 @@ export function findNextImportantBattle(zones: Zone[], activeIndex: number) {
   return null;
 }
 
+const secciones = [
+  ["rival", "Rival"], ["claves", "Claves"], ["equipo", "Tu equipo"],
+  ["banco", "Banquillo"], ["atrapar", "Qué atrapar"],
+] as const;
+type Seccion = typeof secciones[number][0];
+
 export function NextImportantBattle({
   zones,
   activeIndex, nivelF3, cambiarNivel, capturas,
@@ -370,13 +376,8 @@ export function NextImportantBattle({
   const elegir = (siguiente: (n: number) => number) =>
     setSeleccion({ zona: zonaDestino, indice: siguiente(elegido) });
 
-  // Pestaña de preparación. `null` = todavía no la ha tocado nadie, así que
-  // manda el valor por defecto: si hay equipo armado, lo primero que interesa
-  // es qué hacer con él; si no lo hay, lo único que se puede ofrecer es qué
-  // atrapar. Como se resuelve al vuelo, no hace falta un efecto que corrija la
-  // pestaña cuando el equipo termina de cargar.
-  const [pestana, setPestana] = useState<"atrapar" | "equipo" | null>(null);
-
+  const id = useId();
+  const [pestana, seleccionar] = useState<{ combate: string; seccion: Seccion } | null>(null);
 
   const importantes = encontrado?.importantes ?? [];
   const indiceActual = Math.min(elegido, Math.max(importantes.length - 1, 0));
@@ -496,9 +497,7 @@ export function NextImportantBattle({
 
   const hayCandidatos = Boolean(candidatePool && candidatePool.candidates.length > 0);
   const hayEquipo = Boolean(equipoAnalisis && equipoAnalisis.orden.length > 0);
-  // Sin elección explícita manda lo que haya: con equipo armado, lo primero que
-  // se quiere ver es qué hacer con él.
-  const pestanaActiva = pestana ?? (hayEquipo ? "equipo" : "atrapar");
+  const pestanaActiva = pestana?.combate === battleKey ? pestana.seccion : "rival";
 
   return (
     <div
@@ -659,6 +658,49 @@ export function NextImportantBattle({
           ranura que depende del inicial. */}
       {tieneRanuraCondicional(trainer.equipo) && <StarterPicker getSpriteUrl={getSpriteUrl} />}
 
+      {/* Un combate con la tabla del revés cambia TODO lo que hay debajo, así
+          que va antes y en su propio bloque: si esto se lee después de las
+          debilidades, ya has entendido el combate al revés. */}
+      {rivalAnalysis?.inverso && (
+        <div
+          title={DETALLE_INVERSO}
+          className="mt-3 flex items-start gap-2 rounded-xl border border-fuchsia-500/40 bg-fuchsia-500/10 px-3 py-2.5 text-xs leading-snug text-fuchsia-200"
+        >
+          <Repeat className="mt-0.5 h-4 w-4 shrink-0 text-fuchsia-300" />
+          <span>
+            <span className="font-bold uppercase tracking-wide">{AVISO_INVERSO}.</span>{" "}
+            <span className="text-fuchsia-200/80">{DETALLE_INVERSO}</span>
+          </span>
+        </div>
+      )}
+
+      <div role="tablist" aria-label="Combate importante"
+        className="my-3 flex flex-wrap gap-1 rounded-xl border border-slate-700/70 bg-slate-950/70 p-1">
+        {secciones.map(([clave, titulo], indice) => (
+          <button key={clave} type="button" role="tab" id={id + clave}
+            aria-selected={clave === pestanaActiva} aria-controls={id + "-panel-" + clave}
+            tabIndex={clave === pestanaActiva ? 0 : -1}
+            className="min-h-11 flex-[1_0_5rem] rounded-lg px-1 text-[13px] font-semibold text-slate-300 hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-sky-300 aria-selected:bg-sky-900 aria-selected:text-white aria-selected:ring-1 aria-selected:ring-inset aria-selected:ring-sky-400/60"
+            onClick={() => seleccionar({ combate: battleKey, seccion: clave })}
+            onKeyDown={e => {
+              const total = secciones.length;
+              const destino = { ArrowLeft: (indice + total - 1) % total, ArrowRight: (indice + 1) % total,
+                Home: 0, End: total - 1 }[e.key];
+              if (destino === undefined) return;
+              e.preventDefault();
+              const seccion = secciones[destino][0];
+              seleccionar({ combate: battleKey, seccion });
+              document.getElementById(id + seccion)?.focus();
+            }}>
+            {titulo}
+          </button>
+        ))}
+      </div>
+
+      {secciones.map(([clave]) => clave !== pestanaActiva &&
+        <div key={clave} role="tabpanel" hidden id={id + "-panel-" + clave} aria-labelledby={id + clave} />)}
+      <div role="tabpanel" tabIndex={0} id={id + "-panel-" + pestanaActiva} aria-labelledby={id + pestanaActiva}>
+      {pestanaActiva === "rival" && (
       <div className={styles.roster}>
         {/* Sprite del entrenador — placeholder de prueba (mismo para
             todos) hasta tener una fuente real de sprites de
@@ -707,22 +749,11 @@ export function NextImportantBattle({
         </div>
       </div>
 
-      {/* Un combate con la tabla del revés cambia TODO lo que hay debajo, así
-          que va antes y en su propio bloque: si esto se lee después de las
-          debilidades, ya has entendido el combate al revés. */}
-      {rivalAnalysis?.inverso && (
-        <div
-          title={DETALLE_INVERSO}
-          className="mt-3 flex items-start gap-2 rounded-xl border border-fuchsia-500/40 bg-fuchsia-500/10 px-3 py-2.5 text-xs leading-snug text-fuchsia-200"
-        >
-          <Repeat className="mt-0.5 h-4 w-4 shrink-0 text-fuchsia-300" />
-          <span>
-            <span className="font-bold uppercase tracking-wide">{AVISO_INVERSO}.</span>{" "}
-            <span className="text-fuchsia-200/80">{DETALLE_INVERSO}</span>
-          </span>
-        </div>
       )}
-
+      {pestanaActiva === "claves" && <>
+      {trainer.notas && <div className="mt-3 flex items-start gap-2 border-t border-slate-700/50 pt-3 text-[13px] leading-relaxed text-slate-300"><InfoIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-slate-500" /><p>{trainer.notas}</p></div>}
+      {!trainer.notas && !rivalAnalysis?.ace && !rivalAnalysis?.sharedWeaknesses.length && !rivalAnalysis?.weakestStats.length &&
+        <p className="text-sm text-slate-300">No hay datos de debilidades para este combate.</p>}
       {/* ── Análisis del rival: debilidades compartidas + as + stats flojas ── */}
       {rivalAnalysis && (rivalAnalysis.sharedWeaknesses.length > 0 || rivalAnalysis.weakestStats.length > 0 || rivalAnalysis.ace) && (
         <div className="mt-3 rounded-xl border border-red-500/20 bg-slate-950/40 p-3">
@@ -787,9 +818,12 @@ export function NextImportantBattle({
         </div>
       )}
 
+      </>}
+      {pestanaActiva === "banco" && <>
+      {!reservas.length && <p className="py-2 text-sm text-slate-300">Las capturas que no estén en tu equipo aparecerán aquí.</p>}
       {reservas.length > 0 && (
-        <details className="my-4 rounded-xl border border-slate-700 bg-slate-900/70 p-3 text-sm">
-          <summary className="cursor-pointer font-semibold text-sky-200">Banquillo · {reservas.length} fuera del equipo</summary>
+        <div className="my-4 rounded-xl border border-slate-700 bg-slate-900/70 p-3 text-sm">
+          <h3 className="font-semibold text-sky-200">Banquillo · {reservas.length} fuera del equipo</h3>
           <p className="my-2 text-slate-400">Por afinidad de tipos. Comprueba los movimientos antes de cambiar el equipo.</p>
           {reservas.map(({ nombre, mejor, riesgos, sprite }) => (
             <div key={nombre} className="flex items-center gap-3 border-t border-slate-700 py-2">
@@ -802,59 +836,22 @@ export function NextImportantBattle({
               </div>
             </div>
           ))}
-        </details>
+        </div>
       )}
-      {/* ── Preparación: con qué cuentas (tu equipo) y qué podrías conseguir ── */}
-      {(hayCandidatos || hayEquipo || equipo.vacio) && (
+      </>}
+      {(pestanaActiva === "equipo" || pestanaActiva === "atrapar") && (
         <div className="mt-3 rounded-xl border border-emerald-500/20 bg-slate-950/40 p-3">
+          {pestanaActiva === "atrapar" && !hayCandidatos &&
+            <p className="text-sm text-slate-300">Sin capturas recomendadas en este tramo.</p>}
           <div className="mb-2.5 flex flex-wrap items-center gap-1.5">
-            {/* Dos respuestas a la misma pregunta — con qué me presento a este
-                combate — así que van como pestañas y no como dos bloques
-                apilados: nunca hacen falta las dos a la vez. */}
-            <button
-              type="button"
-              onClick={() => setPestana("equipo")}
-              disabled={!hayEquipo}
-              title={
-                hayEquipo
-                  ? "Cuál de los tuyos sirve contra este rival"
-                  : "Arma un equipo en el Builder para ver esto"
-              }
-              className={`flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[13px] font-bold uppercase tracking-[0.1em] transition disabled:cursor-not-allowed disabled:opacity-40 ${
-                pestanaActiva === "equipo"
-                  ? "border-sky-400/50 bg-sky-400/15 text-sky-300"
-                  : "border-slate-700/60 text-slate-500 hover:text-slate-300"
-              }`}
-            >
-              <UserRound className="h-3 w-3" />
-              Tu equipo
-              {hayEquipo && <span className="tabular-nums opacity-70">{equipo.miembros.length}</span>}
-            </button>
-            <button
-              type="button"
-              onClick={() => setPestana("atrapar")}
-              disabled={!hayCandidatos}
-              title="Qué se puede atrapar en este tramo y sirve contra este rival"
-              className={`flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[13px] font-bold uppercase tracking-[0.1em] transition disabled:cursor-not-allowed disabled:opacity-40 ${
-                pestanaActiva === "atrapar"
-                  ? "border-emerald-400/50 bg-emerald-400/15 text-emerald-300"
-                  : "border-slate-700/60 text-slate-500 hover:text-slate-300"
-              }`}
-            >
-              <Sparkles className="h-3 w-3" />
-              Qué atrapar
-              {hayCandidatos && (
-                <span className="tabular-nums opacity-70">{candidatePool!.candidates.length}</span>
-              )}
-            </button>
             {pestanaActiva === "atrapar" && tramo && tramo.cap !== null && (
               <span className="text-xs text-slate-400">
-                · evoluciones que entran en el MAX (Nv. {tramo.cap})
+                Evoluciones que entran en el MAX (Nv. {tramo.cap})
               </span>
             )}
             {pestanaActiva === "equipo" && (
               <span className="text-xs text-slate-400">
-                · leído del Builder · sin niveles, solo tipos y stats base
+                Equipo del Builder · tipos y estadísticas base
               </span>
             )}
           </div>
@@ -1055,7 +1052,7 @@ export function NextImportantBattle({
         </div>
       )}
 
-      {trainer.notas && <div className="mt-3 flex items-start gap-2 border-t border-slate-700/50 pt-3 text-[13px] leading-relaxed text-slate-300"><InfoIcon aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-slate-500" /><p>{trainer.notas}</p></div>}
+      </div>
         </div>
       )}
     </div>
