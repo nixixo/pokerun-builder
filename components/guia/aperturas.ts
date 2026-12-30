@@ -24,7 +24,7 @@ export function aperturaIndividual(c:Cruce,r:Combatiente,entrada:boolean){
   const a=c.aliado, golpe=c.ataques[0], peligro=c.peligros[0];
   const vida=a.ps ?? 100;
   if(golpe?.min>=(r.ps ?? 100) && golpe.precision>=100 && c.velocidadRelativa>0)
-    return {nombre:golpe.nombre,motivo:"Atacas primero y el daño mínimo alcanza el KO si el rival no usa prioridad ni se protege."};
+    return {nombre:golpe.nombre,motivo:"El daño estimado apunta a un KO si atacas primero. La prioridad o la protección pueden impedirlo."};
   if(!peligro?.max) return;
   const opciones=apoyos(a);
   const escudo=opciones.find(o=>protege(o.clave));

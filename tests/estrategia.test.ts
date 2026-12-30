@@ -119,3 +119,24 @@ test("En dobles una pantalla solo mitiga golpes que llegan tras activarla",()=>{
   ok(planes(150).some(p=>p.estilo==="Apoyar y atacar"));
   equal(planes(20).length,0);
 });
+
+test("Pyroar contra los dos Ariados de Wolfram: sin terreno no hay bono Normal",()=>{
+  const estruendo:Ataque={nombre:"Estruendo",codigo:"BOOMBURST",tipo:"normal",especial:true,potencia:140,precision:100};
+  const fuego:Ataque={...estruendo,nombre:"Lanzallamas",codigo:"FLAMETHROWER",tipo:"fire",potencia:90};
+  const pyroar:Combatiente={nombre:"Pyroar",nivel:52,tipos:["fire","normal"],habilidad:"Intimidación",objeto:"",
+    stats:{HP:86,ATK:68,DEF:72,"SP.ATK":115,"SP.DEF":66,SPE:106},ataques:[estruendo,fuego],otros:[]};
+  const ariados:Combatiente={nombre:"Ariados",nivel:51,tipos:["bug","poison"],habilidad:"Enjambre",objeto:"Flecha Venenosa",
+    stats:{HP:80,ATK:110,DEF:70,"SP.ATK":60,"SP.DEF":70,SPE:70},ataques:[],otros:[]};
+  for(const terreno of [undefined,"normal"] as const){
+    const [primero,segundo]=evaluar({...pyroar,terreno},ariados,false,true).ataques;
+    equal(primero.nombre,"Lanzallamas");
+    equal(segundo.min,76);
+    equal(segundo.max,118);
+    ok(!segundo.efectos.some(e=>e.startsWith("Terreno")));
+  }
+  const novarte={...ariados,nivel:32,objeto:"Baya Caoca"};
+  const joven={...pyroar,nivel:33};
+  equal(evaluar(joven,novarte,false,true).ataques[0].nombre,"Estruendo");
+  equal(evaluar(joven,{...novarte,consumido:true},false,true).ataques[0].nombre,"Lanzallamas");
+  equal(evaluar({...joven,habilidad:"Nerviosismo"},novarte,false,true).ataques[0].nombre,"Lanzallamas");
+});

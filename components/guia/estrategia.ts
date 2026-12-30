@@ -139,7 +139,7 @@ export function estimar(a:Combatiente,d:Combatiente,m:Ataque,inverso:boolean,ent
   if (tipo!==m.tipo) efectos.push(a.habilidad+" · cambio de tipo");
   if (convertido) mult(a.habilidad,1.2);
   if (auras[ha]===tipo || auras[hd]===tipo) mult("Aura",ha==="rompeaura" || hd==="rompeaura"?2/3:4/3);
-  if (terreno===tipo && enSuelo(a)) mult("Terreno",1.5);
+  if (terreno!=="normal" && terreno===tipo && enSuelo(a)) mult("Terreno",1.5);
   if (terreno==="grass" && ["BULLDOZE","EARTHQUAKE","MAGNITUDE"].includes(m.codigo ?? "")) mult("Campo de hierba",.5);
   if (terreno==="grass" && ha==="silvano" && fisico) mult(a.habilidad,1.3,"ataque");
   if (terreno==="misty" && tipo==="dragon" && enSuelo(d)) mult("Campo de niebla",.5);
