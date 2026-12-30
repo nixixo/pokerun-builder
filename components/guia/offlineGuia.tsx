@@ -1,3 +1,4 @@
+import { botonGuia as boton, herramienta } from "./Interfaz";
 import { useEffect, useRef, useState } from "react";
 import { BookOpen, Images, Trash2, Download, Smartphone, WifiOff, X } from "lucide-react";
 import { Modal } from "../shared/Modal";
@@ -6,7 +7,7 @@ import { imagenesGuia } from "./offlineImages";
 type Estado = { ready: boolean; version?: string; images?: number; totalImages?: number };
 type Avance = { done: number; total: number; failed?: number };
 type Instalacion = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> };
-const boton = "inline-flex items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-slate-200 hover:border-sky-500 hover:text-sky-300 focus-visible:outline-2 focus-visible:outline-sky-400 disabled:opacity-50 disabled:cursor-wait";
+
 
 function pedir(worker: ServiceWorker, command: string, onProgress?: (value: Avance) => void, urls?: string[]): Promise<Estado> {
   return new Promise((resolve, reject) => {
@@ -131,15 +132,15 @@ export function OfflineGuia() {
   }
   const actualizacion = estado.ready && latest && estado.version !== latest.version;
   const accion = instalada
-    ? <span className="inline-flex min-h-11 items-center gap-2 text-sm text-emerald-300">✓ App instalada</span>
-    : <button type="button" onClick={() => void instalar()} className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-sky-400 px-4 py-2 text-sm font-bold text-slate-950 hover:bg-sky-300 focus-visible:outline-2 focus-visible:outline-sky-200 sm:w-auto">
+    ? <span className="flex items-center justify-center text-center text-xs text-emerald-300">✓ App instalada</span>
+    : <button type="button" onClick={() => void instalar()} className={`${herramienta} border-sky-700! bg-sky-950! text-sky-200!`}>
         <Smartphone aria-hidden="true" className="size-4" />Instalar app
       </button>;
   return <>
     {accion}
-    <button type="button" className={`${boton} rounded-full text-xs`} onClick={() => setAbierto(true)}><WifiOff className="size-4" />Sin conexión{estado.ready && <span className="text-emerald-300" aria-label="Descargada">✓</span>}</button>
-    {abierto && <Modal label="Guía sin conexión" onClose={() => { if (!busy) setAbierto(false); }} className="flex items-center justify-center bg-slate-950/80 p-4">
-      <div className="max-h-full w-full max-w-lg overflow-y-auto rounded-2xl border border-slate-700 bg-slate-950 p-5 shadow-xl">
+    <button type="button" className={herramienta} onClick={() => setAbierto(true)}><span className="relative"><WifiOff className="size-4" />{estado.ready && <span className="absolute -right-1 -top-1 size-2 rounded-full bg-emerald-400 ring-2 ring-slate-900" title="Descargada"/>}</span><span className="whitespace-nowrap">Sin conexión</span></button>
+    {abierto && <Modal label="Guía sin conexión" onClose={() => { if (!busy) setAbierto(false); }} className="flex items-center justify-center bg-slate-950/80 p-2 backdrop-blur-sm sm:p-4">
+      <div className="max-h-full w-full max-w-lg overflow-y-auto rounded-2xl border border-slate-700 bg-slate-950 p-3 shadow-xl sm:p-5">
         <div className="flex items-start justify-between gap-3"><h2 className="text-lg font-bold text-slate-100">Guía sin conexión</h2><button type="button" className={boton} disabled={busy} onClick={() => setAbierto(false)} aria-label="Cerrar"><X className="size-4" /></button></div>
         <section className="mt-4 rounded-2xl border border-sky-800/70 bg-gradient-to-br from-sky-950 to-slate-900 p-3">
           <div className="flex items-center gap-3">
@@ -174,7 +175,7 @@ export function OfflineGuia() {
         </div>
       </div>
     </Modal>}
-    {ayuda && <Modal label="Instalar PokéRun" onClose={() => setAyuda(null)} className="flex items-center justify-center bg-slate-950/80 p-4">
+    {ayuda && <Modal label="Instalar PokéRun" onClose={() => setAyuda(null)} className="flex items-center justify-center bg-slate-950/80 p-2 backdrop-blur-sm sm:p-4">
       <div className="max-h-full w-full max-w-md overflow-y-auto rounded-2xl border border-slate-700 bg-slate-950 p-5 text-slate-200 shadow-xl">
         <div className="flex items-center justify-between gap-2">
           <h2 className="text-lg font-bold">Instalar PokéRun</h2>

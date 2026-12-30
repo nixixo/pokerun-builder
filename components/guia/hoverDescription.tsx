@@ -1,3 +1,4 @@
+import { dialogoGuia, fichaGuia } from "./Interfaz";
 import { useState, type ReactNode } from "react";
 import { Crosshair, Flame, Info, Layers, Package, Swords, X, Zap } from "lucide-react";
 import { Modal } from "../shared/Modal";
@@ -24,8 +25,8 @@ export function HoverDescription({ description, children, label, movimiento, obj
       className="inline-flex min-h-10 max-w-full items-center gap-1 rounded-lg text-left hover:bg-sky-900/30 focus-visible:outline-2 focus-visible:outline-sky-400">
       {children}{!movimiento && <Info aria-hidden="true" className="size-4 shrink-0 text-sky-300" />}
     </button>
-    {open && <Modal label={label} onClose={() => setOpen(false)} className="flex items-center justify-center bg-slate-950/80 p-3 backdrop-blur-sm">
-      <article className="max-h-full w-full max-w-sm overflow-y-auto rounded-2xl border bg-slate-950 text-slate-100 shadow-2xl"
+    {open && <Modal label={label} onClose={() => setOpen(false)} className={dialogoGuia}>
+      <article className={fichaGuia}
         style={{borderColor:color+"66", backgroundImage:`radial-gradient(ellipse at top left, ${color}30, transparent 75%)`}}>
         <header className="flex items-start gap-3 p-4">
           <span className="grid size-12 shrink-0 place-items-center rounded-xl border bg-slate-950/70" style={{color,borderColor:color+"55"}}>

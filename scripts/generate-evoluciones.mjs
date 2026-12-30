@@ -4,18 +4,10 @@
 // por qué método, para poder decir "si atrapas un Gible, con el cap de nivel de
 // este tramo te llega a Garchomp" en las recomendaciones de la guía.
 //
-// De dónde salen los datos y por qué:
-//   La Pokédex Z (data-src/pokemon_z_completo.json) NO trae evoluciones: la
-//   extracción se quedó con tipos, stats y learnsets. Tampoco las trae la guía
-//   en PDF, que solo las menciona de pasada en acertijos. Así que la cadena
-//   evolutiva se toma de los CSV oficiales de PokéAPI — los mismos que alimenta
-//   la API REST, pero servidos como archivo plano, sin rate limit ni GraphQL.
-//
-// LA ADVERTENCIA IMPORTANTE: estos son los niveles del juego OFICIAL. Pokémon Z
-// es un romhack y puede haber cambiado alguno. Si aparece una discrepancia, se
-// corrige a mano en ANULACIONES (abajo) y se vuelve a correr el script — no se
-// edita el JSON generado, que se sobrescribe.
-//
+// PokéAPI aporta la base. ANULACIONES ajusta métodos existentes y
+// completarZ añade las ramas permanentes del PBS de Pokémon Z.
+import { completarZ } from "./evoluciones-z.mjs";
+
 // Solo se emiten pares donde AMBAS especies existen en la Pokédex Z: lo que no
 // está en el juego no se puede recomendar. Las megaevoluciones quedan fuera a
 // propósito (no son una evolución: piden Megapiedra y solo duran el combate).
@@ -360,17 +352,17 @@ async function main() {
   }
 
   let anulados = 0;
-  const salida = [];
+  const base = [];
   for (const par of pares.values()) {
     const anulacion = ANULACIONES[`${par.de}>${par.a}`];
     if (anulacion === null) {
       anulados++;
       continue;
     }
-    salida.push(anulacion ? { ...par, ...anulacion } : par);
+    base.push(anulacion ? { ...par, ...anulacion } : par);
     if (anulacion) anulados++;
   }
-  salida.sort((x, y) => x.de.localeCompare(y.de) || x.a.localeCompare(y.a));
+  const salida = completarZ(base);
 
   const conNivel = salida.filter((p) => p.nivel !== null).length;
   console.log(`\nPares emitidos:          ${salida.length}`);
@@ -383,9 +375,9 @@ async function main() {
     SALIDA,
     JSON.stringify(
       {
-        fuente: "PokéAPI — data/v2/csv (pokemon_evolution.csv)",
+        fuente: "PokéAPI y Pokémon Z v2.19 (PBS/pokemon.txt)",
         advertencia:
-          "Niveles del juego oficial. Pokémon Z es un romhack: si alguno no coincide, corregirlo en ANULACIONES de scripts/generate-evoluciones.mjs y regenerar.",
+          "Los métodos sin corrección específica de Pokémon Z proceden de PokéAPI.",
         evoluciones: salida,
       },
       null,

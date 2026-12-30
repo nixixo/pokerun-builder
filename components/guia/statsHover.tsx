@@ -1,26 +1,7 @@
-// components/guia/statsHover.tsx
-//
-// Tooltip con las stats base de un Pokémon de entrenador, colgado del nombre
-// en su tarjeta. Sirve para lo que la tarjeta no dice: si al rival le pegas por
-// el lado físico o el especial, y si le vas a ganar la iniciativa.
-//
-// Solo stats a propósito — la habilidad y el objeto ya tienen su propio hover
-// (ver hoverDescription.tsx), y meterlo todo en el mismo globo lo volvería
-// ilegible.
-//
-// Las stats salen de la Pokédex Z, así que son las del romhack, no las
-// oficiales. Cuando una especie no matchea (variantes sin entrada propia) no
-// hay tooltip: se devuelven los children tal cual, sin cursor de ayuda.
-//
-// Por qué `position: fixed` y no un absolute como hoverDescription: tanto el
-// banner de batalla como la tarjeta de entrenador son `overflow-hidden`, y un
-// globo de 160 px colgado hacia arriba se corta contra el borde del contenedor.
-// Fijo escapa del recorte (ningún ancestro tiene transform, que es lo único que
-// lo volvería a atrapar) y además puede decidir si abre arriba o abajo según lo
-// que quede de pantalla.
-
+import { dialogoGuia, fichaGuia } from "./Interfaz";
 import { useRef, useState } from "react";
-import { CircleAlert } from "lucide-react";
+import { Modal } from "../shared/Modal";
+import { Info, X } from "lucide-react";
 import type { SpeciesInfo } from "./useSpeciesData";
 
 type Stats = NonNullable<SpeciesInfo["stats"]>;
@@ -38,8 +19,8 @@ const FILAS: { key: keyof Stats; label: string }[] = [
 // Blissey): con 255 casi todo queda en un tercio del ancho y las diferencias
 // que importan — entre un 70 y un 110 — dejan de verse.
 const ESCALA = 200;
-const ANCHO = 176;
-const ALTO_APROX = 160; // solo para decidir si abre hacia arriba o hacia abajo
+const ANCHO = 212;
+const ALTO_APROX = 204; // solo para decidir si abre hacia arriba o hacia abajo
 
 /** Verde alto, ámbar medio, rojo bajo: el color solo, sin número, ya ordena. */
 function colorStat(valor: number): string {
@@ -49,8 +30,9 @@ function colorStat(valor: number): string {
   return "#f87171";
 }
 
-export function StatsHover({ stats, children }: { stats: Stats | null; children: React.ReactNode }) {
-  const anclaRef = useRef<HTMLSpanElement>(null);
+export function StatsHover({ stats, nombre, children }: { nombre:string; stats: Stats | null; children: React.ReactNode }) {
+  const anclaRef = useRef<HTMLButtonElement>(null);
+  const [abierto, ver] = useState(false);
   const [pos, setPos] = useState<{ top: number; left: number } | null>(null);
 
   const abrir = () => {
@@ -69,33 +51,12 @@ export function StatsHover({ stats, children }: { stats: Stats | null; children:
 
   const total = FILAS.reduce((suma, f) => suma + (stats[f.key] ?? 0), 0);
 
-  return (
-    // inline-flex y no inline a secas: el nombre que va dentro lleva `truncate`,
-    // y overflow:hidden no hace nada sobre una caja inline. Como ítem flex sí
-    // recorta, y el min-w-0 evita que empuje al nivel fuera de la tarjeta.
-    //
-    // El icono no es adorno: sin él nadie descubre que el nombre esconde algo,
-    // porque el cursor de ayuda solo aparece cuando ya estás encima. Va con
-    // `shrink-0` para que lo que se recorte al faltar sitio sea el nombre y no
-    // la señal de que hay algo que mirar.
-    <span
-      ref={anclaRef}
-      onMouseEnter={abrir}
-      onMouseLeave={() => setPos(null)}
-      className="relative inline-flex min-w-0 cursor-help items-center gap-1"
-    >
-      {children}
-      <CircleAlert className="h-3 w-3 shrink-0 text-slate-500" />
-      {pos && (
-        <span
-          className="pointer-events-none fixed z-50 block rounded-lg border border-slate-700/70 bg-slate-950/95 p-2 shadow-xl shadow-black/50"
-          style={{ top: pos.top, left: pos.left, width: ANCHO }}
-        >
+  const barras = <>
           {FILAS.map((f) => {
             const valor = stats[f.key] ?? 0;
             return (
-              <span key={f.key} className="mb-1 flex items-center gap-1.5 last:mb-0">
-                <span className="w-[52px] shrink-0 text-[11px] uppercase tracking-wide text-slate-500">{f.label}</span>
+              <span key={f.key} className="mb-2 flex items-center gap-1.5 last:mb-0">
+                <span className="w-16 shrink-0 text-xs text-slate-300">{f.label}</span>
                 <span className="w-6 shrink-0 text-right text-[12px] font-bold tabular-nums text-slate-200">{valor}</span>
                 <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-800">
                   <span
@@ -106,12 +67,30 @@ export function StatsHover({ stats, children }: { stats: Stats | null; children:
               </span>
             );
           })}
-          <span className="mt-1.5 flex items-center justify-between border-t border-slate-800 pt-1.5 text-[11px] uppercase tracking-wide text-slate-500">
+          <span className="mt-1.5 flex items-center justify-between border-t border-slate-800 pt-1.5 text-xs text-slate-300">
             Total
             <span className="text-[12px] font-bold tabular-nums text-slate-300">{total}</span>
           </span>
-        </span>
-      )}
-    </span>
-  );
+  </>;
+  return <>
+    <button type="button" ref={anclaRef} aria-label={`Estadísticas de ${nombre}`} aria-haspopup="dialog"
+      onPointerEnter={e=>{if(e.pointerType==="mouse") abrir();}}
+      onPointerLeave={()=>setPos(null)}
+      onClick={()=>{setPos(null);ver(true);}}
+      className="inline-flex min-h-10 min-w-0 items-center gap-1 rounded-lg text-left hover:bg-sky-900/30">
+      {children}<Info aria-hidden="true" className="size-4 shrink-0 text-sky-300"/>
+    </button>
+    {pos && !abierto && <span aria-hidden="true" className="pointer-events-none fixed z-50 block rounded-xl border border-slate-700 bg-slate-950 p-3 shadow-xl"
+      style={{top:pos.top,left:pos.left,width:ANCHO}}>{barras}</span>}
+    {abierto && <Modal label={`Estadísticas de ${nombre}`} onClose={()=>ver(false)} className={dialogoGuia}>
+      <article className={`${fichaGuia} border-sky-700/60 p-4`}>
+        <header className="mb-4 flex items-center justify-between gap-2">
+          <div><p className="text-xs font-semibold text-sky-300">Estadísticas base</p>
+            <h3 className="text-lg font-bold">{nombre}</h3></div>
+          <button type="button" aria-label="Cerrar información" className="grid size-11 place-items-center rounded-xl bg-slate-800 hover:bg-slate-700" onClick={()=>ver(false)}><X className="size-5"/></button>
+        </header>
+        {barras}
+      </article>
+    </Modal>}
+  </>;
 }

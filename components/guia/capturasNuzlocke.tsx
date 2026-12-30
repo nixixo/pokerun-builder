@@ -1,3 +1,4 @@
+import { Desplegable, panelGuia } from "./Interfaz";
 import { Checkbox, Switch } from "@/components/shared/booleanControls";
 import { Check, ChevronDown, MapPin, Target } from "lucide-react";
 import { codecBooleano, codecJson, usePreferenciaLocal } from "@/components/shared/preferenciaLocal";
@@ -54,12 +55,11 @@ export function CapturasNuzlocke({ lugares, zonas, onNavigate, progreso, isVisit
   return (
     <details aria-label="Capturas Nuzlocke" open={!plegado}
       onToggle={(event) => setPlegado(!event.currentTarget.open)}
-      className="group mb-4 rounded-xl border border-slate-700/60 bg-slate-900/70">
-      <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 px-4 py-2 font-semibold [&::-webkit-details-marker]:hidden">
+      className={panelGuia}>
+      <Desplegable principal>
           <Target size={16} aria-hidden="true" className="text-emerald-300" />
           Capturas Nuzlocke
-          <ChevronDown size={16} aria-hidden="true" className="ml-auto group-open:rotate-180" />
-      </summary>
+      </Desplegable>
       <div className="border-t border-slate-700/50 px-4 py-3">
           <Switch checked={activo} onChange={setActivo} className="text-sm text-slate-200">
             Modo Nuzlocke
@@ -74,11 +74,11 @@ export function CapturasNuzlocke({ lugares, zonas, onNavigate, progreso, isVisit
               Mostrar también las resueltas
             </Checkbox>
           </div>
-          <p className="mb-3 text-xs text-slate-400">Una captura por localidad con Pokémon salvajes registrados. Las visitas repetidas comparten progreso. Corrige aquí el registro de captura. Para cambiar el equipo usa «Mi equipo y banquillo».</p>
+          <p className="mb-3 text-xs text-slate-400">Una captura por localidad. Las visitas repetidas comparten el registro.</p>
           {visibles.length === 0 ? (
             <p className="text-sm text-slate-300">No quedan capturas pendientes.</p>
           ) : (
-            <ul className="grid max-h-80 grid-cols-1 content-start gap-2 overflow-y-auto pr-1 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+            <ul className="grid max-h-80 grid-cols-[repeat(auto-fit,minmax(min(100%,15rem),1fr))] content-start gap-2 overflow-y-auto pr-1">
               {visibles.map(({ clave, entradas, nombre }) => {
                 const estado = estados.get(clave) ?? "pendiente";
                 const salvajes = entradas.filter(i => zonas[i].pokemon_salvajes.length);

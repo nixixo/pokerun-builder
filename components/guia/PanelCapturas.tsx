@@ -1,5 +1,5 @@
 import { EstadoVacio } from "../shared/EstadoVacio";
-import { Info as InfoIcon, Swords, MapPin, UserRound, ShieldAlert, Crown, CornerRightDown, TrendingUp } from "lucide-react";
+import { Info as InfoIcon, Swords, MapPin, UserRound, ShieldAlert, CornerRightDown, TrendingUp } from "lucide-react";
 import type { Zone } from "./types";
 import type { Tramo } from "./levelCaps";
 import { useSpeciesData } from "./useSpeciesData";
@@ -7,10 +7,9 @@ import { useEvolutions } from "./useEvolutions";
 import { useEquipoBuilder } from "./useEquipoBuilder";
 import { findPreviousImportantBattle, buildCaptureCandidates, BST_POTENTE,
   type RivalAnalysis, type FormaAlcanzable } from "./battlePrep";
-import { ZoneSpriteImg } from "./zoneSpriteImage";
-import { TypeBadge, TYPE_LABEL_ES } from "./TipoCombate";
+import { TarjetaAnalisis, panelAnalisis, rejillaAnalisis } from "./TarjetaAnalisis";
+import { TYPE_LABEL_ES } from "./TipoCombate";
 import { nombreZona } from "./formato";
-import styles from "./nextImportantBattle.module.css";
 
 /**
  * La cadena entera, escrita, para el tooltip: "Gible → Gabite (nivel 24) →
@@ -66,7 +65,7 @@ export function PanelCapturas({
   );
 
   return (
-    <div className="mt-3 rounded-xl border border-emerald-500/20 bg-slate-950/40 p-3">
+    <div className={panelAnalisis}>
       {candidatePool.candidates.length === 0 &&
         <EstadoVacio titulo="Sin capturas recomendadas en este tramo."/>}
       <div className="mb-2.5 flex flex-wrap items-center gap-1.5">
@@ -76,7 +75,7 @@ export function PanelCapturas({
           </span>
         )}
       </div>
-      <div className={styles.cards}>
+      <div className={rejillaAnalisis}>
         {candidatePool.candidates.map((c) => {
           // El protagonista de la tarjeta es la forma con la que vas a
           // pelear, no la que atrapas: los tipos y la puntuación ya son los
@@ -90,70 +89,18 @@ export function PanelCapturas({
             ? getSpriteUrl?.(c.evolucion.nombre) ?? null
             : getSpriteUrl?.(c.name, c.spriteBase) ?? null;
           return (
-            // Tarjeta en columna y a toda la altura de su celda: los motivos
-            // son de largo muy distinto (uno tiene tres líneas y otro
-            // ninguna) y con la fila horizontal de antes cada sprite quedaba
-            // a una altura, con la zona flotando donde le tocara. Así la
-            // cabecera arranca siempre arriba y la zona se pega abajo con
-            // `mt-auto`, y las cuatro tarjetas se leen en la misma retícula.
-            <div
-              key={c.name}
-              className={`flex h-full flex-col gap-2 rounded-xl border border-l-[3px] p-2.5 ${
-                c.hitsAce ? "border-amber-500/40 bg-amber-500/5" : "border-slate-700/50 bg-slate-900/70"
-              }`}
-            >
-              {/* `items-start` y no `items-center`: los tipos de un Pokémon
-                  doble envuelven a dos líneas en columna estrecha, y
-                  centrando la fila el sprite bajaba siete píxeles solo en
-                  esas tarjetas — la fila de sprites quedaba en zigzag. */}
-              <div className="flex items-start gap-2.5">
-                {/* Mismo tamaño de sprite que las fichas de salvajes y de
-                    entrenador: el Pokémon es el protagonista de la tarjeta
-                    y con 36 px competía con el texto en vez de mandar. */}
-                <div className="relative flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-radial from-sky-800/40 to-slate-950/80 ring-1 ring-sky-300/15">
-                  {c.hitsAce && (
-                    <Crown className="absolute -right-1 -top-1 h-3.5 w-3.5 text-amber-400 drop-shadow" />
-                  )}
-                  {sprite ? (
-                    <ZoneSpriteImg
-                      rawUrl={sprite}
-                      alt={nombreUsado}
-                      className="h-12 w-12 object-contain [image-rendering:pixelated]"
-                      placeholderClassName="h-6 w-6 opacity-40 animate-pulse"
-                    />
-                  ) : (
-                    <span className="text-[11px] text-slate-600">?</span>
-                  )}
-                </div>
-
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-baseline justify-between gap-1.5">
-                    <span className="break-words text-sm font-bold text-slate-100">{nombreUsado}</span>
-                    {/* Las stats justifican por sí solas media lista, así que
-                        el número va a la vista y no escondido en un hover. */}
-                    {c.bst >= BST_POTENTE && (
-                      <span
-                        title={`${c.bst} de suma de stats base. Un Pokémon así aguanta y pega más que casi cualquier cosa que se atrape en el tramo, tenga o no ventaja de tipo.`}
-                        className="flex shrink-0 items-center gap-0.5 rounded-md bg-violet-500/15 px-1 py-0.5 text-[11px] font-extrabold tabular-nums text-violet-300 ring-1 ring-violet-500/30"
-                      >
-                        <TrendingUp className="h-2.5 w-2.5" />
-                        {c.bst}
-                      </span>
-                    )}
-                  </div>
-                  <div className="mt-1 flex flex-wrap gap-1">
-                    {c.types.map((t) => (
-                      <TypeBadge key={t} type={t} destacado={c.offensiveHits.includes(t)} />
-                    ))}
-                  </div>
-                </div>
-              </div>
-
-              {/* Los porqués, todos con icono del mismo tamaño para que
-                  formen un raíl a la izquierda en vez de tres líneas sueltas.
-                  Toda tarjeta tiene al menos uno — o pega bien, o es potente:
-                  son las dos únicas razones por las que algo entra aquí. */}
-              <div className="flex flex-col gap-1 border-t border-slate-800/70 pt-1.5 text-xs leading-snug">
+            <TarjetaAnalisis key={c.name} nombre={nombreUsado} sprite={sprite} tipos={c.types}
+              destacados={c.offensiveHits} corona={c.hitsAce} tono={c.hitsAce ? "destacado" : "neutro"}
+              etiqueta={c.bst >= BST_POTENTE && (
+                <span title={`${c.bst} de suma de estadísticas base`}
+                  className="flex items-center gap-1 rounded-md bg-violet-500/15 px-1.5 py-0.5 text-xs font-bold tabular-nums text-violet-300">
+                  <TrendingUp className="size-3"/>{c.bst}
+                </span>
+              )}
+              pie={<div className="mt-auto flex items-center gap-1 rounded-md bg-sky-950/60 px-2 py-1 text-xs text-sky-200">
+                <MapPin className="size-3 shrink-0"/>
+                <span className="break-words">{c.zoneNames.map(nombreZona).join(", ")}</span>
+              </div>}>
                   {/* La ventaja de tipo se decía solo encendiendo un poco el
                       badge del tipo, que no lo ve nadie. Dicho con números
                       es la información que justifica la recomendación. */}
@@ -216,20 +163,11 @@ export function PanelCapturas({
                           cosa: si el requisito ya está escrito ahí al lado, el
                           icono no añade nada. */}
                       {c.evolucion.necesitaAlgoMas && c.evolucion.nivel !== null && (
-                        <InfoIcon className="h-2.5 w-2.5 shrink-0 text-slate-500" />
+                        <InfoIcon className="h-2.5 w-2.5 shrink-0 text-slate-400" />
                       )}
                     </div>
                   )}
-              </div>
-
-              <div
-                title={c.zoneNames.map(nombreZona).join(", ")}
-                className="mt-auto flex items-center gap-1 rounded-md bg-sky-950/60 px-2 py-1 text-xs text-sky-200"
-              >
-                <MapPin className="size-3 shrink-0" />
-                <span className="break-words">{c.zoneNames.map(nombreZona).join(", ")}</span>
-              </div>
-            </div>
+            </TarjetaAnalisis>
           );
         })}
       </div>

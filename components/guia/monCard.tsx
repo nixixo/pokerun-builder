@@ -20,6 +20,7 @@
 // components/shared/recursoJson.ts, que cachea por ruta — el JSON ya está
 // descargado y parseado por el componente de arriba.
 
+import { tarjetaGuia } from "./Interfaz";
 import { Lightbulb, ShieldAlert, X as XIcon, Zap } from "lucide-react";
 import type { TrainerMon } from "./types";
 import { ZoneSpriteImg } from "./zoneSpriteImage";
@@ -54,6 +55,8 @@ export function MonCard({
   const { getAbilityDescription } = useAbilityDescriptions();
   const { getSpeciesInfo } = useSpeciesData();
 
+  const habilidad = /^no especificada$/i.test(mon.habilidad ?? "") ? null : mon.habilidad;
+  const objeto = /^no especificado$/i.test(mon.objeto ?? "") ? null : mon.objeto;
   const sprite = getSpriteUrl?.(mon.especie, mon.spriteBase) ?? null;
 
   // Manda lo que traiga el JSON de la guía (las variantes del romhack cambian
@@ -105,10 +108,10 @@ export function MonCard({
     ) : null;
 
   return (
-    <div className="flex min-w-0 gap-3 rounded-lg border border-slate-700/50 bg-slate-900/70 p-2.5">
+    <div className={`${tarjetaGuia} flex gap-2`}>
       {/* Panel del sprite: ocupa todo el alto de la tarjeta, centrado — el foco
           visual pasa a ser el Pokémon, no un ícono chico al lado del nombre. */}
-      <div className="flex size-16 shrink-0 items-center justify-center self-start rounded-md bg-slate-950/60 ring-1 ring-slate-700/40">
+      <div className="flex size-14 shrink-0 items-center justify-center self-start rounded-xl bg-radial from-sky-800/40 to-slate-950/80 ring-1 ring-sky-300/15">
         {sprite ? (
           <ZoneSpriteImg
             rawUrl={sprite}
@@ -131,8 +134,8 @@ export function MonCard({
           {/* El hover de stats va en TODOS los entrenadores, no solo en los
               importantes: la tarjeta es la misma y el dato sirve igual contra
               un campesino con un Gogoat que contra un Regente. */}
-          <StatsHover stats={getSpeciesInfo(mon.especie, { spriteBase: mon.spriteBase })?.stats ?? null}>
-            <span className="break-words text-[13px] font-bold">{mon.especie}</span>
+          <StatsHover nombre={mon.especie} stats={getSpeciesInfo(mon.especie, { spriteBase: mon.spriteBase })?.stats ?? null}>
+            <span className="break-words text-sm font-bold">{mon.especie}</span>
           </StatsHover>
           <span className="shrink-0 rounded-md bg-violet-500/15 px-1.5 py-0.5 text-[13px] font-extrabold tabular-nums text-violet-300 ring-1 ring-violet-500/30">
             Nv. {mon.nivel}
@@ -154,26 +157,26 @@ export function MonCard({
           </div>
         )}
 
-        {(mon.habilidad || mon.objeto) && <div className="flex flex-wrap items-center gap-x-3">
-          {mon.habilidad && <HoverDescription label={mon.habilidad} description={getAbilityDescription(mon.habilidad)}>
+        {(habilidad || objeto) && <div className="flex flex-wrap items-center gap-x-3">
+          {habilidad && <HoverDescription label={habilidad} description={getAbilityDescription(habilidad)}>
             <span className="flex items-start gap-1.5 text-[13px] leading-snug text-slate-300">
               <Zap className="h-3 w-3 shrink-0 translate-y-[1.5px] text-amber-400" />
-              <span>{mon.habilidad}</span>
+              <span>{habilidad}</span>
             </span>
           </HoverDescription>}
 
-          {mon.objeto && <HoverDescription label={mon.objeto} objeto sprite={getItemSpriteUrl(mon.objeto)} description={getItemDescription(mon.objeto)}>
+          {objeto && <HoverDescription label={objeto} objeto sprite={getItemSpriteUrl(objeto)} description={getItemDescription(objeto)}>
             <span className="flex items-start gap-1.5 text-[13px] leading-snug text-slate-300">
-              {getItemSpriteUrl(mon.objeto) ? (
+              {getItemSpriteUrl(objeto) ? (
                 <img
-                  src={getItemSpriteUrl(mon.objeto)!}
-                  alt={mon.objeto}
+                  src={getItemSpriteUrl(objeto)!}
+                  alt={objeto}
                   className="h-3.5 w-3.5 shrink-0 translate-y-[1px] object-contain [image-rendering:pixelated]"
                 />
               ) : (
                 <XIcon className="h-3 w-3 shrink-0 translate-y-[1.5px] text-slate-600" />
               )}
-              <span>{mon.objeto}</span>
+              <span>{objeto}</span>
             </span>
           </HoverDescription>}
         </div>}

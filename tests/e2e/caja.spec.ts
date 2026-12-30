@@ -72,3 +72,22 @@ for (const nuz of [false,true]) test("Alta manual sin red en caja vacía "+(nuz?
   await expect(page.getByRole("button",{name:/Reserva Chespin/})).toBeVisible();
   if(nuz) expect(await page.evaluate(()=>JSON.parse(localStorage.getItem("guia:nuzlocke:capturas:v1")!))).toEqual([[expect.stringMatching(/^manual:/),"capturado","Chespin"]]);
 });
+
+for (const [de, a, nivel, width] of [
+  ["Banette", "Zippectre", 40, 360],
+  ["Maushold", "Gourmaus", 38, 1280],
+] as const) test("Evolución de Z en caja · " + de, async ({page}) => {
+  await page.setViewportSize({width, height:800});
+  await page.goto("/guia");
+  await page.evaluate(nombre => localStorage.setItem("guia:capturas:v1", JSON.stringify([nombre])), de);
+  await page.reload();
+  const boton = (name:string) => page.getByRole("button", {name, exact:true});
+  await boton("Banquillo 1").click();
+  await page.getByRole("button", {name:new RegExp("Reserva " + de)}).click();
+  await boton("Ver ficha").click();
+  await boton("Evolucionar a " + a + " · Nv. " + nivel).click();
+  await expect.poll(() => page.evaluate(() => localStorage.getItem("guia:capturas:v1"))).toBe(JSON.stringify([a]));
+  await page.reload();
+  await boton("Banquillo 1").click();
+  await expect(page.getByRole("button", {name:new RegExp("Reserva " + a)})).toBeVisible();
+});

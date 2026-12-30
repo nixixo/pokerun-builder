@@ -5,21 +5,17 @@ import { useSpeciesData } from "./useSpeciesData";
 import type { ZoneTrainer } from "./types";
 import type { RivalAnalysis } from "./battlePrep";
 import type { RivalMiembro } from "./equipoVsRival";
-import styles from "./nextImportantBattle.module.css";
 import { Info as InfoIcon, Swords, Skull, ShieldAlert, TrendingDown, Crown, ArrowUpNarrowWide, TrendingUp } from "lucide-react";
-import { TypeBadge, TYPE_LABEL_ES } from "./TipoCombate";
-import { ZoneSpriteImg } from "./zoneSpriteImage";
+import { TYPE_LABEL_ES } from "./TipoCombate";
+import { TarjetaAnalisis, panelAnalisis, rejillaAnalisis } from "./TarjetaAnalisis";
 import { VEREDICTO_LABEL, analizarEquipoContraRival, type MiembroContraRival, type Veredicto } from "./equipoVsRival";
 
 // Un color por veredicto, el mismo en el chip y en el borde de la tarjeta, para
 // poder barrer los seis sin leer: verde el que gana el combate, rosa el que se
 // muere, gris el que no aporta.
-const VEREDICTO_TARJETA: Record<Veredicto, string> = {
-  clave: "border-emerald-500/40 bg-emerald-500/5",
-  sirve: "border-sky-500/30 bg-slate-900/70",
-  banquillo: "border-slate-700/50 bg-slate-900/70",
-  peligro: "border-rose-500/40 bg-rose-500/5",
-};
+const VEREDICTO_TARJETA = {
+  clave: "favorable", sirve: "apoyo", banquillo: "neutro", peligro: "riesgo",
+} as const;
 
 const VEREDICTO_CHIP: Record<Veredicto, string> = {
   clave: "border-emerald-400/40 bg-emerald-400/15 text-emerald-300",
@@ -72,7 +68,7 @@ function ResumenEquipo({ resumen, nombreAs }: {
               <div className="mt-2.5 flex flex-wrap gap-x-6 gap-y-2">
                 {resumen.statsFlojas.map((stat) => (
                   <div key={stat.key}>
-                    <span className="block text-xl font-semibold tabular-nums text-slate-100"><span className="text-sm text-slate-500">~</span>{stat.avg}</span>
+                    <span className="block text-xl font-semibold tabular-nums text-slate-100"><span className="text-sm text-slate-400">~</span>{stat.avg}</span>
                     <span className="text-xs text-slate-400">{stat.label}</span>
                   </div>
                 ))}
@@ -131,39 +127,12 @@ function TarjetaMiembro({
   // "pega x2 a 1, incluido el as" es dar dos veces el mismo dato.
   const as = nombreAs ? <NombreAs nombre={nombreAs} /> : <span className="font-bold text-amber-300">el as</span>;
   return (
-    <div className={`flex h-full flex-col gap-2 rounded-xl border border-l-[3px] p-2.5 ${VEREDICTO_TARJETA[veredicto]}`}>
-      <div className="flex items-start gap-2.5">
-        <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-radial from-sky-800/40 to-slate-950/80 ring-1 ring-sky-300/15">
-          {sprite ? (
-            <ZoneSpriteImg
-              rawUrl={sprite}
-              alt={miembro.nombre}
-              className="h-12 w-12 object-contain [image-rendering:pixelated]"
-            />
-          ) : (
-            <span className="text-[11px] text-slate-600">?</span>
-          )}
-        </div>
-
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-baseline justify-between gap-1.5">
-            <span className="min-w-0 break-words text-sm font-bold text-slate-100">{miembro.nombre}</span>
-            <span
-              title={VEREDICTO_MOTIVO[veredicto]}
-              className={`shrink-0 rounded-full border px-1.5 py-0.5 text-[11px] font-bold uppercase tracking-wide ${VEREDICTO_CHIP[veredicto]}`}
-            >
-              {VEREDICTO_LABEL[veredicto]}
-            </span>
-          </div>
-          <div className="mt-1 flex flex-wrap gap-1">
-            {miembro.tipos.map((t) => (
-              <TypeBadge key={t} type={t} />
-            ))}
-          </div>
-        </div>
-      </div>
-
-      <div className="flex flex-col gap-1 border-t border-slate-800/70 pt-1.5 text-xs leading-snug">
+    <TarjetaAnalisis nombre={miembro.nombre} sprite={sprite} tipos={miembro.tipos}
+      tono={VEREDICTO_TARJETA[veredicto]}
+      etiqueta={<span title={VEREDICTO_MOTIVO[veredicto]}
+        className={`rounded-full border px-1.5 py-0.5 text-[11px] font-bold uppercase tracking-wide ${VEREDICTO_CHIP[veredicto]}`}>
+        {VEREDICTO_LABEL[veredicto]}
+      </span>}>
         {analisis.golpeaA > 0 && (
           <div className="flex items-center gap-1 font-semibold text-emerald-300/90">
             <Swords className="h-2.5 w-2.5 shrink-0" />
@@ -231,8 +200,7 @@ function TarjetaMiembro({
             <span className="min-w-0 break-words">Estimado por tipo</span>
           </div>
         )}
-      </div>
-    </div>
+    </TarjetaAnalisis>
   );
 }
 
@@ -274,13 +242,13 @@ export function PanelEquipo({ rivales: rivalesVisibles, rivalAnalysis, esBoss }:
   ) : null;
 
   return (
-    <div className="mt-3 rounded-xl border border-emerald-500/20 bg-slate-950/40 p-3">
+    <div className={panelAnalisis}>
 
       {!equipoAnalisis && <EstadoVacio titulo={equipo.miembros.length ? "Faltan datos del rival" : "Equipo vacío"}
         detalle={equipo.miembros.length ? undefined : "Añade un Pokémon al equipo para comparar."}/>}
       {equipoAnalisis && (
         <>
-          <div className={styles.cards}>
+          <div className={rejillaAnalisis}>
             {equipoAnalisis.orden.map((a) => (
               <TarjetaMiembro
                 key={a.miembro.indice}

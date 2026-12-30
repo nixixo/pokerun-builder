@@ -18,23 +18,23 @@ export function StarterPicker({
   return (
     <div className="mb-2 rounded-xl border border-sky-500/25 bg-sky-500/5 px-3 py-2">
       <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
-        <span className="text-[12px] font-bold uppercase tracking-[0.15em] text-sky-300/80">
+        <span className="text-sm font-semibold text-sky-200">
           Tu inicial
         </span>
         {inicial ? (
           <button
             type="button"
             onClick={() => setInicial(null)}
-            className="text-[12px] font-semibold uppercase tracking-wide text-slate-500 transition hover:text-slate-300"
+            className="min-h-9 rounded-lg bg-slate-900 px-2 text-xs font-semibold text-slate-300 hover:text-white"
           >
             Quitar
           </button>
         ) : (
-          <span className="text-[12px] text-slate-500">Elige para ver el equipo exacto</span>
+          <span className="text-[12px] text-slate-300">Elige para ver el equipo exacto</span>
         )}
       </div>
 
-      <div className="flex flex-wrap gap-1.5">
+      <div className="grid grid-cols-3 gap-1.5">
         {STARTERS.map((s) => {
           const activo = inicial === s;
           const sprite = getSpriteUrl?.(s);
@@ -47,7 +47,7 @@ export function StarterPicker({
               // hay algo elegido.
               onClick={() => setInicial(activo ? null : s)}
               aria-pressed={activo}
-              className={`flex items-center gap-1.5 rounded-lg border px-2 py-1 transition ${
+              className={`flex min-h-11 min-w-0 flex-wrap items-center justify-center gap-1 rounded-xl border px-0.5 py-1.5 transition ${
                 activo
                   ? "border-sky-400/60 bg-sky-400/15 text-slate-100"
                   : "border-slate-700/60 bg-slate-950/50 text-slate-400 hover:border-slate-500 hover:text-slate-200"
@@ -57,13 +57,13 @@ export function StarterPicker({
                 <ZoneSpriteImg
                   rawUrl={sprite}
                   alt={s}
-                  className={`h-7 w-7 object-contain [image-rendering:pixelated] ${activo ? "" : "opacity-60"}`}
+                  className={`size-9 object-contain [image-rendering:pixelated] ${activo ? "" : "opacity-60"}`}
                   placeholderClassName="h-4 w-4 opacity-40 animate-pulse"
                 />
               ) : null}
-              <span className="text-[12px] font-bold">{s}</span>
+              <span className="text-xs font-semibold [overflow-wrap:anywhere]">{s}</span>
               <span
-                className="rounded-full px-1.5 py-0.5 text-[11px] font-bold uppercase tracking-wide"
+                className="rounded-full px-1.5 py-0.5 text-[11px] font-bold"
                 style={typeEsChipStyle(STARTER_TIPO[s])}
               >
                 {STARTER_TIPO[s]}

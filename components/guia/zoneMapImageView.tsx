@@ -160,7 +160,7 @@ export function ZoneMapImageView({
       <span className="pointer-events-none absolute left-2.5 top-2.5 h-2.5 w-2.5 border-l border-t border-sky-500/40 z-10" />
       <span className="pointer-events-none absolute right-2.5 top-2.5 h-2.5 w-2.5 border-r border-t border-sky-500/40 z-10" />
 
-      <p className="relative mb-2 text-sm text-slate-500">
+      <p className="relative mb-2 rounded-xl bg-slate-950/60 p-2 text-[13px] text-slate-300">
         {markers.length} zonas ubicadas en el mapa. Selecciona un punto para ver su zona.
       </p>
 
@@ -289,7 +289,7 @@ export function ZoneMapImageView({
         </AnimatePresence>
       </div>
 
-      <div className="relative mt-2 flex flex-wrap items-center gap-4 px-1 text-xs text-slate-500">
+      <div className="relative mt-2 flex flex-wrap items-center gap-4 px-1 text-xs text-slate-400">
         <span className="flex items-center gap-1.5">
           <span className="h-2.5 w-2.5 rounded-full border border-white/40 bg-slate-600" /> Apagado = sin hover
         </span>

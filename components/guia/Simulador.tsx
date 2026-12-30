@@ -1,3 +1,4 @@
+import { Desplegable } from "./Interfaz";
 import { IconoTarjetaObjeto } from "./zona/iconoTarjetaObjeto";
 import { Package, CloudSun, Sprout, ArrowRightLeft, ChartNoAxesCombined, Swords, Shield, SlidersHorizontal, Zap } from "lucide-react";
 import { EstadoVacio } from "../shared/EstadoVacio";
@@ -43,14 +44,14 @@ function Condiciones({mon, valor, actualizar}:{
       <input type="range" min="1" max="100" aria-label={"PS de "+mon.nombre}
         className="block h-8 min-w-0 w-full accent-emerald-400" value={valor.ps ?? 100} onChange={e=>actualizar({...valor,ps:+e.target.value})}/>
     </label>
-    <select aria-label={"Estado de "+mon.nombre} className="min-h-11 w-full rounded-lg bg-slate-950 px-2"
+    <select aria-label={"Estado de "+mon.nombre} className="min-h-11 w-full rounded-lg border border-slate-700 bg-slate-950 px-2 text-slate-100"
       value={valor.estado ?? "normal"} onChange={e=>actualizar({...valor,estado:e.target.value as Condicion["estado"]})}>
       <option value="normal">Sin estado</option><option value="quemado">Quemadura</option>
       <option value="paralizado">Parálisis</option><option value="envenenado">Veneno normal</option>
     </select>
     {["firmeza","autoestima","relincho negro"].includes(canon(mon.habilidad)) &&
       <label className="block">{canon(mon.habilidad)==="firmeza"?"Golpes":"KO"}
-        <select className="block min-h-11 w-full rounded-lg bg-slate-950 px-2" value={valor.impactos ?? valor.bajas ?? 0}
+        <select className="block min-h-11 w-full rounded-lg border border-slate-700 bg-slate-950 px-2 text-slate-100" value={valor.impactos ?? valor.bajas ?? 0}
           onChange={e=>actualizar({...valor,[canon(mon.habilidad)==="firmeza"?"impactos":"bajas"]:+e.target.value})}>
           {[0,1,2,3,4,5,6].map(n=><option key={n}>{n}</option>)}
         </select>
@@ -191,7 +192,7 @@ export function Simulador({ partida, rivales, inverso, dobleInicial, apoyo, nomb
   return <div className="space-y-3 text-sm leading-relaxed text-slate-200">
     {rivales.length>=2 && <div role="group" aria-label="Formato de combate" className="flex gap-1 rounded-xl border border-slate-700 bg-slate-950 p-1">
       {["Individual","Doble"].map((texto,i)=><button key={texto} onClick={()=>modo(!!i)} aria-pressed={doble===!!i}
-        className="min-h-11 flex-1 rounded-lg font-bold aria-pressed:bg-sky-800">{texto}</button>)}
+        className="min-h-11 flex-1 rounded-lg font-bold aria-pressed:bg-sky-700">{texto}</button>)}
     </div>}
     <EquipoRecomendado partida={partida} rivales={rivales.map(enemigo).filter(r=>r!==null)}
       inverso={inverso} nivel={nivel} entrada={entrada} clasificar={clasificar} evoluciones={evoluciones}
@@ -214,7 +215,7 @@ export function Simulador({ partida, rivales, inverso, dobleInicial, apoyo, nomb
       {rival && activo && <div className="rounded-xl border border-slate-700 bg-slate-950/50 px-2">
       <Checkbox className="w-full py-2 text-xs" checked={entrada} onChange={iniciar}>Primer turno tras entrar</Checkbox>
       <details className="border-t border-slate-700 open:pb-2">
-        <summary className="cursor-pointer py-2 font-medium text-sky-200"><SlidersHorizontal className="mr-1 inline size-4"/>Condiciones del combate</summary>
+        <Desplegable><SlidersHorizontal className="mr-1 inline size-4"/>Condiciones del combate</Desplegable>
         <div className="grid grid-cols-2 gap-1.5">
           <Condiciones mon={activo} valor={condiciones["a"+activo.i+activo.nombre] ?? {}}
             actualizar={v=>ajustar(prev=>({...prev,["a"+activo.i+activo.nombre]:v}))}/>
@@ -259,7 +260,7 @@ export function Simulador({ partida, rivales, inverso, dobleInicial, apoyo, nomb
     {frente && rival && <>
       <div role="group" aria-label="Análisis del combate" className="flex gap-1 rounded-xl border border-slate-700 bg-slate-950 p-1">
         {vistas.map(nombre=><button key={nombre} aria-pressed={abierta===nombre} onClick={()=>ver(nombre)}
-          className="min-h-11 min-w-0 flex-1 rounded-lg text-xs font-bold text-slate-300 aria-pressed:bg-sky-800 aria-pressed:text-white">{nombre}</button>)}
+          className="min-h-11 min-w-0 flex-1 rounded-lg text-xs font-bold text-slate-300 aria-pressed:bg-sky-700 aria-pressed:text-white">{nombre}</button>)}
       </div>
       <section hidden={abierta!=="Cruce"} className={caja}>
         <h3 className="flex items-center gap-2 font-bold"><Swords className="size-4 text-sky-300"/>Primer cruce</h3>
@@ -269,7 +270,7 @@ export function Simulador({ partida, rivales, inverso, dobleInicial, apoyo, nomb
           <div className="mt-1 flex flex-wrap items-center gap-2"><strong>{resumen(frente)}</strong>{!!frente.ataques[0]?.efectividad && <TypeBadge type={frente.ataques[0].tipo}/>}</div>
           {frente.ataques[0] && <BarraDanio min={frente.ataques[0].min} max={frente.ataques[0].max}/>}
         </div>
-        <details className="my-2 rounded-lg bg-slate-950/50 px-2"><summary className="cursor-pointer py-3 text-xs font-medium text-slate-300">Comparar ataques y ver efectos</summary>
+        <details className="my-2 rounded-xl bg-slate-950/50 px-2"><Desplegable>Comparar ataques y ver efectos</Desplegable>
           {[{mon:activo,lista:frente.ataques},{mon:rival,lista:frente.peligros}].map(({mon,lista},i)=>
             <div key={i} className="mb-3">
               <p className="font-semibold text-emerald-200">Ataca {mon.nombre}</p>
@@ -303,7 +304,7 @@ export function Simulador({ partida, rivales, inverso, dobleInicial, apoyo, nomb
                 Riesgo <TypeBadge type={otro.tipo}/>{otro.nombre} · {rango(otro)}
               </div>}
           </> : <p className="mt-2 rounded-lg bg-slate-900 p-2 text-xs">Ningún cambio reduce el daño máximo.</p>}
-          <details className="mt-2 rounded-xl bg-slate-950/50 px-2"><summary className="cursor-pointer py-3 text-xs font-medium text-slate-300">Comparar cambios y riesgos</summary>
+          <details className="mt-2 rounded-xl bg-slate-950/50 px-2"><Desplegable>Comparar cambios y riesgos</Desplegable>
             <div className="grid gap-2 pb-2 grid-cols-[repeat(auto-fit,minmax(min(100%,16rem),1fr))]">
             {cambios.map(({c,golpe},i)=><div key={i} className="rounded-xl border border-slate-700 bg-slate-900 p-2 text-xs">
               <div className="flex flex-wrap items-center gap-2">
@@ -365,7 +366,7 @@ export function Simulador({ partida, rivales, inverso, dobleInicial, apoyo, nomb
           </div>)}
         </div>
       </section>}
-      <details className={caja}><summary className="cursor-pointer text-sky-200">Habilidades y objetos considerados</summary>
+      <details className={caja}><Desplegable>Habilidades y objetos considerados</Desplegable>
         <div className="mt-2 grid gap-2 sm:grid-cols-2">
         {[rival,...aliados].map((a,i)=><div key={i} className="min-w-0 space-y-1 rounded-xl border border-slate-700 bg-slate-950/70 p-2 text-xs [overflow-wrap:anywhere]">
           <div className="flex items-center gap-2"><Miniatura nombre={a.nombre} url={getSpriteUrl(a.nombre)}/>

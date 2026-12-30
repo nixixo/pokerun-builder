@@ -88,8 +88,8 @@ test("Cueva Refulgente muestra Nubes de polvo en el encabezado y las fichas", as
   await expect(detalle.getByText("nubes de polvo",{exact:true})).toHaveCount(0);
 });
 
-test("Le Prodige señala la ubicación y el intercambio en Ruta 4",async({page})=>{
-  await page.setViewportSize({width:360,height:720});
+for (const width of [360, 1280]) test("Le Prodige señala la ubicación y el intercambio en Ruta 4 a "+width,async({page})=>{
+  await page.setViewportSize({width,height:720});
   await page.addInitScript(()=>localStorage.setItem("guia:lastZoneIndex","11"));
   await page.goto("/guia");
   const aviso=page.locator("#guide-zone-detail details").filter({hasText:"Cualquier Pokémon · Una sola oferta"});

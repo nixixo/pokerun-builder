@@ -1,6 +1,6 @@
 {
-  "fuente": "PokéAPI — data/v2/csv (pokemon_evolution.csv)",
-  "advertencia": "Niveles del juego oficial. Pokémon Z es un romhack: si alguno no coincide, corregirlo en ANULACIONES de scripts/generate-evoluciones.mjs y regenerar.",
+  "fuente": "PokéAPI y Pokémon Z v2.19 (PBS/pokemon.txt)",
+  "advertencia": "Los métodos sin corrección específica de Pokémon Z proceden de PokéAPI.",
   "evoluciones": [
     {
       "de": "Abra",
@@ -72,6 +72,12 @@
       "metodo": "nivel"
     },
     {
+      "de": "Audino",
+      "a": "Soundow",
+      "nivel": 40,
+      "metodo": "nivel"
+    },
+    {
       "de": "Axew",
       "a": "Fraxure",
       "nivel": 38,
@@ -93,6 +99,12 @@
       "de": "Baltoy",
       "a": "Claydol",
       "nivel": 36,
+      "metodo": "nivel"
+    },
+    {
+      "de": "Banette",
+      "a": "Zippectre",
+      "nivel": 40,
       "metodo": "nivel"
     },
     {
@@ -332,6 +344,12 @@
       "de": "Charmeleon",
       "a": "Charizard",
       "nivel": 36,
+      "metodo": "nivel"
+    },
+    {
+      "de": "Cherrim",
+      "a": "Cherrilier",
+      "nivel": 32,
       "metodo": "nivel"
     },
     {
@@ -730,6 +748,13 @@
     },
     {
       "de": "Eevee",
+      "a": "Cefireon",
+      "nivel": null,
+      "metodo": "Pluma Eólica",
+      "objeto": "Pluma Eólica"
+    },
+    {
+      "de": "Eevee",
       "a": "Espeon",
       "nivel": null,
       "metodo": "subir de nivel felicidad alta y de día"
@@ -773,6 +798,13 @@
       "nivel": null,
       "metodo": "Piedra Hoja",
       "objeto": "Piedra Hoja"
+    },
+    {
+      "de": "Eevee",
+      "a": "Royaleon",
+      "nivel": null,
+      "metodo": "Peluca Regia",
+      "objeto": "Peluca Regia"
     },
     {
       "de": "Eevee",
@@ -1187,6 +1219,12 @@
       "metodo": "intercambio"
     },
     {
+      "de": "Hawlucha",
+      "a": "Halcombate",
+      "nivel": 55,
+      "metodo": "nivel"
+    },
+    {
       "de": "Helioptile",
       "a": "Heliolisk",
       "nivel": null,
@@ -1236,6 +1274,12 @@
       "metodo": "nivel"
     },
     {
+      "de": "Hypno",
+      "a": "Fobeto",
+      "nivel": 65,
+      "metodo": "nivel"
+    },
+    {
       "de": "Igglybuff",
       "a": "Jigglypuff",
       "nivel": null,
@@ -1276,6 +1320,12 @@
       "de": "Joltik",
       "a": "Galvantula",
       "nivel": 36,
+      "metodo": "nivel"
+    },
+    {
+      "de": "Jynx",
+      "a": "Freyjynx",
+      "nivel": 65,
       "metodo": "nivel"
     },
     {
@@ -1476,6 +1526,18 @@
       "metodo": "nivel"
     },
     {
+      "de": "Lunatone",
+      "a": "Constellar",
+      "nivel": null,
+      "metodo": "Subir de nivel con Solrock en el equipo"
+    },
+    {
+      "de": "Luvdisc",
+      "a": "Luvourne",
+      "nivel": 60,
+      "metodo": "nivel"
+    },
+    {
       "de": "Luxio",
       "a": "Luxray",
       "nivel": 30,
@@ -1568,6 +1630,12 @@
       "metodo": "nivel"
     },
     {
+      "de": "Marowak",
+      "a": "Marolier",
+      "nivel": 65,
+      "metodo": "nivel"
+    },
+    {
       "de": "Marshtomp",
       "a": "Swampert",
       "nivel": 36,
@@ -1580,10 +1648,28 @@
       "metodo": "nivel"
     },
     {
+      "de": "Maushold",
+      "a": "Gourmaus",
+      "nivel": 38,
+      "metodo": "nivel"
+    },
+    {
+      "de": "Mawile",
+      "a": "Maidible",
+      "nivel": 45,
+      "metodo": "nivel"
+    },
+    {
       "de": "Meditite",
       "a": "Medicham",
       "nivel": 37,
       "metodo": "nivel"
+    },
+    {
+      "de": "Meltan",
+      "a": "Melmetal",
+      "nivel": null,
+      "metodo": "Amistad alta"
     },
     {
       "de": "Meowth",
@@ -1725,6 +1811,18 @@
       "de": "Nickit",
       "a": "Thievul",
       "nivel": 18,
+      "metodo": "nivel"
+    },
+    {
+      "de": "Nidoran",
+      "a": "Nidorina",
+      "nivel": 16,
+      "metodo": "nivel"
+    },
+    {
+      "de": "Nidoran",
+      "a": "Nidorino",
+      "nivel": 16,
       "metodo": "nivel"
     },
     {
@@ -1897,6 +1995,12 @@
       "a": "Trevenant",
       "nivel": null,
       "metodo": "intercambio"
+    },
+    {
+      "de": "Phione",
+      "a": "Manaphy",
+      "nivel": 40,
+      "metodo": "nivel"
     },
     {
       "de": "Pichu",
@@ -2298,6 +2402,12 @@
       "metodo": "nivel"
     },
     {
+      "de": "Seviper",
+      "a": "Serdupla",
+      "nivel": 52,
+      "metodo": "nivel"
+    },
+    {
       "de": "Sewaddle",
       "a": "Swadloon",
       "nivel": 20,
@@ -2383,6 +2493,20 @@
       "nivel": null,
       "metodo": "Tetera Rajada",
       "objeto": "Tetera Rajada"
+    },
+    {
+      "de": "Sinistea",
+      "a": "Sinistcha",
+      "nivel": null,
+      "metodo": "Piedra Hoja",
+      "objeto": "Piedra Hoja"
+    },
+    {
+      "de": "Sinistea",
+      "a": "Sinistcha",
+      "nivel": null,
+      "metodo": "Piedra Hoja Imbuida",
+      "objeto": "Piedra Hoja Imbuida"
     },
     {
       "de": "Sizzlipede",
@@ -2534,6 +2658,12 @@
       "metodo": "nivel"
     },
     {
+      "de": "Solrock",
+      "a": "Constellar",
+      "nivel": null,
+      "metodo": "Subir de nivel con Lunatone en el equipo"
+    },
+    {
       "de": "Spearow",
       "a": "Fearow",
       "nivel": 20,
@@ -2623,6 +2753,12 @@
       "de": "Stunky",
       "a": "Skuntank",
       "nivel": 34,
+      "metodo": "nivel"
+    },
+    {
+      "de": "Sudowoodo",
+      "a": "Sudrasil",
+      "nivel": 70,
       "metodo": "nivel"
     },
     {
@@ -3059,6 +3195,12 @@
       "a": "Gumshoos",
       "nivel": 20,
       "metodo": "nivel, de día"
+    },
+    {
+      "de": "Zangoose",
+      "a": "Zanghoul",
+      "nivel": 52,
+      "metodo": "nivel"
     },
     {
       "de": "Zigzagoon",

@@ -13,6 +13,7 @@
 // que al escalar el pixel art el navegador no interpole/difumine los
 // bordes — se ve "grande y nítido" en vez de agrandado y borroso.
 
+import { tarjetaGuia } from "./Interfaz";
 import { Fragment, useMemo } from "react";
 import {
   BookOpen,
@@ -86,7 +87,7 @@ function ZoneNav({ anterior, siguiente }: { anterior: PasoNav | null; siguiente:
       // se usa: se recorre la guía saltando de zona en zona. En azul, que es el
       // color de "navegación" en el resto de la página (los pills de conexiones
       // usan el mismo), y con la flecha al mismo tono que el texto.
-      className="flex min-w-0 flex-1 items-center gap-1.5 rounded-lg border border-sky-500/40 bg-sky-500/10 px-2.5 py-1.5 text-[12px] font-semibold text-sky-200 transition hover:border-sky-400/70 hover:bg-sky-500/20 hover:text-white disabled:cursor-default disabled:border-slate-700/50 disabled:bg-slate-950/40 disabled:font-normal disabled:text-slate-600 disabled:hover:border-slate-700/50 disabled:hover:bg-slate-950/40"
+      className="flex min-h-10 min-w-0 flex-1 items-center gap-1.5 rounded-xl border border-sky-500/40 bg-sky-500/10 px-2.5 py-1.5 text-[12px] font-semibold text-sky-200 transition hover:border-sky-400/70 hover:bg-sky-500/20 hover:text-white disabled:cursor-default disabled:border-slate-700/50 disabled:bg-slate-950/40 disabled:font-normal disabled:text-slate-600 disabled:hover:border-slate-700/50 disabled:hover:bg-slate-950/40"
     >
       {lado === "prev" && <ChevronLeft className="h-3.5 w-3.5 shrink-0 text-sky-400" />}
       <span className={`min-w-0 flex-1 truncate ${lado === "next" ? "text-right" : "text-left"}`}>
@@ -277,12 +278,12 @@ export function ZoneDetail({
       )}
 
       {zone.arco ? (
-        <div className="mb-1 flex items-center gap-1.5 text-[13px] uppercase tracking-[0.15em] text-amber-400/80">
+        <div className="mb-1 flex items-center gap-1.5 text-xs font-medium text-amber-400/80">
           <BookOpen className="h-3 w-3" />
           Arco de la historia · no es un lugar
         </div>
       ) : (
-        <div className="mb-1 flex flex-wrap items-center gap-1.5 text-[13px] uppercase tracking-[0.15em] text-slate-500">
+        <div className="mb-1 flex flex-wrap items-center gap-1.5 text-xs font-medium text-slate-400">
           <span className="h-1 w-1 rounded-full bg-sky-400" />
           {fusion ? `Lugar ${posicionLugar} de ${lugares.length}` : `Zona ${activeIndex + 1} de ${zones.length}`}
           {zone.arcoDe && (
@@ -292,7 +293,7 @@ export function ZoneDetail({
             </span>
           )}
           <span
-            className="flex items-center gap-1 text-sky-400/80"
+            className="flex items-center gap-1 text-sky-300"
             title={
               (tramo.hito
                 ? `Tramo ${tramo.numero} de ${tramo.total} — hasta ${tramo.hito.etiqueta} (${tramo.hito.entrenador}).` +
@@ -325,7 +326,7 @@ export function ZoneDetail({
           <button
             type="button"
             onClick={() => onToggleVisited(zone.id)}
-            className={`flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[13px] font-semibold uppercase tracking-wide transition ${
+            className={`flex min-h-11 items-center gap-1.5 rounded-xl border px-3 py-1.5 text-sm font-semibold transition ${
               visited
                 ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20"
                 : "border-slate-700/60 bg-slate-900/60 text-slate-400 hover:border-slate-500 hover:text-slate-200"
@@ -341,7 +342,7 @@ export function ZoneDetail({
           avisar de que aquí se vuelve más de una vez, y poder leer esa vuelta en
           su sitio del recorrido, que es donde dice qué te trae de nuevo. */}
       {fusion && fusion.entradas.length > 1 && (
-        <div className="mb-3 flex flex-wrap items-center gap-1.5 text-[13px] text-slate-500">
+        <div className="mb-3 flex flex-wrap items-center gap-1.5 text-[13px] text-slate-400">
           <History className="h-3 w-3" />
           {fusion.entradas.length} visitas:
           {fusion.entradas.map((i, n) => (
@@ -377,7 +378,7 @@ export function ZoneDetail({
                 type="button"
                 disabled={!target}
                 onClick={() => target && onNavigate(target.zona)}
-                className="flex items-center gap-1 rounded-full border border-dashed border-sky-500/40 bg-sky-500/5 px-3 py-1 text-[12px] font-medium text-sky-300 transition hover:bg-sky-500/15 disabled:cursor-default disabled:opacity-60"
+                className="flex items-center gap-1 min-h-9 rounded-lg border border-sky-500/40 bg-sky-500/5 px-3 py-1 text-[12px] font-medium text-sky-300 transition hover:bg-sky-500/15 disabled:cursor-default disabled:opacity-60"
               >
                 <Link2 className="h-2.5 w-2.5" /> {nombreZona(c)}
               </button>
@@ -434,7 +435,7 @@ export function ZoneDetail({
           </div>
         )}
         {zone.pokemon_salvajes.length > 0 ? (
-          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,16rem),1fr))] gap-2.5">
             {zone.pokemon_salvajes.map((p, i) => {
               const sprite = getSpriteUrl?.(p.nombre, p.spriteBase) ?? null;
               const metodoVisible = p.metodo.charAt(0).toUpperCase() + p.metodo.slice(1);
@@ -452,7 +453,7 @@ export function ZoneDetail({
                   {metodoVisible}
                 </h3>}
                 <div
-                  className="group relative overflow-hidden rounded-xl border border-slate-700/50 bg-slate-950/45 p-3 transition hover:border-emerald-500/30 hover:bg-slate-950/60"
+                  className={`${tarjetaGuia} group relative flex flex-col overflow-hidden transition hover:border-emerald-500/30 hover:bg-slate-950/60`}
                 >
                   {accentKind && <EncounterAccent kind={accentKind} />}
                   <div className="relative z-10 mb-2 flex items-center gap-2">
@@ -469,9 +470,9 @@ export function ZoneDetail({
                       )}
                     </span>
                     <div className="min-w-0 flex-1">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="truncate text-sm font-bold">{p.nombre}</span>
-                        <span className="flex shrink-0 items-center gap-1">
+                      <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+                        <span className="break-words text-sm font-bold">{p.nombre}</span>
+                        <span className="flex flex-wrap items-center gap-1">
                           {p.nivel && (
                             <span className="rounded-full bg-violet-500/15 px-2 py-0.5 text-[13px] font-bold tabular-nums text-violet-300 ring-1 ring-violet-500/30">
                               Nv. {p.nivel}
@@ -519,14 +520,14 @@ export function ZoneDetail({
                         </span>
                       )}
                       {evo.bloqueada && (
-                        <span className="text-slate-500" title={`El máximo de este tramo es ${textoMax(tramoAqui)}.`}>
+                        <span className="text-slate-400" title={`El máximo de este tramo es ${textoMax(tramoAqui)}.`}>
                           {evo.alcanzables.length > 0 ? "· " : ""}
                           {evo.bloqueada.nombre} al {evo.bloqueada.nivel}, fuera del MAX
                         </span>
                       )}
                       {evo.alcanzables.length === 0 && !evo.bloqueada && evo.porOtraVia.length > 0 && (
                         <span
-                          className="text-slate-500"
+                          className="text-slate-400"
                           title={evo.porOtraVia.map((paso) => `${paso.a}: ${paso.metodo}`).join(" · ")}
                         >
                           evoluciona sin depender del nivel
@@ -535,15 +536,15 @@ export function ZoneDetail({
                     </div>
                   )}
                   {p.drop && <p className="relative z-10 text-xs leading-snug text-slate-400">{p.drop}</p>}
-                  {p.nota && <p className="relative z-10 mt-1 text-[13px] leading-snug text-slate-500">{p.nota}</p>}
+                  {p.nota && <p className="relative z-10 mt-1 text-[13px] leading-snug text-slate-400">{p.nota}</p>}
                   </CompactDetails>}
-                  <div className="relative z-10">
+                  <div className="relative z-10 mt-auto flex flex-wrap items-center gap-2 pt-2">
                     {capturas && (
                       <button type="button"
                         aria-label={`Capturar ${p.nombre}`}
                         disabled={capturas.enCurso || (capturas.activo && !!capturas.estado(o.zona))}
                         onClick={() => void capturas.capturar(p, o.zona)}
-                        className="mt-2 inline-flex min-h-8 items-center rounded-md border border-emerald-400/30 bg-emerald-400/10 px-2.5 text-xs font-semibold text-emerald-200 hover:border-emerald-300 disabled:cursor-default disabled:opacity-50">
+                        className="inline-flex min-h-10 flex-1 items-center justify-center rounded-lg border border-emerald-400/30 bg-emerald-400/10 px-2.5 text-xs font-semibold text-emerald-200 hover:border-emerald-300 disabled:cursor-default disabled:opacity-50">
                         Capturar
                       </button>
                     )}
@@ -580,9 +581,9 @@ export function ZoneDetail({
         <div className="mb-6">
           <SectionHead icon={<Sparkles className="h-3.5 w-3.5" />} color="text-sky-300" title="Inicial del rival" count={inicialesRival.length} />
           <StarterPicker getSpriteUrl={getSpriteUrl} />
-          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,16rem),1fr))] gap-2.5">
             {inicialesRival.map((i) => (
-              <div key={i.siTuInicial} className="rounded-xl border border-slate-700/50 bg-slate-950/45 p-3">
+              <div key={i.siTuInicial} className={tarjetaGuia}>
                 <div className="text-[13px] font-semibold uppercase tracking-wide text-sky-300">
                   Si tu inicial es {i.siTuInicial}
                 </div>
@@ -599,7 +600,7 @@ export function ZoneDetail({
       {zone.conversiones && zone.conversiones.length > 0 && (
         <div className="mb-6">
           <SectionHead icon={<Repeat className="h-3.5 w-3.5" />} color="text-violet-300" title="Conversiones" count={zone.conversiones.length} />
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,16rem),1fr))] gap-2.5">
             {zone.conversiones.map((c, i) => (
               <div key={`${c.de}-${i}`} className="rounded-xl border border-slate-700/50 bg-slate-950/45 p-2.5">
                 <div className="flex items-center gap-1.5 text-[13px] font-bold">
@@ -607,7 +608,7 @@ export function ZoneDetail({
                   <span className="shrink-0 text-violet-300">→</span>
                   <span className="truncate">{c.a}</span>
                 </div>
-                {c.nota && <div className="mt-0.5 text-[13px] leading-snug text-slate-500">{c.nota}</div>}
+                {c.nota && <div className="mt-0.5 text-[13px] leading-snug text-slate-400">{c.nota}</div>}
                 {pendientes && <BotonPendiente actions={pendientes} entry={crearPendiente(visitaOriginal(z=>!!z.conversiones?.includes(c)),"Conversión",c.de+" → "+c.a,c.nota ?? "")}/>}
               </div>
             ))}
@@ -628,7 +629,7 @@ export function ZoneDetail({
               return (
                 <div
                   key={`${m.numero}-${i}`}
-                  className={`flex items-center gap-2 rounded-lg border px-3 py-2 text-[13px] transition ${
+                  className={`flex items-center gap-2 rounded-xl border px-2 py-2 text-sm transition ${
                     mtChecked
                       ? "border-emerald-500/30 bg-emerald-500/5 text-slate-300"
                       : "border-slate-700/50 bg-slate-950/40 text-slate-300"
@@ -637,7 +638,7 @@ export function ZoneDetail({
                   <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-sky-500/10 ring-1 ring-sky-500/20">
                     <Disc className="h-4 w-4 text-sky-300" />
                   </span>
-                  <div className="flex-1">
+                  <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
                     <div className="flex flex-wrap items-center gap-1.5">
                       <span className="rounded-md bg-sky-500/15 px-1.5 py-0.5 text-[12px] font-bold uppercase tracking-wide text-sky-300">
                         {/* `numero` ya viene como "MT59": anteponer "MT" a pelo
@@ -646,12 +647,12 @@ export function ZoneDetail({
                       </span>
                       <span className="font-semibold">{m.movimiento}</span>
                     </div>
-                    {m.contexto && <span className="mt-0.5 block text-xs text-slate-500">{m.contexto}</span>}
+                    {m.contexto && <span className="mt-0.5 block text-xs text-slate-400">{m.contexto}</span>}
                     <RequisitoChips requisitos={m.requisitos} pendientes={pendientesDe(m.requisitos, o.zona)} />
+                  </div>
                     {pendientes && !mtChecked ? (
                       <BotonPendiente actions={pendientes} entry={crearPendiente(zones[o.zona], "MT", `${m.numero} · ${m.movimiento}`, m.contexto, m.requisitos)} />
                     ) : null}
-                  </div>
                   {collection && (
                     <CollectCheck checked={mtChecked} onToggle={() => collection.toggleMt(o.zona, o.i)} label={m.numero} />
                   )}
@@ -669,7 +670,7 @@ export function ZoneDetail({
         <div className="mb-6">
           <SectionHead icon={<Swords className="h-3.5 w-3.5" />} color="text-red-400" title="Entrenadores" count={entrenadoresListados.length} />
           {enBanner.size > 0 && (
-            <p className="-mt-1 mb-2.5 text-[13px] text-slate-500">
+            <p className="-mt-1 mb-2.5 text-[13px] text-slate-400">
               {enBanner.size === 1
                 ? `${[...enBanner][0].nombre} no aparece aquí: es la batalla importante de la zona y ya está arriba.`
                 : `Las ${enBanner.size} batallas importantes de la zona no aparecen aquí: están arriba, y se pasa de una a otra con las flechas.`}
@@ -706,7 +707,7 @@ export function ZoneDetail({
                 {/* Solo en combates de rival: el resto de entrenadores no
                     tienen la ranura que depende del inicial. */}
                 {tieneRanuraCondicional(t.equipo) && <StarterPicker getSpriteUrl={getSpriteUrl} />}
-                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,16rem),1fr))] gap-2.5">
                   {equipoSegunInicial(t.equipo, inicial).map((m, j) => (
                     <MonCard key={`${m.especie}-${j}`} mon={m} getSpriteUrl={getSpriteUrl} variante="zona" />
                   ))}
@@ -744,9 +745,9 @@ export function ZoneDetail({
           {/* El cuerpo de texto de la guía: párrafos enteros que se leen
               seguidos, no etiquetas. Va en text-sm (16px) y no en píxeles
               sueltos — es lo más largo que se lee en toda la página. */}
-          <ul className="list-disc space-y-1.5 rounded-xl border border-slate-700/50 bg-slate-950/40 px-5 py-3 text-sm leading-relaxed text-slate-300">
+          <ul className="divide-y divide-slate-700/60 rounded-xl border border-slate-700/60 bg-slate-950/45 px-3 text-sm leading-relaxed text-slate-200 [&>li]:py-3">
             {zone.notas_generales.map((n, i) => (
-              <li key={i} className={n.startsWith("Lente de la Verdad ·") ? "list-none rounded-xl border border-sky-500/30 bg-sky-950/50 p-3 text-sky-100" : undefined}>{n} {pendientes && n.startsWith("Lente de la Verdad ·") && <BotonPendiente actions={pendientes}
+              <li key={i} className={n.startsWith("Lente de la Verdad ·") ? "list-none rounded-xl border border-sky-500/30 bg-sky-950/50 p-3 text-sky-100" : undefined}>{n.replace(/^-\s*/, "")} {pendientes && n.startsWith("Lente de la Verdad ·") && <BotonPendiente actions={pendientes}
                 entry={crearPendiente(visitaOriginal(z=>z.notas_generales.includes(n)),"Nota","Nota de la guía",n)}/>}</li>
             ))}
           </ul>

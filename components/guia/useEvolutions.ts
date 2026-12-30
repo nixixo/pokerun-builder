@@ -6,8 +6,8 @@ import { nombreCatalogoZ } from "./nombresZ";
 // al recomendar una captura: con el tope de nivel de ESTE tramo, ¿hasta dónde
 // llega este bicho antes del combate?
 //
-// El JSON lo escribe scripts/generate-evoluciones.mjs desde los CSV de PokéAPI
-// (la Pokédex Z no trae evoluciones). Ver ahí la advertencia sobre los niveles.
+// El JSON lo escribe scripts/generate-evoluciones.mjs con PokéAPI y las
+// ramas permanentes de Pokémon Z (scripts/evoluciones-z.mjs).
 //
 // La descarga y su caché las pone recursoJson (components/shared): el hook lo
 // usan el banner de próxima batalla y el detalle de zona a la vez, y sin eso

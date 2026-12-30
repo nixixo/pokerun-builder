@@ -129,7 +129,7 @@ export function NextImportantBattle({
   return (
     <div
       className={`${styles.battle} relative mb-5 overflow-hidden rounded-2xl border border-red-500/30 bg-gradient-to-br from-red-950/40 via-slate-950/60 to-slate-950/60 transition-[padding] duration-200 ease-out motion-reduce:transition-none ${
-        plegado ? "px-4 py-2.5" : "p-4"
+        plegado ? "px-3 py-2.5" : "p-2.5 sm:p-3"
       }`}
     >
       <span className="pointer-events-none absolute left-2.5 top-2.5 h-2.5 w-2.5 border-l border-t border-red-500/40" />
@@ -140,12 +140,12 @@ export function NextImportantBattle({
           plegado ? "" : "mb-3"
         }`}
       >
-        <div className="flex items-center gap-2">
+        <div className="flex min-w-0 flex-auto flex-wrap items-center gap-2">
           <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-red-500/15 ring-1 ring-red-500/30">
             <Swords className="h-3.5 w-3.5 text-red-400" />
           </span>
-          <div>
-            <div className="text-[13px] font-bold uppercase tracking-[0.15em] text-red-400/80">
+          <div className="min-w-0 flex-1 basis-24">
+            <div className="text-xs font-medium text-rose-300">
               {enEstaZona ? "Batalla importante de esta zona" : "Próxima batalla importante"}
               {/* El "1 de 2" ya no va aquí: vive entre las flechas, que es
                   donde se mira cuando se está cambiando de combate. */}
@@ -187,9 +187,6 @@ export function NextImportantBattle({
               </button>
             </div>
           )}
-        </div>
-
-        <div className="flex items-center gap-1.5">
         {/* El nivel máximo del tramo. Va en la cabecera y no dentro de la
             ficha porque sigue a la vista con el banner plegado: es el dato que
             decide con qué te presentas al combate. */}
@@ -203,13 +200,16 @@ export function NextImportantBattle({
                     : ` Tu equipo no pasa del nivel ${tramo.cap} hasta ganar ese combate.`)
                 : "Postgame: ya no queda nada que superar, el máximo es el nivel 100."
             }
-            className="flex items-center gap-1 rounded-full border border-sky-400/30 bg-sky-400/10 px-2.5 py-1.5 text-[12px] font-semibold text-sky-300"
+            className="ml-auto flex shrink-0 items-center gap-1 whitespace-nowrap rounded-lg border border-sky-400/30 bg-sky-400/10 px-2 py-1 text-[12px] font-semibold text-sky-300"
           >
             <ArrowUpNarrowWide className="h-3 w-3 shrink-0" />
             {etiquetaMax(tramo)}
           </span>
         )}
 
+        </div>
+
+        <div className="flex min-w-0 flex-auto items-center gap-2">
         {/* Dos situaciones distintas y conviene distinguirlas de un vistazo: o
             el combate es de la zona que estás mirando (te toca ya), o está más
             adelante y el botón sirve para ir. */}
@@ -217,14 +217,14 @@ export function NextImportantBattle({
           type="button"
           onClick={() => onNavigate(zoneIndex)}
           title={enEstaZona ? "El combate es en esta misma zona" : `Ir a ${nombreZona(zone.zona)}`}
-          className={`flex items-center gap-1.5 rounded-full border px-2.5 py-1.5 text-[12px] font-semibold transition ${
+          className={`flex min-h-11 min-w-0 flex-1 flex-wrap items-center justify-center gap-1 rounded-xl border px-2 py-1 text-xs font-semibold transition ${
             enEstaZona
               ? "border-emerald-400/40 bg-emerald-400/10 text-emerald-300 hover:bg-emerald-400/20"
               : "border-red-400/30 bg-red-400/10 text-red-300 hover:bg-red-400/20"
           }`}
         >
           <span
-            className={`flex items-center gap-1 rounded-full px-1.5 py-0.5 text-[11px] font-bold uppercase tracking-wide ${
+            className={`flex items-center gap-1 rounded-md px-1.5 py-1 text-xs font-medium ${
               enEstaZona ? "bg-emerald-400/20 text-emerald-200" : "bg-red-400/20 text-red-200"
             }`}
           >
@@ -250,7 +250,7 @@ export function NextImportantBattle({
               onClick={() => mobile ? setMobileExpanded(plegado ? battleKey : null) : alternarColapso()}
               title={plegado ? "Mostrar la ficha completa" : "Plegar la ficha"}
               aria-expanded={!plegado}
-              className="flex items-center gap-1 rounded-full border border-slate-700/60 bg-slate-900/60 px-2 py-1.5 text-[13px] font-semibold text-slate-400 transition hover:border-slate-500 hover:text-slate-200"
+              className="flex min-h-11 shrink-0 items-center gap-1 rounded-xl border border-sky-700/60 bg-sky-950/60 px-2.5 text-sm font-semibold text-sky-200 transition hover:border-slate-500 hover:text-slate-200"
             >
               {plegado ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronUp className="h-3.5 w-3.5" />}
               {plegado ? "Ver" : "Plegar"}
@@ -337,7 +337,7 @@ export function NextImportantBattle({
       {pestanaActiva === "rival" && (
         <PanelRival trainer={trainer} zona={zone.zona} rivales={rivales} getSpriteUrl={getSpriteUrl} />
       )}
-      {pestanaActiva === "claves" && <ClavesRival trainer={trainer} rivalAnalysis={rivalAnalysis} />}
+      {pestanaActiva === "claves" && <ClavesRival getSpriteUrl={getSpriteUrl} trainer={trainer} rivalAnalysis={rivalAnalysis} />}
       {pestanaActiva === "banco" && (
         <PanelBanquillo zones={zones} partida={partida} rivales={rivales}
           rivalAnalysis={rivalAnalysis} getSpriteUrl={getSpriteUrl} />

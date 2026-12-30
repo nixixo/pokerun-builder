@@ -1,3 +1,4 @@
+import { botonGuia as boton, herramienta } from "./Interfaz";
 import { useRef, useState } from "react";
 import { Download, Upload, Save, X } from "lucide-react";
 import { Modal } from "../shared/Modal";
@@ -6,7 +7,7 @@ import { MAX_COPIA_BYTES, descargarJson } from "../shared/archivosPartida";
 import { alcance, exportarPartida, leerPartida, restaurarPartida, type Importacion } from "./partidaJson";
 import { useStarterChoice, type Starter } from "./useStarterChoice";
 
-const boton = "inline-flex items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm text-slate-200 transition hover:border-sky-500 hover:text-sky-300 focus-visible:outline-2 focus-visible:outline-sky-400 disabled:opacity-50";
+
 
 export function ProgresoTransfer() {
   const [abierto, setAbierto] = useState(false);
@@ -45,9 +46,9 @@ export function ProgresoTransfer() {
     } catch (e) { setError(e instanceof Error ? e.message : "No se pudo importar el progreso."); }
   }
   return <>
-    <button type="button" className={`${boton} rounded-full text-xs`} onClick={() => setAbierto(true)}><Save className="size-4" />Progreso</button>
-    {abierto && <Modal label="Guardar o restaurar progreso" onClose={cerrar} className="flex items-center justify-center bg-slate-950/80 p-4">
-      <div className="max-h-full w-full max-w-lg overflow-y-auto rounded-2xl border border-slate-700 bg-slate-950 p-5 shadow-xl">
+    <button type="button" className={herramienta} onClick={() => setAbierto(true)}><Save className="size-4" />Progreso</button>
+    {abierto && <Modal label="Guardar o restaurar progreso" onClose={cerrar} className="flex items-center justify-center bg-slate-950/80 p-2 backdrop-blur-sm sm:p-4">
+      <div className="max-h-full w-full max-w-lg overflow-y-auto rounded-2xl border border-slate-700 bg-slate-950 p-3 shadow-xl sm:p-5">
         <div className="flex items-start justify-between gap-3"><h2 className="text-lg font-bold text-slate-100">Progreso de la Guía</h2><button type="button" className={boton} onClick={cerrar} aria-label="Cerrar"><X className="size-4" /></button></div>
         <p className="mt-3 text-sm leading-relaxed text-slate-300">Guarda tu partida de Pokémon Z con el equipo, el banquillo y el progreso de la guía.</p>
         <div className="mt-5 flex flex-wrap gap-2">

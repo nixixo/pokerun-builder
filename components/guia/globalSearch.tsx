@@ -1,3 +1,5 @@
+import { campoGuia } from "./Interfaz";
+import { EstadoVacio } from "../shared/EstadoVacio";
 // components/guia/GlobalSearch.tsx
 //
 // Input independiente del buscador de la sidebar (ese filtra la lista de
@@ -59,8 +61,8 @@ export function GlobalSearch({
   const results = query.trim() ? onSearch(query, limitar ? ultima?.index : undefined) : [];
 
   return (
-    <div className="relative w-full min-w-0 basis-full sm:w-72 sm:basis-auto sm:flex-1">
-      <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-500" />
+    <div className="relative w-full min-w-0">
+      <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
       <input
         type="text" inputMode="search" enterKeyHint="search" autoComplete="off" autoCorrect="off" spellCheck={false}
         onKeyDown={event => {
@@ -78,8 +80,8 @@ export function GlobalSearch({
         }}
         onFocus={() => setOpen(true)}
         aria-label="Buscar en toda la guía"
-        placeholder="¿Dónde encuentro…?"
-        className="w-full rounded-lg border border-slate-700/60 bg-slate-950/60 py-2 pl-8 pr-8 text-base text-slate-100 outline-none focus:border-sky-500/60"
+        placeholder="Buscar…"
+        className={campoGuia}
       />
       {query && (
         <button
@@ -89,14 +91,14 @@ export function GlobalSearch({
             setOpen(false);
           }}
           aria-label="Limpiar la búsqueda"
-          className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-300"
+          className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-300"
         >
           <X className="h-3.5 w-3.5" aria-hidden="true" />
         </button>
       )}
 
       {open && query.trim() && (
-        <div className="absolute left-0 right-0 top-full z-50 mt-1.5 max-h-[min(20rem,42dvh)] overflow-y-auto overscroll-contain rounded-xl border border-slate-700/70 bg-slate-950/98 p-1.5 shadow-2xl shadow-black/60">
+        <div className="absolute left-0 top-full w-[min(30rem,calc(100vw-2.5rem))] sm:w-full z-50 mt-1.5 max-h-[min(20rem,42dvh)] overflow-y-auto overscroll-contain rounded-xl border border-slate-700/70 bg-slate-950/98 p-1.5 shadow-2xl shadow-black/60">
           <div className="mb-2 rounded-lg bg-slate-900 p-2 text-xs text-slate-300">
             <div className="flex gap-1">
               {[false,true].map(modo => <button type="button" key={String(modo)} aria-pressed={(limitar && !!ultima) === modo}
@@ -118,7 +120,7 @@ export function GlobalSearch({
             </div>
           )}
           {results.length === 0 && !buscaLlave(query) ? (
-            <div className="px-3 py-3 text-sm text-slate-500">Sin resultados para «{query}».</div>
+            <EstadoVacio titulo={`Sin resultados para «${query}».`}/>
           ) : (
             results.map((hit) => (
               <button
@@ -132,11 +134,11 @@ export function GlobalSearch({
               >
                 <span className="mt-0.5 shrink-0">{KIND_ICON[hit.kind]}</span>
                 <span className="min-w-0">
-                  <span className="block text-base font-semibold text-slate-100">{hit.label}</span>
-                  <span className="block text-sm text-slate-500">
+                  <span className="block text-sm font-semibold text-slate-100">{hit.label}</span>
+                  <span className="block text-sm text-slate-400">
                     {KIND_LABEL[hit.kind]} · <span className="text-sky-300">{nombreZona(hit.zoneName)}</span>
                   </span>
-                  {hit.detail && <span className={hit.drop ? "block text-sm text-slate-300" : "block truncate text-sm text-slate-500"}>{hit.detail}</span>}
+                  {hit.detail && <span className={hit.drop ? "block text-sm text-slate-300" : "block text-xs leading-relaxed text-slate-400"}>{hit.detail}</span>}
                 </span>
               </button>
             ))

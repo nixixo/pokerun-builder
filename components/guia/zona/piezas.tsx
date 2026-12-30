@@ -8,6 +8,7 @@
 // muda a su propio archivo las necesita igual, y no tiene sentido que las
 // importe del componente del que acaba de salir.
 
+import { EstadoVacio } from "../../shared/EstadoVacio";
 import { Checkbox } from "@/components/shared/booleanControls";
 import type React from "react";
 import { History, KeyRound, Lock } from "lucide-react";
@@ -72,11 +73,11 @@ export function SectionHead({
 }) {
   return (
     <div className="mb-2.5 flex items-center gap-2.5">
-      <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-slate-950/80 ring-1 ring-slate-700/50 ${color}`}>
+      <span className={`flex size-8 shrink-0 items-center justify-center rounded-xl bg-slate-950/80 ring-1 ring-slate-700/50 ${color}`}>
         {icon}
       </span>
       <h3 className="text-[15px] font-bold text-slate-100">{title}</h3>
-      {count !== undefined && <span className="text-[13px] font-medium text-slate-500">{count}</span>}
+      {count !== undefined && <span className="rounded-lg bg-slate-800 px-2 py-0.5 text-xs font-semibold tabular-nums text-slate-200">{count}</span>}
       <div className="h-px flex-1 bg-gradient-to-r from-slate-700/50 to-transparent" />
     </div>
   );
@@ -141,6 +142,6 @@ export function VisitaChip({ n }: { n: number }) {
   );
 }
 
-export function EmptyHint({ children }: { children: React.ReactNode }) {
-  return <div className="rounded-lg border border-slate-800/70 bg-slate-950/30 px-3 py-2.5 text-[13px] text-slate-500">{children}</div>;
+export function EmptyHint({ children }: { children: string }) {
+  return <EstadoVacio titulo={children}/>;
 }

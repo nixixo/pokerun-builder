@@ -98,7 +98,7 @@ export function EquipoGuia({ partida }: { partida: Partida }) {
   }
 
   return <>
-  {error && <p role="alert" className="my-2 text-rose-300">{error}</p>}
+  {error && <p role="alert" className="my-2 rounded-xl border border-rose-400/30 bg-rose-950/50 p-3 text-sm text-rose-200">{error}</p>}
   <CajaEquipo agregar={agregar} team={team} fichas={fichas} reserva={reserva} ocupado={ocupado} error={error}
     intercambiar={(f,puesto)=>aplicar([{f,puesto}])}
     ficha={(f,limpiar)=>{
@@ -122,7 +122,7 @@ export function EquipoGuia({ partida }: { partida: Partida }) {
         </> : <MovimientosZ key={f.nombre} slot={team[f.puesto]} cambiar={moves=>setTeam(prev=>prev.map((s,i)=>i===f.puesto && s.name===team[i].name?{...s,moves}:s))}/>}
         {pasos.map(p => {
           const requisito = p.nivel ? `Nv. ${p.nivel}` : p.metodo;
-          return <button key={p.a} disabled={ocupado} onClick={() => cambiar(f, p.a)}
+          return <button key={p.a + ":" + requisito} disabled={ocupado} onClick={() => cambiar(f, p.a)}
             aria-label={`Evolucionar a ${p.a} · ${requisito}`}
             className="flex min-h-16 items-center gap-2 rounded-xl border border-emerald-500/40 bg-emerald-950/70 p-2 text-left hover:bg-emerald-900/70 disabled:opacity-50">
             <Miniatura nombre={p.a} url={getSpriteUrl(p.a)}/>

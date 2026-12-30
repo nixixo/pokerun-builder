@@ -248,3 +248,9 @@ body {
   .xs\:hidden { display: none !important; }
   .xs\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
 }
+/* La navegación lateral de la guía se fija al viewport al recorrer zonas largas. */
+@media (min-width: 768px) {
+  body:has(#guide-zone-detail) {
+    overflow-x: clip;
+  }
+}

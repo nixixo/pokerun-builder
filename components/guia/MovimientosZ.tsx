@@ -1,3 +1,4 @@
+import { Desplegable } from "./Interfaz";
 import { TYPE_COLORS } from "./typeColors";
 import { useState } from "react";
 import { catalogMove } from "@/components/team-builder/data/moveData";
@@ -6,7 +7,7 @@ import { EMPTY_MOVE } from "../team-builder/utils/moveHelpers";
 import type { MoveZ } from "../team-builder/types/pokemonZ";
 import type { Slot, Move } from "../team-builder/types";
 import { canon } from "@/components/shared/combate/efectos";
-import { ChevronDown, Pencil, Plus, Search, Swords, Trash2, X } from "lucide-react";
+import { Pencil, Plus, Search, Swords, Trash2, X } from "lucide-react";
 import { Modal } from "../shared/Modal";
 import { CategoryIcon } from "../shared/CategoryIcon";
 import { EstadoVacio } from "../shared/EstadoVacio";
@@ -65,10 +66,10 @@ export function MovimientosZ({slot, cambiar}:{slot:Slot; cambiar?:(moves:Move[])
   if (!cambiar && !total) return null;
   return <details onToggle={e=>{if(e.currentTarget.open) void catalogo();}}
     className="group w-full min-w-0 rounded-xl border border-sky-900/70 bg-slate-950/60 px-2 open:pb-2">
-    <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2 px-1 font-semibold text-sky-100">
+    <Desplegable>
       <Swords className="size-4 text-sky-300"/> Movimientos · {total}/4
-      <ChevronDown className="ml-auto size-4 text-sky-300 group-open:rotate-180"/>
-    </summary>
+
+    </Desplegable>
     <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,max(14rem,48%)),1fr))] gap-2">{movimientos.map((m,i)=>
       cambiar ? <button key={i} aria-label={`${i+1} · ${m.nameEs || m.name || "Elegir"}`}
         className="min-w-0 rounded-xl transition hover:bg-sky-500/10 focus-visible:outline-sky-300"

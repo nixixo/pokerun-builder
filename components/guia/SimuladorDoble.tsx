@@ -1,3 +1,4 @@
+import { Desplegable } from "./Interfaz";
 import { ZoneSpriteImg } from "./zoneSpriteImage";
 import campo from "./MarcadorCombate.module.css";
 import { useState } from "react";
@@ -77,9 +78,9 @@ export function SimuladorDoble({aliados,rivales,apoyo,nombre,inverso,entrada}:{
     </button>}
     {!planes.length && <EstadoVacio titulo="Faltan datos para esta pareja" detalle="Añade titulares con ataques de daño o Protección. Comprueba los movimientos de ambos aliados."/>}
     {destacados.map((p,k)=><details key={p.estilo} open={k===0} className="rounded-xl border border-slate-700 bg-slate-950/70 p-2">
-      <summary className="min-h-10 cursor-pointer py-2 font-bold text-cyan-200">
+      <Desplegable>
         {k===0?"Apertura · ":"Alternativa · "}{p.estilo}
-      </summary>
+      </Desplegable>
       {p.ventajas.length>0 && <div className="mb-2 rounded-lg bg-sky-950/60 p-2 text-xs text-sky-100">{p.ventajas.join(" ")}</div>}
       <div className="grid gap-2 sm:grid-cols-2">{p.turnos.map((t,i)=>
         <div key={i} className="min-w-0 rounded-lg bg-slate-800 p-2 text-xs">

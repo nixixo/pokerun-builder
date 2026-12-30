@@ -10,7 +10,7 @@ import { Atom, Dna, Hammer, Shuffle } from "lucide-react";
 export function NaturalezaLine({ naturaleza }: { naturaleza: string | null | undefined }) {
   if (!naturaleza) return null;
   return (
-    <div className="flex items-start gap-1.5 text-[13px] leading-snug text-slate-500">
+    <div className="flex items-start gap-1.5 text-[13px] leading-snug text-slate-400">
       <Dna className="h-3 w-3 shrink-0 translate-y-[1.5px] text-teal-400" />
       <span>{naturaleza}</span>
     </div>

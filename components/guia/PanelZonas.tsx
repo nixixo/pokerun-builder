@@ -1,3 +1,5 @@
+import { campoGuia } from "./Interfaz";
+import { EstadoVacio } from "../shared/EstadoVacio";
 import { Search, FlaskConical, Disc, Sparkles, UserPlus, BookOpen, MapPin, History } from "lucide-react";
 import { FilterCheckbox } from "@/components/shared/booleanControls";
 import { ChipOpcional } from "./zona/opcional";
@@ -87,18 +89,18 @@ export function PanelZonas({ partida, navegacion, colecciones, getSpriteUrl }: {
       <span className="pointer-events-none absolute left-2.5 top-2.5 h-2.5 w-2.5 border-l border-t border-sky-500/40" />
       <span className="pointer-events-none absolute right-2.5 top-2.5 h-2.5 w-2.5 border-r border-t border-sky-500/40" />
 
-      <button type="button" aria-expanded={mobileNavOpen} aria-controls="guide-navigation" onClick={() => setMobileNavOpen((open) => !open)} className="flex min-h-8 items-center justify-between gap-2 text-left text-base font-semibold uppercase tracking-[0.15em] text-slate-300 md:hidden">
+      <button type="button" aria-expanded={mobileNavOpen} aria-controls="guide-navigation" onClick={() => setMobileNavOpen((open) => !open)} className="flex min-h-8 items-center justify-between gap-2 text-left text-sm font-semibold text-slate-300 md:hidden">
         <span className="flex min-w-0 items-center gap-2"><span className="h-1.5 w-1.5 shrink-0 rounded-full bg-sky-400 shadow-[0_0_5px_#38bdf8]" /><span className="truncate">Guía: {nombreZona(zonaMostrada?.zona ?? "Explorar zonas")}</span></span>
         <span className="text-xs font-medium tracking-normal text-sky-300">{mobileNavOpen ? "Cerrar" : "Explorar"}</span>
       </button>
       <div id="guide-navigation" className={`${mobileNavOpen ? "flex" : "hidden"} min-h-0 flex-col overflow-y-auto md:flex`}>
-      <h2 className="mb-2.5 hidden items-center gap-2 text-base font-semibold uppercase tracking-[0.15em] text-slate-400 md:flex">
+      <h2 className="mb-2.5 hidden items-center gap-2 text-sm font-semibold text-slate-400 md:flex">
         <span className="h-1.5 w-1.5 rounded-full bg-sky-400 shadow-[0_0_5px_#38bdf8]" />
         Guía
       </h2>
       {/* Historia = el recorrido tal cual, con sus vueltas. Zonas = cada
           sitio una vez, con todo lo suyo junto. Mismos datos, dos ejes. */}
-      <div className="mb-2.5 flex rounded-lg border border-slate-700/60 bg-slate-950/60 p-0.5">
+      <div className="mb-2.5 flex rounded-xl border border-slate-700/60 bg-slate-950/60 p-1">
         {MODOS.map(({ key, label, icon: Icon, title }) => {
           const activo = modo === key;
           return (
@@ -106,11 +108,12 @@ export function PanelZonas({ partida, navegacion, colecciones, getSpriteUrl }: {
               key={key}
               type="button"
               title={title}
+              aria-pressed={activo}
               onClick={() => setModo(key)}
-              className={`flex flex-1 items-center justify-center gap-1.5 rounded-md px-2 py-1.5 text-[13px] font-semibold uppercase tracking-[0.12em] transition ${
+              className={`flex min-h-10 flex-1 items-center justify-center gap-1.5 rounded-lg px-2 text-sm font-semibold transition ${
                 activo
-                  ? "bg-sky-500/15 text-sky-300 shadow-[inset_0_0_0_1px_rgba(56,189,248,0.4)]"
-                  : "text-slate-500 hover:text-slate-300"
+                  ? "bg-sky-700 text-white shadow"
+                  : "text-slate-400 hover:text-slate-300"
               }`}
             >
               <Icon className="h-3 w-3" />
@@ -120,24 +123,25 @@ export function PanelZonas({ partida, navegacion, colecciones, getSpriteUrl }: {
         })}
       </div>
       <div className="relative mb-2.5">
-        <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-500" />
+        <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
         <input
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           aria-label={modo === "zonas" ? "Buscar lugar" : "Buscar zona"}
           placeholder="Buscar zona…"
-          className="w-full rounded-lg border border-slate-700/60 bg-slate-950/60 py-2 pl-8 pr-3 text-base text-slate-100 outline-none focus:border-sky-500/60"
+          className={campoGuia}
         />
       </div>
-      <div className="mb-2.5 flex flex-wrap gap-1.5">
+      <div className="mb-2.5 grid grid-cols-2 gap-1.5">
         {COLLECTION_FILTERS.map(({ key, label, icon: Icon, activeClass, hoverClass }) => {
           const active = activeFilters.has(key);
           return (
             <button
               key={key}
               type="button"
+              aria-pressed={active}
               onClick={() => toggleFilter(key)}
-              className={`flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-medium transition ${
+              className={`flex min-h-10 items-center justify-center gap-1 rounded-lg border px-1 py-1 text-xs font-medium transition ${
                 active ? activeClass : `border-slate-700/60 text-slate-400 ${hoverClass}`
               }`}
             >
@@ -152,7 +156,7 @@ export function PanelZonas({ partida, navegacion, colecciones, getSpriteUrl }: {
           Visitadas con pendientes
         </FilterCheckbox>
       </div>
-      <p className="mb-2 text-sm text-slate-500">
+      <p className="mb-2 text-sm text-slate-400">
         {modo === "zonas"
           ? `Mostrando ${lugaresFiltrados.length} de ${lugares.length} lugares`
           : `Mostrando ${filteredZones.length} de ${zones.length}`}
@@ -162,8 +166,8 @@ export function PanelZonas({ partida, navegacion, colecciones, getSpriteUrl }: {
         ref={listaRef}
         className="h-[38dvh] min-h-44 shrink-0 space-y-1 overflow-y-auto overscroll-contain pr-1 md:h-[45vh]"
       >
-        {soloVisitadasIncompletas && (modo === "zonas" ? lugaresFiltrados.length : filteredZones.length) === 0 && (
-          <p className="px-2 py-3 text-sm text-slate-400">No hay zonas visitadas con pendientes para estos filtros.</p>
+        {(modo === "zonas" ? lugaresFiltrados.length : filteredZones.length) === 0 && (
+          <EstadoVacio titulo={soloVisitadasIncompletas ? "No hay zonas visitadas con pendientes para estos filtros." : "Sin zonas para estos filtros"}/>
         )}
         {modo === "zonas" &&
           lugaresFiltrados.map((lugar) => {
@@ -176,7 +180,7 @@ export function PanelZonas({ partida, navegacion, colecciones, getSpriteUrl }: {
                 ref={isActive ? activoRef : undefined}
                 type="button"
                 onClick={() => { setActiveZoneIndex(lugar.principal); setMobileNavOpen(false); }}
-                className={`flex w-full items-center justify-between gap-2 rounded-lg border px-2.5 py-2 text-left text-base transition ${
+                className={`flex min-h-11 w-full items-center justify-between gap-2 rounded-lg border px-2.5 py-2 text-left text-sm transition ${
                   isActive
                     ? "border-sky-400/50 bg-sky-500/10 text-white shadow-[inset_2px_0_0_0_#38bdf8]"
                     : "border-transparent text-slate-300 hover:bg-slate-800/40 hover:text-slate-100"
@@ -242,7 +246,7 @@ export function PanelZonas({ partida, navegacion, colecciones, getSpriteUrl }: {
                   </span>
                 </span>
                 {z.notas_generales.map((n, i) => (
-                  <span key={i} className="text-[13px] leading-snug text-slate-500">
+                  <span key={i} className="text-[13px] leading-snug text-slate-400">
                     {n}
                   </span>
                 ))}
@@ -253,7 +257,7 @@ export function PanelZonas({ partida, navegacion, colecciones, getSpriteUrl }: {
               ref={isActive ? activoRef : undefined}
               type="button"
               onClick={() => { setActiveZoneIndex(index); setMobileNavOpen(false); }}
-              className={`flex w-full items-center justify-between gap-2 rounded-lg border px-2.5 py-2 text-left text-base transition ${
+              className={`flex min-h-11 w-full items-center justify-between gap-2 rounded-lg border px-2.5 py-2 text-left text-sm transition ${
                 isActive
                   ? "border-sky-400/50 bg-sky-500/10 text-white shadow-[inset_2px_0_0_0_#38bdf8]"
                   : "border-transparent text-slate-300 hover:bg-slate-800/40 hover:text-slate-100"
@@ -280,7 +284,7 @@ export function PanelZonas({ partida, navegacion, colecciones, getSpriteUrl }: {
 
       {/* Resumen de colección */}
       <div className="mt-3 shrink-0 border-t border-slate-800/70 pt-3 space-y-2.5">
-        <h3 className="mb-1 flex items-center gap-1.5 text-sm font-semibold uppercase tracking-[0.15em] text-slate-500">
+        <h3 className="mb-1 flex items-center gap-1.5 text-sm font-semibold uppercase tracking-[0.15em] text-slate-400">
           <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 shadow-[0_0_5px_#34d399]" />
           Colección
         </h3>

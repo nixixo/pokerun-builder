@@ -61,7 +61,7 @@ export function CajaEquipo({agregar,team,fichas,reserva,ocupado,error,intercambi
   }
   function icono(nombre:string, url?:string|null) {
     return nombre ? <ZoneSpriteImg rawUrl={spriteVariante(nombre) || url || getSpriteUrl(nombre)} alt="" className="aspect-square w-[78%] max-w-12 object-contain drop-shadow-md [image-rendering:pixelated]" placeholderClassName="size-6 opacity-60"/>
-      : <Plus className="size-4 text-slate-500"/>;
+      : <Plus className="size-4 text-slate-400"/>;
   }
   function puestos(caja:boolean) {
     return <div className="grid grid-cols-6 gap-1" role="group" aria-label={caja?"Destino del intercambio":"Titulares"}>
@@ -79,9 +79,9 @@ export function CajaEquipo({agregar,team,fichas,reserva,ocupado,error,intercambi
       })}
     </div>;
   }
-  return <section aria-label="Mi equipo y banquillo" className="mx-auto mb-3 w-full max-w-xl rounded-2xl border border-sky-800/70 bg-gradient-to-br from-sky-950 to-slate-950 p-2 text-slate-100">
+  return <section aria-label="Mi equipo y banquillo" className="min-w-0 w-full row-start-2 lg:row-start-auto rounded-2xl border border-sky-800/70 bg-gradient-to-br from-sky-950 to-slate-950 p-2 text-slate-100">
     <div className="mb-2 flex items-center justify-between gap-1">
-      <h3 className="pl-1 font-bold">Mi equipo</h3>
+      <h3 className="pl-1 text-sm font-semibold">Mi equipo</h3>
       <button className="flex min-h-11 items-center gap-2 rounded-xl border border-cyan-300/30 bg-cyan-400/10 px-3 text-sm font-semibold text-cyan-100 hover:bg-cyan-400/20" onClick={()=>abrir(true)}>
         <Boxes className="size-4"/>Banquillo <span className="rounded-md bg-cyan-200 px-1.5 text-slate-950">{banco.length}</span>
       </button>

@@ -1,22 +1,6 @@
-// components/guia/GuiaHeader.tsx
-//
-// Header "hero" de la Guía, calcado del lenguaje visual de BuilderHeader.tsx
-// (mismo gradiente de fondo, radar decorativo, trazas de circuito, grid
-// blueprint y pokébola gigante de fondo) para que ambas páginas se sientan
-// del mismo Design System. Sin cambios de estructura/funcionalidad respecto
-// al header simple anterior: sigue recibiendo lo mismo (búsqueda global,
-// toggle lista/mapa, conteo de zonas visitadas) — solo cambia la piel.
-//
-// Volver al Builder con la dex correcta: la Guía es siempre de Pokémon Z,
-// así que al click en "Builder" se escribe POKEDEX_KEY en localStorage
-// (misma clave que usa el Builder para recordar la pokédex activa) ANTES
-// de navegar. Si el Builder no encuentra esa clave al montar usa lo que
-// ya tenía guardado, por eso esto es un "empujón" y no un cambio de
-// comportamiento del Builder en sí.
-
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowLeft, List, Map as MapIcon, BookOpen, Sparkles, Users, Disc3, Egg, Compass } from "lucide-react";
+import { ArrowLeft, List, Map as MapIcon, Sparkles, Users, Disc3, Egg, Compass } from "lucide-react";
 import { POKEDEX_KEY } from "../team-builder/utils/constants";
 
 import { COLLECTION_TOTALS } from "./collectionTotals";
@@ -88,41 +72,26 @@ export function GuiaHeader({
   }
 
   return (
-    <header className="mb-6 sm:mb-8">
-      {/* Top bar — logo + marca a la izquierda (igual que el Builder), controles propios de la Guía a la derecha.
-          Con flex-wrap porque en un móvil de 375px la marca (203px) y los
-          controles (289px) no caben en la misma línea, y sin envolver sacaban
-          scroll horizontal a la página entera. En pantalla ancha no cambia
-          nada: caben de sobra en una línea. */}
-      <div className="mb-4 flex flex-col items-stretch gap-2 sm:mb-5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-x-3">
-        <div className="flex items-center gap-2 shrink-0">
-          <Image
-            src="/logo.png"
-            unoptimized
-            alt="Pokerun Builder"
-            width={512}
-            height={512}
-            className="h-14 w-14 shrink-0 object-contain drop-shadow"
-          />
-          <span className="text-[13px] uppercase tracking-[0.25em] text-slate-500 font-medium">
-            PokeRun Guía
-          </span>
+    <header className="mb-3 grid items-center gap-2 xl:grid-cols-[minmax(0,1fr)_auto] xl:gap-x-3">
+      <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-2 sm:flex sm:gap-3">
+        <div className="col-start-1 row-start-1 flex items-center gap-1.5">
+          <Image src="/logo.png" unoptimized alt="Pokerun Builder" width={48} height={48}
+            className="size-8 shrink-0 object-contain sm:size-12"/>
+          <h1 className="text-sm font-extrabold tracking-tight sm:text-lg lg:text-xl">PokeRun <span className="text-sky-300">Guía</span></h1>
         </div>
-
-        <div className="flex w-full min-w-0 flex-wrap items-center justify-between gap-2 sm:w-auto sm:flex-nowrap sm:justify-start sm:gap-3">
-          {children}
-
+        <div className="col-start-1 col-end-3 row-start-2 mr-28 min-w-0 sm:mr-0 sm:flex-1">{children}</div>
           {/* Toggle lista / mapa — mismo patrón que el toggle simple/advanced del Builder */}
-          <div className="flex items-center rounded-full border border-slate-700/60 bg-slate-900/70 p-0.5 gap-0.5 shrink-0">
+          <div className="col-start-2 row-start-1 ml-auto flex items-center rounded-xl border border-slate-700/60 bg-slate-900/70 p-0.5 gap-0.5 shrink-0">
             {([
               ["lista", List],
               ["mapa", MapIcon],
             ] as const).map(([mode, Icon]) => (
               <button
                 key={mode}
+                aria-pressed={view===mode}
                 type="button"
                 onClick={() => onViewChange(mode)}
-                className={`flex items-center gap-1 px-2.5 py-1.5 rounded-full text-xs font-semibold uppercase tracking-wide transition ${
+                className={`flex min-h-10 items-center gap-1 rounded-lg px-2 text-xs font-semibold transition ${
                   view === mode ? "bg-sky-700 text-white shadow" : "text-slate-400 hover:text-slate-200"
                 }`}
               >
@@ -133,7 +102,7 @@ export function GuiaHeader({
           </div>
 
           {/* GitHub / Discord — mismos íconos, mismo lugar y estilo que en BuilderHeader */}
-          <div className="hidden sm:flex items-center gap-2">
+          <div className="hidden lg:flex items-center gap-2">
             <a
               href="https://github.com/nixixo"
               target="_blank"
@@ -163,125 +132,36 @@ export function GuiaHeader({
             href="/"
             aria-label="Builder de Pokémon Z"
             onClick={handleBackToBuilder}
-            className="flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-full border border-slate-700/60 bg-slate-900/70 px-3 py-1.5 text-slate-300 transition hover:border-sky-500/50 hover:text-sky-300 shrink-0"
+            className="col-start-2 row-start-2 ml-auto flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-xl border border-slate-700/60 bg-slate-900/70 px-3 py-1.5 text-slate-300 transition hover:border-sky-500/50 hover:text-sky-300 shrink-0"
           >
             <ArrowLeft className="h-3.5 w-3.5 shrink-0" />
-            <span className="hidden sm:inline text-[13px] font-semibold uppercase tracking-[0.14em]">Builder</span>
+            <span className="text-xs font-semibold">Builder</span>
           </Link>
-        </div>
       </div>
-
-      <div className="mb-3 flex flex-wrap justify-end gap-2"><OfflineGuia /><ProgresoTransfer /></div>
-
-      {/* Hero block — idéntico en técnica decorativa al de BuilderHeader */}
-      <div className="relative overflow-hidden rounded-2xl border border-slate-700/50 bg-gradient-to-br from-slate-900 via-[#050f1f] to-[#03091a] px-4 py-3 sm:px-8 sm:py-4 shadow-xl shadow-black/40">
-        {/* Radar decorativo (esquina sup. derecha) */}
-        <svg
-          className="pointer-events-none absolute -right-6 -top-6 h-56 w-56 opacity-[0.16]"
-          viewBox="0 0 200 200"
-          aria-hidden="true"
-        >
-          <circle cx="100" cy="100" r="94" fill="none" stroke="#38bdf8" strokeWidth="1" />
-          <circle cx="100" cy="100" r="68" fill="none" stroke="#38bdf8" strokeWidth="1" />
-          <circle cx="100" cy="100" r="42" fill="none" stroke="#38bdf8" strokeWidth="1" />
-          <circle cx="100" cy="100" r="16" fill="none" stroke="#38bdf8" strokeWidth="1" />
-          <line x1="100" y1="4" x2="100" y2="196" stroke="#38bdf8" strokeWidth="1" />
-          <line x1="4" y1="100" x2="196" y2="100" stroke="#38bdf8" strokeWidth="1" />
-        </svg>
-
-        {/* Trazas tipo circuito (esquina sup. izquierda) */}
-        <svg
-          className="pointer-events-none absolute -left-4 -top-4 h-28 w-40 opacity-[0.18]"
-          viewBox="0 0 160 112"
-          aria-hidden="true"
-        >
-          <path d="M0 24 L28 24 L44 8 L72 8" fill="none" stroke="#38bdf8" strokeWidth="1.5" />
-          <path d="M0 56 L16 56 L32 72 L64 72 L80 56 L112 56" fill="none" stroke="#38bdf8" strokeWidth="1.5" />
-          <path d="M0 90 L40 90 L52 102" fill="none" stroke="#38bdf8" strokeWidth="1.5" />
-          <circle cx="72" cy="8" r="3" fill="#38bdf8" />
-          <circle cx="112" cy="56" r="3" fill="#38bdf8" />
-          <circle cx="52" cy="102" r="3" fill="#38bdf8" />
-        </svg>
-
-        {/* Grid tipo blueprint */}
-        <div
-          className="pointer-events-none absolute inset-0 opacity-[0.05]"
-          style={{
-            backgroundImage:
-              "repeating-linear-gradient(0deg,#7dd3fc 0,#7dd3fc 1px,transparent 1px,transparent 28px),repeating-linear-gradient(90deg,#7dd3fc 0,#7dd3fc 1px,transparent 1px,transparent 28px)",
-          }}
-        />
-
-        {/* Pokébola grande de fondo, centrada */}
-        <div
-          className="pointer-events-none absolute left-1/2 top-1/2 h-64 w-64 sm:h-80 sm:w-80 -translate-x-1/2 -translate-y-1/2 opacity-[0.14]"
-          aria-hidden="true"
-        >
-          <svg viewBox="0 0 200 200" className="h-full w-full">
-            <circle cx="100" cy="100" r="96" fill="none" stroke="#e2e8f0" strokeWidth="3" />
-            <line x1="4" y1="100" x2="196" y2="100" stroke="#e2e8f0" strokeWidth="3" />
-            <circle cx="100" cy="100" r="20" fill="#050f1f" stroke="#e2e8f0" strokeWidth="3" />
-            <circle cx="100" cy="100" r="9" fill="none" stroke="#e2e8f0" strokeWidth="2" />
-          </svg>
-        </div>
-
-        <div className="relative flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4">
-          {/* Title + subtitle */}
-          <div className="min-w-0 sm:flex-1">
-            <div className="flex flex-wrap items-baseline gap-2 mb-0.5">
-              <BookOpen className="h-5 w-5 sm:h-6 sm:w-6 shrink-0 self-center text-sky-300 drop-shadow" />
-              <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-white leading-none">PokeRun</h1>
-              <span className="text-xl sm:text-2xl font-extrabold tracking-tight bg-gradient-to-r from-blue-400 via-cyan-300 to-indigo-400 bg-clip-text text-transparent leading-none">
-                Guía
-              </span>
-            </div>
-            <p className="text-xs uppercase tracking-[0.2em] text-sky-400/70 font-semibold leading-snug">
-              Zonas · Pokémon · Objetos · Entrenadores
-            </p>
-            <p className="text-[13px] sm:text-xs text-slate-400 max-w-lg leading-snug hidden sm:block mt-0.5">
-              Walkthrough completo de Pokémon Z, zona por zona.
-            </p>
+      <div className="grid grid-cols-[1fr_1.15fr_0.95fr] gap-1.5 sm:flex sm:justify-end sm:gap-2">
+        <OfflineGuia />
+        <ProgresoTransfer />
+      </div>
+      <section aria-label="Progreso de Pokémon Z" className="col-span-full grid items-center gap-3 rounded-2xl border border-sky-800/60 bg-linear-to-br from-sky-950 via-slate-900 to-slate-950 p-3 lg:grid-cols-[1fr_2fr] lg:gap-6 lg:px-4">
+        <div>
+          <div className="flex items-center gap-2 text-xs font-semibold text-slate-200">
+            <Compass className="size-4 text-sky-300"/> Zonas exploradas
+            <span className="ml-auto whitespace-nowrap tabular-nums text-slate-300">{visitedCount}/{totalZones}</span>
+            <span className="text-emerald-300">{pct}%</span>
           </div>
-
-          {/* Todo el bloque de estadísticas pegado a la derecha: grid
-              fijo de 2 columnas x 3 filas. Fila 1 = zonas exploradas
-              (ocupa las 2 columnas), filas 2 y 3 = los 4 labels de
-              colección, 2 por fila. */}
-          <div className="ml-auto grid grid-cols-2 grid-rows-3 gap-x-5 gap-y-1.5 shrink-0">
-            {/* Fila 1 — Zonas Exploradas, ocupa las 2 columnas */}
-            <div className="col-span-2 flex items-center gap-2">
-              <Compass className="h-3.5 w-3.5 shrink-0 text-emerald-300" />
-              <span className="text-[12px] font-semibold uppercase tracking-[0.14em] text-emerald-300">Zonas Exploradas</span>
-              <span className="text-sm font-extrabold tabular-nums leading-none text-emerald-300">{visitedCount}</span>
-              <span className="text-[12px] font-medium text-emerald-400/60 leading-none">
-                / {totalZones} · {pct}%
-              </span>
-              <div className="ml-1 h-1.5 w-16 shrink-0 rounded-full bg-emerald-950/60">
-                <div
-                  className="h-full rounded-full bg-emerald-400 shadow-[0_0_5px_#34d39999]"
-                  style={{ width: `${pct}%`, transition: "width 0.6s ease-out" }}
-                />
-              </div>
-            </div>
-
-            {/* Filas 2 y 3 — 4 labels de colores, 2 por fila (el grid
-                los acomoda solo en orden: fila 2 = índices 0 y 1,
-                fila 3 = índices 2 y 3). */}
-            {statBadges.map(({ label, value, total, Icon, className }) => (
-              <span
-                key={label}
-                className={`flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[12px] font-semibold ${className}`}
-              >
-                <Icon className="h-3.5 w-3.5 shrink-0" />
-                <span className="tabular-nums">
-                  {value}/{total}
-                </span>
-                <span className="uppercase tracking-wide opacity-80">{label}</span>
-              </span>
-            ))}
+          <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-slate-700">
+            <div className="h-full rounded-full bg-emerald-400" style={{width:pct+"%"}}/>
           </div>
         </div>
-      </div>
+        <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
+          {statBadges.map(({label,value,total,Icon,className})=>(
+            <span key={label} className={`flex flex-wrap items-center gap-x-1.5 rounded-lg border px-1.5 py-1.5 text-xs font-medium ${className}`}>
+              <Icon className="size-3.5 shrink-0 max-[350px]:hidden"/>{label}
+              <strong className="ml-auto tabular-nums text-slate-100">{value}/{total}</strong>
+            </span>
+          ))}
+        </div>
+      </section>
     </header>
   );
 }

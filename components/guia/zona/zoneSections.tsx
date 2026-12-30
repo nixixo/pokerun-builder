@@ -1,3 +1,4 @@
+import { Desplegable } from "../Interfaz";
 import { createContext, useContext, useId, useRef, useState, type ReactNode } from "react";
 import { Bookmark, ChevronDown, ChevronUp } from "lucide-react";
 import { useMobile } from "../../shared/useMobile";
@@ -22,13 +23,13 @@ export function ZoneSections({ categories, initial = null, children }: { categor
     <nav ref={nav} aria-label="Contenido de esta zona" className="mb-4 grid scroll-mt-4 grid-cols-2 gap-2 md:hidden">
       {categories.filter((category) => category.count > 0).map((category) => <button key={category.id} type="button" id={`${prefix}-${category.id}-button`} data-category={category.id}
         aria-expanded={active === category.id} aria-controls={`${prefix}-${category.id}`} onClick={() => setActive(active === category.id ? null : category.id)}
-        className={`flex min-h-16 min-w-0 items-center gap-2 rounded-xl border px-3 py-2.5 text-left focus-visible:outline-2 focus-visible:outline-sky-400 ${active === category.id ? "border-sky-500/60 bg-sky-500/10" : "border-slate-700/60 bg-slate-950/50"} ${category.id === "notas" ? "col-span-2" : ""}`}>
+        className={`flex min-h-16 min-w-0 items-center gap-1.5 rounded-xl border px-2 py-2 text-left focus-visible:outline-2 focus-visible:outline-sky-400 ${active === category.id ? "border-sky-500/60 bg-sky-500/10" : "border-slate-700/60 bg-slate-950/50"} last:odd:col-span-2`}>
         <span className={`shrink-0 ${category.color}`}>{category.icon}</span>
         <span className="min-w-0 flex-1"><span className="block text-[13px] font-semibold text-slate-100">{category.title}</span>
-          <span className="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-slate-400"><span>{category.progress ?? `${category.count} ${category.id === "notas" ? "notas" : "disponibles"}`}</span>
+          <span className="mt-0.5 flex flex-wrap items-center gap-x-1 text-xs text-slate-300"><span>{category.progress ?? `${category.count} ${category.id === "notas" ? "notas" : "disponibles"}`}</span>
             {!!category.pending && <span className="inline-flex items-center gap-1 text-amber-300"><Bookmark className="size-3" />{category.pending} {category.pending === 1 ? "pendiente" : "pendientes"}</span>}</span>
         </span>
-        <ChevronDown aria-hidden="true" className={`size-3.5 shrink-0 text-slate-400 ${active === category.id ? "rotate-180" : ""}`} />
+        <ChevronDown aria-hidden="true" className={`size-3.5 shrink-0 text-sky-300 ${active === category.id ? "rotate-180" : ""}`} />
       </button>)}
     </nav>
     {children}
@@ -46,5 +47,5 @@ export function ZoneSection({ id, title, children }: { id: SectionId; title: str
 
 export function CompactDetails({ children }: { children: ReactNode }) {
   const mobile = useMobile();
-  return mobile ? <details className="relative z-10 mt-1 text-xs"><summary className="flex min-h-8 cursor-pointer list-none items-center gap-1 text-sky-300">Evolución y detalles <ChevronDown className="size-3" /></summary><div className="pt-1">{children}</div></details> : children;
+  return mobile ? <details className="relative z-10 mt-1 text-xs"><Desplegable>Evolución y detalles</Desplegable><div className="pt-1">{children}</div></details> : children;
 }

@@ -95,7 +95,7 @@ export function SeccionObjetos({
           objetos el recuento evita tener que barrer la lista entera para ver
           si hay algo aprovechable. */}
       {destacadosDeZona.length > 0 && (
-        <div className="-mt-1 mb-2.5 flex flex-wrap items-center gap-1.5 text-[13px] text-slate-500">
+        <div className="-mt-1 mb-2.5 flex flex-wrap items-center gap-1.5 text-[13px] text-slate-400">
           <Sparkles className="h-3 w-3 text-amber-400" />
           {destacadosDeZona.map(([clase, n]) => (
             <span key={clase} className={`rounded-full border px-1.5 py-0.5 font-semibold ${CLASE_OBJETO_CHIP[clase]}`}>
@@ -105,7 +105,7 @@ export function SeccionObjetos({
         </div>
       )}
       {objetos.length > 0 ? (
-        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,15rem),1fr))] gap-2.5">
           {objetos.map((o, i) => {
             const destacado = getItemHighlight(o.nombre);
             const Icono = destacado ? CLASE_OBJETO_ICONO[destacado.clase] : null;
@@ -113,7 +113,7 @@ export function SeccionObjetos({
             return (
               <div
                 key={`${o.nombre}-${i}`}
-                className={`flex gap-3 rounded-xl border p-3 transition ${
+                className={`grid min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] content-start items-center gap-2 rounded-xl border p-3 transition ${
                   destacado
                     ? `${CLASE_OBJETO_TARJETA[destacado.clase]} bg-slate-950/60`
                     : "border-slate-700/50 bg-slate-950/45 hover:border-amber-500/30 hover:bg-slate-950/60"
@@ -128,8 +128,8 @@ export function SeccionObjetos({
                   sprite={getItemSpriteUrl(o.nombre)}
                   fallback={<Package className="h-4 w-4 text-amber-400" />}
                 />
-                <div className="min-w-0">
-                  <div className="text-[13px] font-bold leading-snug">
+                <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
+                  <div className="text-sm font-semibold leading-snug">
                     {getItemDescription(o.nombre) ? (
                       <HoverDescription objeto sprite={getItemSpriteUrl(o.nombre)} label={o.nombre} description={getItemDescription(o.nombre)!}>
                         <span className="cursor-help border-b border-dotted border-slate-600">{o.nombre}</span>
@@ -150,11 +150,13 @@ export function SeccionObjetos({
                     )}
                     <VisitaChip n={visitaDe(desde)} />
                   </div>
-                  {o.detalle && <div className="mt-0.5 text-xs leading-snug text-slate-400">{o.detalle}</div>}
+                </div>
+                {pendientes && (
+                  <BotonPendiente actions={pendientes} entry={crearPendiente(zonaDe(desde.zona), "Objeto", o.nombre, o.detalle, o.requisitos)} />
+                )}
+                <div className="col-span-full empty:hidden">
+                  {o.detalle && <div className="mt-0.5 text-[13px] leading-relaxed text-slate-300">{o.detalle}</div>}
                   <RequisitoChips requisitos={o.requisitos} pendientes={pendientesDe(o.requisitos, desde.zona)} />
-                  {pendientes && (
-                    <BotonPendiente actions={pendientes} entry={crearPendiente(zonaDe(desde.zona), "Objeto", o.nombre, o.detalle, o.requisitos)} />
-                  )}
                 </div>
               </div>
             );

@@ -1,3 +1,4 @@
+import { Desplegable } from "./Interfaz";
 import { ChevronDown, Shield, Swords, Target } from "lucide-react";
 import type { Combatiente, Cruce } from "./estrategia";
 import { buscarRefuerzo, type Refuerzo, type perfilSimulado } from "./planEquipo";
@@ -100,7 +101,7 @@ export function PlanPorRival({rivales,candidatos,elegidos,cambios,aplicar}:{
               </div>;
             })}
           </div>}
-          <details><summary className="cursor-pointer py-2 text-sky-200">Comparar los {ranking.length} candidatos</summary>
+          <details><Desplegable>Comparar los {ranking.length} candidatos</Desplegable>
             <div className="max-h-64 overflow-y-auto">
               {ranking.map(({i,f,e})=><div key={i} className="border-t border-slate-700 py-2">
                 <strong className={elegidos.includes(i)?"text-emerald-200":"text-slate-200"}>{f.nombre} · {e.puntos}/100</strong>

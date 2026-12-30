@@ -60,9 +60,9 @@ export default function GuiaPage() {
   return (
     // `pantalla-segura` (globals.css): laterales e inferior respetando la
     // muesca y la barra de gestos del móvil. El superior lo pone Tailwind.
-    <div className="min-h-screen pantalla-segura pt-4 sm:pt-6 bg-linear-to-b from-slate-900 via-[#041229] to-[#031022] text-slate-100">
+    <div className="min-h-screen [color-scheme:dark] [&_button:enabled]:cursor-pointer [&_button:focus-visible]:outline-2 [&_button:focus-visible]:outline-sky-300 [&_summary:focus-visible]:outline-2 [&_summary:focus-visible]:outline-sky-300 pantalla-segura pt-2 sm:pt-4 bg-linear-to-b from-slate-900 via-[#041229] to-[#031022] text-slate-100">
       <Toast message={mensajeCaptura} onDismiss={setMensajeCaptura} />
-      <div className="w-full">
+      <div className="mx-auto w-full max-w-[1600px]">
         <GuiaHeader
           visitedCount={visitedCount}
           totalZones={zonasReales}
@@ -85,37 +85,39 @@ export default function GuiaPage() {
           )}
         </GuiaHeader>
 
-        <ListaPendientes
-          entries={pendientes.entries}
-          getSpriteUrl={getSpriteUrl}
-          onRemove={pendientes.completar}
-          onNavigate={(id, tipo) => {
-            const index = zones.findIndex((zone) => zone.id === id);
-            if (index < 0) return;
-            irAZona(index);
-            setSectionRequest((previous) => ({ zoneId: id, section: tipo ? seccionPendiente[tipo] : null, sequence: (previous?.sequence ?? 0) + 1 }));
-            setModo("historia");
-            setView("lista");
-            requestAnimationFrame(() => document.getElementById("guide-zone-detail")?.scrollIntoView());
-          }}
-        />
+        <div className="mb-3 grid min-w-0 gap-2 lg:grid-cols-2 lg:items-start lg:gap-3">
+          <div className="contents lg:grid lg:min-w-0 lg:gap-2">
+            <ListaPendientes
+              entries={pendientes.entries}
+              getSpriteUrl={getSpriteUrl}
+              onRemove={pendientes.completar}
+              onNavigate={(id, tipo) => {
+                const index = zones.findIndex((zone) => zone.id === id);
+                if (index < 0) return;
+                irAZona(index);
+                setSectionRequest((previous) => ({ zoneId: id, section: tipo ? seccionPendiente[tipo] : null, sequence: (previous?.sequence ?? 0) + 1 }));
+                setModo("historia");
+                setView("lista");
+                requestAnimationFrame(() => document.getElementById("guide-zone-detail")?.scrollIntoView());
+              }}
+            />
 
-        {!loading && !error && zones.length > 0 && (
-          <>
-          <EquipoGuia partida={partida} />
-          <CapturasNuzlocke isVisited={isVisited}
-            lugares={localidades}
-            zonas={zones}
-            progreso={nuzlocke}
-            onNavigate={(index) => {
-              irAZona(index);
-              setModo("zonas");
-              setView("lista");
-              requestAnimationFrame(() => document.getElementById("guide-zone-detail")?.scrollIntoView());
-            }}
-          />
-          </>
-        )}
+            {!loading && !error && zones.length > 0 && (
+              <CapturasNuzlocke isVisited={isVisited}
+                lugares={localidades}
+                zonas={zones}
+                progreso={nuzlocke}
+                onNavigate={(index) => {
+                  irAZona(index);
+                  setModo("zonas");
+                  setView("lista");
+                  requestAnimationFrame(() => document.getElementById("guide-zone-detail")?.scrollIntoView());
+                }}
+              />
+            )}
+          </div>
+          {!loading && !error && zones.length > 0 && <EquipoGuia partida={partida} />}
+        </div>
 
         {loading && (
           <div className="flex items-center justify-center gap-2 rounded-2xl border border-slate-700/50 bg-slate-900/40 py-24 text-slate-400">
@@ -143,11 +145,11 @@ export default function GuiaPage() {
         )}
 
         {!loading && !error && zones.length > 0 && view === "lista" && (
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-[320px_1fr] xl:grid-cols-[360px_1fr] items-start">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-[min(30vw,320px)_minmax(0,1fr)] xl:grid-cols-[340px_minmax(0,1fr)] items-start">
             <PanelZonas partida={partida} navegacion={navegacion} colecciones={colecciones} getSpriteUrl={getSpriteUrl} />
 
             {/* Detail */}
-            <section id="guide-zone-detail" className="relative overflow-hidden rounded-2xl border border-slate-700/50 bg-gradient-to-b from-slate-900/70 to-slate-950/70 p-5 min-h-[500px] shadow-lg shadow-black/30">
+            <section id="guide-zone-detail" className="relative overflow-hidden rounded-2xl border border-slate-700/50 bg-gradient-to-b from-slate-900/70 to-slate-950/70 p-2.5 min-w-0 sm:p-4 min-h-[500px] shadow-lg shadow-black/30">
               {/* Grid blueprint muy tenue, como en el hero del Builder */}
               <div
                 className="pointer-events-none absolute inset-0 opacity-[0.035]"
