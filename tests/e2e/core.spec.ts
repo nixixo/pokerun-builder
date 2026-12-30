@@ -58,7 +58,7 @@ test("restaura un equipo antiguo y rechaza una importación inválida sin perder
   await dialog.getByRole("button", { name: "Importar equipo", exact: true }).click();
   await dialog.getByPlaceholder("Pega el JSON aquí…").fill("[null,null,null,null,null,null]");
   await dialog.getByRole("button", { name: "Importar equipo", exact: true }).last().click();
-  await expect(dialog.getByText(/6 espacios válidos/)).toBeVisible();
+  await expect(dialog.getByText(/seis puestos válidos con cuatro movimientos/)).toBeVisible();
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem("pokerun-builder-team-standard")!)[0].name)).toBe("Pikachu");
   await page.keyboard.press("Escape");
   await page.getByRole("button", { name: "Limpiar equipo", exact: true }).click();

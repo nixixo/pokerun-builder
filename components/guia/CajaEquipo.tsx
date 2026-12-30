@@ -1,3 +1,4 @@
+import { AgregarReserva } from "./AgregarReserva";
 import { spriteVariante } from "./nombresZ";
 import { EstadoVacio } from "../shared/EstadoVacio";
 import styles from "./CajaEquipo.module.css";
@@ -16,10 +17,11 @@ import { useSpeciesData } from "./useSpeciesData";
 const control = "grid size-11 shrink-0 place-items-center rounded-xl bg-white/5 text-cyan-100 hover:bg-white/15 disabled:opacity-30";
 const capacidad = 30;
 
-export function CajaEquipo({team,fichas,reserva,ocupado,error,intercambiar,ficha}: {
+export function CajaEquipo({agregar,team,fichas,reserva,ocupado,error,intercambiar,ficha}: {
   team: Slot[];
   fichas: Ficha[];
   reserva: (f:Ficha)=>Slot|null;
+  agregar: (nombre: string) => void;
   ocupado: boolean;
   error: string;
   intercambiar: (f:Ficha, puesto:number)=>Promise<boolean>;
@@ -31,6 +33,7 @@ export function CajaEquipo({team,fichas,reserva,ocupado,error,intercambiar,ficha
   const [abierta, abrir] = useState(false);
   const [id, elegir] = useState("");
   const [destino, apuntar] = useState<number>();
+  const [alta, abrirAlta] = useState(false);
   const [detalle, ampliar] = useState(false);
   const [texto, buscar] = useState("");
   const [pagina, navegar] = useState(0);
@@ -90,6 +93,8 @@ export function CajaEquipo({team,fichas,reserva,ocupado,error,intercambiar,ficha
         <header className="flex items-center gap-2 bg-gradient-to-r from-teal-800 via-cyan-900 to-slate-900 px-2 py-1">
           <Boxes className="ml-1 size-6 text-cyan-200"/>
           <h3 className="flex-1 font-bold">Banquillo <span className="text-sm text-cyan-200">{banco.length}</span></h3>
+          <button aria-label="Añadir Pokémon" disabled={ocupado} onClick={()=>abrirAlta(true)}
+            className="flex min-h-11 items-center gap-1 rounded-xl bg-cyan-300 px-3 text-sm font-bold text-slate-950"><Plus size={16}/>Añadir</button>
           <button disabled={ocupado} className={control} aria-label="Cerrar caja" onClick={cerrar}><X/></button>
         </header>
         <div className="min-h-0 overflow-y-auto overscroll-contain p-2">
@@ -129,7 +134,6 @@ export function CajaEquipo({team,fichas,reserva,ocupado,error,intercambiar,ficha
               </div>
               <button className="min-h-11 rounded-xl bg-sky-900 px-3 text-sm font-semibold" onClick={()=>ampliar(true)}>Ver ficha</button>
             </div>
-            <p className="mb-1 text-sm text-cyan-200">Elige un puesto del equipo</p>
             {puestos(true)}
             {destino!==undefined && <button disabled={ocupado} className="mt-2 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-cyan-300 px-2 font-bold text-slate-950"
               onClick={async()=>{
@@ -143,6 +147,14 @@ export function CajaEquipo({team,fichas,reserva,ocupado,error,intercambiar,ficha
           </> : <p role="status" className="py-2 text-center text-sm text-cyan-100">{mensaje || "Selecciona una reserva"}</p>}
           {error && <p role="alert" className="text-rose-200">{error}</p>}
         </footer>}
+        {alta && <AgregarReserva cerrar={()=>abrirAlta(false)} agregar={nombre=>{
+          agregar(nombre);
+          elegirReserva();
+          buscar("");
+          navegar(Math.floor(banco.length/capacidad));
+          anunciar(nombre+" se añadió al banquillo.");
+          abrirAlta(false);
+        }}/>}
         {detalle && seleccion && <Modal label="Ficha de reserva" onClose={()=>ampliar(false)} className="flex items-center justify-center bg-slate-950/85 p-2">
           <div className="max-h-full w-full max-w-sm overflow-y-auto rounded-2xl bg-slate-900 p-2">
             <button className="flex min-h-11 items-center gap-1 text-cyan-200" onClick={()=>ampliar(false)}><ChevronLeft/>Volver a la caja</button>

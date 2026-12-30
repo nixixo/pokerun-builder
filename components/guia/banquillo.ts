@@ -7,7 +7,7 @@ export type Ficha = { nombre: string; zona?: string; indice?: number; puesto?: n
 export type Reservas = Record<string, Slot>;
 export type Cambio = { f: Ficha; puesto: number };
 
-function especieEquipo(nombre: string) {
+export function especieEquipo(nombre: string) {
   return claveEspecie(/ Galar$/i.test(nombre) ? nombre : nombreCatalogoZ(nombre));
 }
 

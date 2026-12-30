@@ -9,7 +9,7 @@ import { useBanquillo } from "./useBanquillo";
 import { EquipoCombate } from "@/components/shared/EquipoCombate";
 import { habilidadActiva } from "@/components/shared/equipamiento";
 import { useState } from "react";
-import { clave, intercambiar, reservaDe, type Cambio, type Ficha } from "./banquillo";
+import { especieEquipo, clave, intercambiar, reservaDe, type Cambio, type Ficha } from "./banquillo";
 import { EMPTY_SLOT, useActiveTeam } from "@/components/team-builder/hooks/useTeamStorage";
 import type { Partida } from "./usePartidaZ";
 import { datosParaGuia } from "./capturarParaBuilder";
@@ -45,11 +45,22 @@ export function EquipoGuia({ partida }: { partida: Partida }) {
     }catch(e){avisar(e instanceof Error?e.message:"No se pudo cambiar el equipo.");return false;}
     finally{bloquear(false);}
   }
-  if (!fichas.length) return null;
+  function agregar(nombre: string) {
+    // Vincular primero titulares del builder sin registro para que no absorban la nueva reserva.
+    const titulares = fichas.filter(f => f.puesto !== undefined && f.indice === undefined &&
+      !f.zona && especieEquipo(f.nombre) === especieEquipo(nombre));
+    const altas = [...titulares.map(f => f.nombre), nombre];
+    if (progreso.activo) {
+      altas.forEach(n => progreso.registrar("manual:" + crypto.randomUUID(), "capturado", n));
+    } else {
+      guardar(prev => [...prev, ...altas]);
+    }
+    avisar("");
+  }
 
   async function cambiar({ nombre, zona, indice, puesto }: Ficha, destino?: string, limpiar?:()=>void) {
     if (ocupado) return;
-    if (!destino && !window.confirm(`¿Descartar a ${nombre}?${puesto !== undefined ? " Saldrá del equipo de Pokémon Z." : ""}${zona ? " La localidad quedará como perdida." : ""}`)) return;
+    if (!destino && !window.confirm(`¿Descartar a ${nombre}?${puesto !== undefined ? " Saldrá del equipo de Pokémon Z." : ""}${zona && !zona.startsWith("manual:") ? " La localidad quedará como perdida." : ""}`)) return;
     bloquear(true);
     avisar("");
     try {
@@ -74,7 +85,7 @@ export function EquipoGuia({ partida }: { partida: Partida }) {
         }
       }
       guardarReservas(banco);
-      if (zona) progreso.registrar(zona, datos ? "capturado" : "perdido", datos?.name ?? nombre);
+      if (zona) progreso.registrar(zona, datos ? "capturado" : zona.startsWith("manual:") ? "pendiente" : "perdido", datos?.name ?? nombre);
       if (indice !== undefined) guardar(prev => prev.flatMap((n, i) =>
         i !== indice || n !== nombre ? [n] : datos ? [datos.name ?? destino ?? nombre] : []));
       limpiar?.();
@@ -87,7 +98,7 @@ export function EquipoGuia({ partida }: { partida: Partida }) {
 
   return <>
   {error && <p role="alert" className="my-2 text-rose-300">{error}</p>}
-  <CajaEquipo team={team} fichas={fichas} reserva={reserva} ocupado={ocupado} error={error}
+  <CajaEquipo agregar={agregar} team={team} fichas={fichas} reserva={reserva} ocupado={ocupado} error={error}
     intercambiar={(f,puesto)=>aplicar([{f,puesto}])}
     ficha={(f,limpiar)=>{
       const slot=f.puesto===undefined ? reserva(f) : team[f.puesto];
@@ -95,7 +106,7 @@ export function EquipoGuia({ partida }: { partida: Partida }) {
       const pasos=pasosDesde(f.nombre);
       return <article key={f.nombre} aria-label={`Datos de ${f.nombre}`} className="mt-2 grid min-w-0 grid-cols-1 gap-2 rounded-2xl border border-slate-700 bg-gradient-to-br from-slate-800 to-slate-950 p-2 text-sm text-slate-100">
         <CabeceraFicha f={f} info={info} url={slot?.sprite || getSpriteUrl(f.nombre)}
-          zona={f.zona && (lugares.find(l=>l.clave===f.zona)?.nombre ?? f.zona)}/>
+          zona={f.zona?.startsWith("manual:") ? "Añadido a mano" : f.zona && (lugares.find(l=>l.clave===f.zona)?.nombre ?? f.zona)}/>
         {f.puesto !== undefined && !team[f.puesto].isFake && (
           <EquipoCombate key={`equipo-${f.nombre}`} slot={team[f.puesto]} index={f.puesto}
             update={patch => setTeam(prev => prev.map((s,j) =>

@@ -79,5 +79,5 @@ export function usePokemonZSprites() {
     return getZSpriteUrl(entry);
   }
 
-  return { getSpriteUrl, ready: entries.length > 0 };
+  return { entries, getSpriteUrl, ready: entries.length > 0 };
 }

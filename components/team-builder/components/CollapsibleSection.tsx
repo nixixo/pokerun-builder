@@ -86,7 +86,7 @@ export function CollapsibleSection({
           type="button"
           onClick={() => setOpen((v) => !v)}
           aria-expanded={open}
-          className="flex items-center gap-2 sm:gap-3 text-left flex-1 min-w-0 group rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/70"
+          className="flex items-center gap-2 sm:gap-3 text-left flex-auto min-w-0 group rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500/70"
         >
           <span
             className="inline-flex h-5 w-5 shrink-0 items-center justify-center text-slate-400 transition-transform duration-300 group-hover:text-slate-200"

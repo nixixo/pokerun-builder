@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Download, Smartphone, WifiOff, X } from "lucide-react";
+import { BookOpen, Images, Trash2, Download, Smartphone, WifiOff, X } from "lucide-react";
 import { Modal } from "../shared/Modal";
 import { imagenesGuia } from "./offlineImages";
 
@@ -141,24 +141,36 @@ export function OfflineGuia() {
     {abierto && <Modal label="Guía sin conexión" onClose={() => { if (!busy) setAbierto(false); }} className="flex items-center justify-center bg-slate-950/80 p-4">
       <div className="max-h-full w-full max-w-lg overflow-y-auto rounded-2xl border border-slate-700 bg-slate-950 p-5 shadow-xl">
         <div className="flex items-start justify-between gap-3"><h2 className="text-lg font-bold text-slate-100">Guía sin conexión</h2><button type="button" className={boton} disabled={busy} onClick={() => setAbierto(false)} aria-label="Cerrar"><X className="size-4" /></button></div>
-        <p className="mt-3 text-sm leading-relaxed text-slate-300">Descarga la Guía completa para navegar, buscar, consultar el mapa y marcar progreso sin internet. Mantén esta ventana abierta hasta terminar.</p>
-        <p className="mt-3 text-sm font-semibold text-emerald-300">{estado.ready ? "Guía y mapa disponibles sin conexión ✓" : "La Guía aún no está descargada."}</p>
-        {!online && <p className="mt-2 text-sm text-amber-200">Estás sin conexión.{estado.ready ? " Puedes seguir usando tu copia descargada." : " Necesitas conexión para la primera descarga."}</p>}
-        {actualizacion && <p className="mt-2 text-sm text-sky-300">Hay una actualización disponible. Se conservará tu progreso.</p>}
-        {process.env.NODE_ENV !== "production" && <p className="mt-2 text-sm text-amber-200">El modo sin conexión se habilita en la versión de producción.</p>}
-        <div className="mt-4 flex flex-wrap gap-2">
-          <button type="button" className={boton} disabled={!preparado || !online || busy} onClick={() => void ejecutar("download")}><Download className="size-4" />{estado.ready ? "Actualizar descarga" : "Descargar Guía"}{latest && ` · ${(latest.bytes / 1024 / 1024).toFixed(1)} MB`}</button>
-          {estado.ready && <button type="button" className={boton} disabled={!online || busy} onClick={() => void ejecutar("images")}>Descargar / reintentar imágenes</button>}
-        </div>
-        {estado.ready && <p className="mt-2 text-xs leading-relaxed text-slate-400">Los sprites de Pokémon, objetos y entrenadores se descargan por separado. Son muchas imágenes; puedes usar Wi-Fi. Guardadas: {estado.images ?? 0}{estado.totalImages ? ` / ${estado.totalImages}` : ""}.</p>}
-        {busy && <div className="mt-4" role="status"><p className="text-sm text-sky-300">{avance ? `Descargando ${avance.done} de ${avance.total}…` : "Preparando descarga…"}</p><progress aria-label="Descarga de la Guía" className="mt-2 h-2 w-full accent-sky-400" value={avance?.done ?? 0} max={avance?.total || 1} /></div>}
+        <section className="mt-4 rounded-2xl border border-sky-800/70 bg-gradient-to-br from-sky-950 to-slate-900 p-3">
+          <div className="flex items-center gap-3">
+            <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-sky-400/15 text-sky-300"><BookOpen className="size-5"/></span>
+            <div><h3 className="text-sm font-bold text-white">Guía y mapa</h3>
+              <p className={estado.ready ? "text-xs text-emerald-300" : "text-xs text-slate-300"}>{estado.ready ? "Guía y mapa disponibles sin conexión ✓" : "Incluye búsqueda y progreso sin internet."}</p>
+            </div>
+          </div>
+          {!online && <p className="mt-2 text-sm text-amber-200">{estado.ready ? "Estás usando tu copia sin conexión." : "Necesitas conexión para la primera descarga."}</p>}
+          {actualizacion && <p className="mt-2 text-sm text-sky-300">Hay una actualización disponible. Se conservará tu progreso.</p>}
+          {process.env.NODE_ENV !== "production" && <p className="mt-2 text-sm text-amber-200">El modo sin conexión se habilita en la versión de producción.</p>}
+          <button type="button" className="mt-3 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-sky-300 px-2 text-sm font-bold text-slate-950 hover:bg-sky-200 disabled:opacity-60" disabled={!preparado || !online || busy} onClick={() => void ejecutar("download")}><Download className="size-4" />{estado.ready ? "Actualizar descarga" : "Descargar Guía"}{latest && ` · ${(latest.bytes / 1024 / 1024).toFixed(1)} MB`}</button>
+        </section>
+        {estado.ready && <section className="mt-3 rounded-2xl border border-slate-700 bg-slate-900 p-3">
+          <div className="flex items-center gap-3">
+            <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-violet-400/15 text-violet-300"><Images className="size-5"/></span>
+            <div><h3 className="text-sm font-bold text-white">Imágenes <span className="text-xs font-normal text-slate-400">· Opcional</span></h3>
+              <p className="text-xs text-slate-300">Pokémon, objetos y entrenadores</p>
+              <p className="text-xs text-violet-200">{estado.images ?? 0}{estado.totalImages ? ` de ${estado.totalImages}` : ""} guardadas</p>
+            </div>
+          </div>
+          <button type="button" className={`${boton} mt-3 w-full bg-slate-800`} disabled={!online || busy} onClick={() => void ejecutar("images")}>Descargar / reintentar imágenes</button>
+        </section>}
+        {busy && <div className="mt-4" role="status"><p className="text-sm text-sky-300">{avance ? `Descargando ${avance.done} de ${avance.total}…` : "Preparando descarga…"}</p><p className="text-xs text-slate-300">Mantén abierta esta ventana.</p><progress aria-label="Descarga de la Guía" className="mt-2 h-2 w-full accent-sky-400" value={avance?.done ?? 0} max={avance?.total || 1} /></div>}
         {error && <p role="alert" className="mt-3 text-sm text-rose-300">{error}</p>}
         {mensaje && <p role="status" className="mt-3 text-sm text-emerald-300">{mensaje}</p>}
         {recargar && <button type="button" disabled={busy} className={`${boton} mt-3`} onClick={() => window.location.reload()}>Abrir versión descargada</button>}
         <div className="mt-5 border-t border-slate-700 pt-4 text-sm text-slate-300">
           {accion}
-          <p className="mt-2 text-xs leading-relaxed text-slate-400">Este modo cubre la Guía. La descarga se guarda en este navegador; el sistema puede liberar espacio. Conserva una copia de tu progreso desde «Progreso → Exportar JSON».</p>
-          {estado.ready && <button type="button" className={`${boton} mt-3`} disabled={busy} onClick={() => void ejecutar("remove")}>Eliminar descarga</button>}
+          <p className="mt-2 text-xs leading-relaxed text-slate-400">La copia se guarda en este navegador. Respalda tu partida en Progreso → Exportar JSON.</p>
+          {estado.ready && <button type="button" className="mt-2 inline-flex min-h-11 items-center gap-2 text-xs text-rose-300" disabled={busy} onClick={() => void ejecutar("remove")}><Trash2 className="size-4"/>Eliminar descarga</button>}
         </div>
       </div>
     </Modal>}
