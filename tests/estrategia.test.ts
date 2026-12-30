@@ -84,3 +84,38 @@ test("al terminar Acometida se mantiene la bajada de Ataque por Intimidación du
   ok(turno2.max<turno1.max);
   ok(turno2.max<estimar(gogoat,{...gyarados,habilidad:""},roca,false,false).max);
 });
+
+import { esDoble, planesDobles } from "../components/guia/dobles";
+test("Dobles distingue la fase individual de Alca y reconoce a Loto",()=>{
+  equal(esDoble({nombre:"Loto",notas:"Al ser combate doble conviene repartir",equipo:[]}),true);
+  equal(esDoble({nombre:"Alca",notas:"Primera fase (individual). Después combate doble.",equipo:[]}),false);
+});
+test("Terremoto en dobles alcanza ambos rivales, respeta la inmunidad y Protección",()=>{
+  const atacante={...magcargo,ataques:[{...tierra,codigo:"EARTHQUAKE",nombre:"Terremoto"}]};
+  const rivales=[gogoat,magcargo];
+  const a=planesDobles([atacante,crobat],rivales,false,true)[0];
+  equal(a.turnos[0].objetivo,-1);
+  ok(a.turnos[0].dano.every(x=>x>0));
+  equal(a.fuego[1],0);
+  const b=planesDobles([atacante,{...magcargo,otros:["Protección"]}],rivales,false,true);
+  ok(b.some(p=>p.fuego[1]>0));
+  ok(b.some(p=>p.turnos[1].nombre==="Protección" && p.riesgo[1]===0));
+});
+
+import { aperturaIndividual } from "../components/guia/aperturas";
+test("Primer turno individual respeta el objeto y el tipo de la amenaza",()=>{
+  const rival={...gogoat,habilidad:"",ataques:[roca]};
+  const a={...crobat,stats:{...stats,SPE:150},otros:["Pantalla Luz","Reflejo"]};
+  const elegir=(mon:Combatiente)=>aperturaIndividual(evaluar(mon,rival,false,true),rival,true)?.nombre;
+  equal(elegir(a),"Reflejo");
+  equal(elegir({...a,objeto:"Chaleco Asalto"}),undefined);
+  equal(elegir({...a,otros:["Protección"],ps:1}),"Protección");
+  equal(elegir({...a,stats:{...stats,SPE:70},otros:["Viento Afín"]}),"Viento Afín");
+});
+test("En dobles una pantalla solo mitiga golpes que llegan tras activarla",()=>{
+  const apoyo={...crobat,ataques:[],otros:["Reflejo"],stats:{...stats,SPE:150}};
+  const rival={...gogoat,habilidad:"",ataques:[roca]};
+  const planes=(spe:number)=>planesDobles([{...apoyo,stats:{...stats,SPE:spe}},magcargo],[rival,rival],false,true);
+  ok(planes(150).some(p=>p.estilo==="Apoyar y atacar"));
+  equal(planes(20).length,0);
+});

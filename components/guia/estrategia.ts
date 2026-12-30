@@ -43,7 +43,7 @@ export function cobertura(nombre:string, objeto=false) {
   if ((objeto?objetos:habilidades).has(k)) return "Con reglas de cálculo";
   if (Object.hasOwn(avisos,k)) return "Solo aviso · " + avisos[k];
   if (objeto && /ita( [xyz])?$/.test(k)) return "Solo aviso · No se simula la megaevolución";
-  return "Pendiente de modelar";
+  return "Efecto no simulado";
 }
 
 export function nivelEquipo(rivales: { nivel: string }[]) {
@@ -66,6 +66,13 @@ const tiempos: Record<string,Combatiente["clima"]> = {
   sequia:"sol", llovizna:"lluvia", nevada:"granizo", "chorro arena":"arena",
 };
 
+export function campoCompartido(grupo:Combatiente[]) {
+  const climas=new Set(grupo.map(m=>tiempos[canon(m.habilidad)]).filter(Boolean));
+  const clima=grupo.find(m=>m.clima)?.clima ?? (climas.size===1 ? [...climas][0] : "normal");
+  const terreno=grupo.find(m=>m.terreno)?.terreno ?? (grupo.some(m=>canon(m.habilidad)==="herbogenesis")?"grass":"normal");
+  return grupo.map(m=>({...m,clima,terreno} as Combatiente));
+}
+
 function tiempo(a:Combatiente,d:Combatiente) {
   const opcion=a.clima ?? d.clima;
   if (opcion) return opcion;
@@ -86,7 +93,7 @@ function estadoReal(c:Combatiente,rival:Combatiente) {
   return objeto(c)==="baya ziuela" && canon(rival.habilidad)!=="nerviosismo" ? "normal" : c.estado;
 }
 
-function velocidad(c:Combatiente, rival:Combatiente, entrada:boolean) {
+export function velocidad(c:Combatiente, rival:Combatiente, entrada:boolean) {
   const h=canon(c.habilidad), item=objeto(c), clima=tiempo(c,rival);
   let v=stat(c,"SPE");
   if ((entrada && h==="acometida") || (!entrada && h==="impulso")) v*=1.5;

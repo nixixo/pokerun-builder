@@ -18,6 +18,8 @@ import { useSpeciesData } from "./useSpeciesData";
 import { useAbilityDescriptions } from "@/components/shared/combate/useAbilityDescriptions";
 import { useItemSprites } from "./useItemSprites";
 import type { TrainerMon } from "./types";
+import { aperturaIndividual, apoyos, protege } from "./aperturas";
+import { SimuladorDoble } from "./SimuladorDoble";
 import { EquipoRecomendado } from "./EquipoRecomendado";
 import type { Partida } from "./usePartidaZ";
 import { TypeBadge } from "./TipoCombate";
@@ -60,12 +62,25 @@ function Condiciones({mon, valor, actualizar}:{
   </fieldset>;
 }
 
+function AvisoEfecto({estado}:{estado:string}) {
+  const [visible,mostrar]=useState(false);
+  if (estado==="Inactivo") return <span className="ml-auto text-slate-400">Inactivo</span>;
+  if (estado!=="Efecto no simulado" && !estado.startsWith("Solo aviso") && estado!=="Alternativas sin confirmar") return null;
+  const texto=estado.replace("Solo aviso · ","Efecto no simulado · ");
+  return <button type="button" aria-label={texto} title={texto} aria-expanded={visible}
+    onClick={()=>mostrar(!visible)} onBlur={()=>mostrar(false)}
+    className="relative ml-auto grid size-9 shrink-0 place-items-center rounded-full text-amber-300">
+    <span className="grid size-5 place-items-center rounded-full border border-amber-400/60 bg-amber-400/10 font-black">!</span>
+    {visible && <span role="tooltip" className="absolute right-0 bottom-full z-10 w-40 rounded-lg border border-amber-500/40 bg-slate-950 p-2 text-left shadow-lg">{texto}</span>}
+  </button>;
+}
+
 function DetalleGolpe({golpe}: {golpe:Cruce["ataques"][number]}) {
-  return <div className="border-t border-slate-700 py-2">
-    <strong>{golpe.nombre}</strong> · {rango(golpe)} · precisión {golpe.precision} %
+  return <div className="mt-1 rounded-lg bg-slate-900/80 p-2 text-xs text-slate-300">
+    <div className="flex flex-wrap items-center gap-1"><TypeBadge type={golpe.tipo}/><strong className="text-slate-100">{golpe.nombre}</strong><span className="ml-auto tabular-nums">{rango(golpe)}</span></div>
     <BarraDanio min={golpe.min} max={golpe.max}/>
-    <p className="text-sky-200">PS al final del turno · {golpe.psMin}–{golpe.psMax} %</p>
-    {golpe.efectos.map((texto,i)=><p key={i} className="text-xs text-slate-300">{texto}</p>)}
+    <p className="text-slate-400">Precisión {golpe.precision} % · PS al final del turno · {golpe.psMin}–{golpe.psMax} %</p>
+    {[...new Set(golpe.efectos)].map((texto,i)=><p key={i} className="text-xs text-slate-300">{texto}</p>)}
   </div>;
 }
 
@@ -85,8 +100,9 @@ function peligro(c: Cruce) {
   return peor ? peor.nombre + " · " + rango(peor) + (peor.ko ? " · Posible KO" : "") : "Daño rival desconocido";
 }
 
-export function Simulador({ partida, rivales, inverso }: { partida:Partida; rivales: TrainerMon[]; inverso: boolean }) {
+export function Simulador({ partida, rivales, inverso, dobleInicial, apoyo, nombreApoyo }: { dobleInicial:boolean; apoyo:TrainerMon[]; nombreApoyo?:string; partida:Partida; rivales: TrainerMon[]; inverso: boolean }) {
   const {getSpriteUrl}=usePokemonZSprites();
+  const [doble,modo]=useState(dobleInicial && rivales.length>=2);
   const [vista, ver] = useState("Cruce");
   const [indice, cambiar] = useState(0);
   const [entrada, iniciar] = useState(true);
@@ -162,8 +178,9 @@ export function Simulador({ partida, rivales, inverso }: { partida:Partida; riva
   })).sort((a,b)=>(a.golpe?.max ?? 100)-(b.golpe?.max ?? 100) || (a.c.peligros[0]?.max ?? 100)-(b.c.peligros[0]?.max ?? 100));
   const cambio = cambios[0];
   const otro = cambio?.c.peligros.find(m=>m.nombre!==probable?.nombre && m.efectividad);
-  const proteger = entrada && clave(rival?.habilidad ?? "")==="acometida"
-    ? aliados.find(a=>(a.consumido || !["chaleco asalto","coraza asalto"].includes(canon(a.objeto))) && a.otros.some(n=>["proteccion","deteccion"].includes(clave(n)))) : null;
+  const tactica=frente && rival ? aperturaIndividual(frente,rival,entrada) : undefined;
+  const proteger = entrada && clave(rival?.habilidad ?? "")==="acometida" && !tactica
+    ? aliados.find(a=>apoyos(a).some(o=>protege(o.clave))) : null;
   const aviso = (a: Combatiente) => [cobertura(a.habilidad),a.consumido?"":cobertura(a.objeto,true)]
     .filter(texto=>texto.startsWith("Solo aviso")).map(texto=>texto.replace("Solo aviso · ",""));
   const select = "mt-1 block min-h-11 w-full rounded-lg border border-slate-600 bg-slate-950 px-2 text-sm text-white";
@@ -172,9 +189,18 @@ export function Simulador({ partida, rivales, inverso }: { partida:Partida; riva
   const abierta = vistas.includes(vista) ? vista : "Cruce";
   const caja = "rounded-xl border border-slate-700 bg-slate-900/80 p-3";
   return <div className="space-y-3 text-sm leading-relaxed text-slate-200">
+    {rivales.length>=2 && <div role="group" aria-label="Formato de combate" className="flex gap-1 rounded-xl border border-slate-700 bg-slate-950 p-1">
+      {["Individual","Doble"].map((texto,i)=><button key={texto} onClick={()=>modo(!!i)} aria-pressed={doble===!!i}
+        className="min-h-11 flex-1 rounded-lg font-bold aria-pressed:bg-sky-800">{texto}</button>)}
+    </div>}
     <EquipoRecomendado partida={partida} rivales={rivales.map(enemigo).filter(r=>r!==null)}
       inverso={inverso} nivel={nivel} entrada={entrada} clasificar={clasificar} evoluciones={evoluciones}
       condiciones={condiciones} clima={clima} terreno={terreno}/>
+    {doble ? <>
+      <Checkbox checked={entrada} onChange={iniciar}>Primer turno tras entrar</Checkbox>
+      <SimuladorDoble aliados={aliados} rivales={rivales.map(enemigo).filter(m=>m!==null)}
+        nombre={nombreApoyo} apoyo={apoyo.map(enemigo).filter(m=>m!==null)} inverso={inverso} entrada={entrada}/>
+    </> : <>
     <div className="space-y-2 rounded-2xl border border-sky-900 bg-slate-900/90 p-2">
       <div className="flex items-center gap-2 px-1 py-1 text-xs font-bold text-sky-200">
         <Swords className="size-4"/>Equipo de Pokémon Z · Nv. {nivel}
@@ -240,19 +266,22 @@ export function Simulador({ partida, rivales, inverso }: { partida:Partida; riva
         <p className="mt-2 rounded-lg bg-sky-950 p-2 text-xs text-sky-200"><Zap className="mr-1 inline size-4"/>{frente.velocidadRelativa>0 ? "Tienes ventaja de Velocidad" : frente.velocidadRelativa<0 ? "El rival es más rápido" : "Empate de Velocidad"} · sin prioridad</p>
         <div className="my-2 rounded-xl border border-emerald-500/30 bg-emerald-950/30 p-3">
           <div className="text-xs font-semibold text-emerald-300"><Swords className="mr-1 inline size-4"/>Ataque recomendado</div>
-          <strong>{resumen(frente)}</strong>
+          <div className="mt-1 flex flex-wrap items-center gap-2"><strong>{resumen(frente)}</strong>{!!frente.ataques[0]?.efectividad && <TypeBadge type={frente.ataques[0].tipo}/>}</div>
           {frente.ataques[0] && <BarraDanio min={frente.ataques[0].min} max={frente.ataques[0].max}/>}
         </div>
-        <details className="my-2 rounded-lg bg-slate-950/50 px-2"><summary className="cursor-pointer py-3 text-sky-300">Comparar ataques y ver efectos</summary>
+        <details className="my-2 rounded-lg bg-slate-950/50 px-2"><summary className="cursor-pointer py-3 text-xs font-medium text-slate-300">Comparar ataques y ver efectos</summary>
           {[{mon:activo,lista:frente.ataques},{mon:rival,lista:frente.peligros}].map(({mon,lista},i)=>
             <div key={i} className="mb-3">
               <p className="font-semibold text-emerald-200">Ataca {mon.nombre}</p>
               {lista.map((g,j)=><DetalleGolpe key={j} golpe={g}/>)}
             </div>)}
+          {[...new Set([...aviso(activo),...aviso(rival)])].map(texto=><p key={texto} className="pb-2 text-xs text-slate-400">Sin simular · {texto}</p>)}
         </details>
-        {[...aviso(activo),...aviso(rival)].map((texto,i)=><p key={i} className="my-1 rounded-lg bg-amber-950/40 p-2 text-xs text-amber-200">Sin incluir en el cálculo · {texto}</p>)}
-        {frente.ataques[0]?.efectos.map((e,i)=> <p key={i} className="my-1 rounded-lg bg-amber-950/40 p-2 text-xs text-amber-200">{e}</p>)}
-        {proteger && <p className="my-2 rounded-lg bg-emerald-950 p-2 text-emerald-200">Para agotar Acometida, abre con {proteger.nombre} y usa {proteger.otros.find(n=>["proteccion","deteccion"].includes(clave(n)))}. Después desmarca el primer turno para comparar.</p>}
+        {tactica && <div className="my-2 rounded-xl border border-sky-700 bg-sky-950/50 p-3 text-xs text-sky-100">
+          <strong className="mb-1 flex items-center gap-1 text-sm"><Shield className="size-4"/>Primer turno · {tactica.nombre}</strong>
+          {tactica.motivo}
+        </div>}
+        {proteger && <p className="my-2 rounded-lg bg-emerald-950 p-2 text-emerald-200">Para agotar Acometida, abre con {proteger.nombre} y usa {apoyos(proteger).find(o=>protege(o.clave))?.nombre}. Después desmarca el primer turno para comparar.</p>}
         <p className="mt-3 font-semibold text-rose-200"><Shield className="mr-1 inline size-4"/>Daño que podrías recibir</p>
         {!frente.peligros.length && <EstadoVacio titulo="Sin ataques rivales de daño estimable"/>}
         {frente.peligros.map((a,i)=><p key={i} className="my-1.5 rounded-lg bg-slate-950/60 p-2">
@@ -274,15 +303,18 @@ export function Simulador({ partida, rivales, inverso }: { partida:Partida; riva
                 Riesgo <TypeBadge type={otro.tipo}/>{otro.nombre} · {rango(otro)}
               </div>}
           </> : <p className="mt-2 rounded-lg bg-slate-900 p-2 text-xs">Ningún cambio reduce el daño máximo.</p>}
-          <details><summary className="cursor-pointer py-2 text-sky-300">Comparar cambios y riesgos</summary>
-            {cambios.map(({c,golpe},i)=><div key={i} className="border-t border-slate-700 py-2">
+          <details className="mt-2 rounded-xl bg-slate-950/50 px-2"><summary className="cursor-pointer py-3 text-xs font-medium text-slate-300">Comparar cambios y riesgos</summary>
+            <div className="grid gap-2 pb-2 grid-cols-[repeat(auto-fit,minmax(min(100%,16rem),1fr))]">
+            {cambios.map(({c,golpe},i)=><div key={i} className="rounded-xl border border-slate-700 bg-slate-900 p-2 text-xs">
               <div className="flex flex-wrap items-center gap-2">
                 <Miniatura nombre={c.aliado.nombre} url={getSpriteUrl(c.aliado.nombre)}/>
-                <strong>{c.aliado.nombre}</strong><span>{rango(golpe)}</span>
+                <strong className="text-sm">{c.aliado.nombre}</strong><span className="ml-auto tabular-nums">{rango(golpe)}</span>
               </div>
-              <p className="text-amber-200">Mayor amenaza · {peligro(c)}</p>
-              <p>Respuesta · {resumen(c)}</p>
+              {golpe && <BarraDanio min={golpe.min} max={golpe.max}/>}
+              <p className="mt-2 flex flex-wrap items-center gap-1 text-amber-200"><Shield className="size-3.5"/>Mayor amenaza · {peligro(c)}</p>
+              <p className="mt-1 flex flex-wrap items-center gap-1 text-emerald-200"><Swords className="size-3.5"/>Respuesta · {resumen(c)}</p>
             </div>)}
+            </div>
           </details>
         </div>}
       </section>
@@ -291,13 +323,15 @@ export function Simulador({ partida, rivales, inverso }: { partida:Partida; riva
         <div className="grid gap-2 grid-cols-[repeat(auto-fit,minmax(min(100%,15rem),1fr))]">
           {planes.map(({estilo,orden},i)=>{
             const c = orden[0];
+            const apoyo = i===0 ? aperturaIndividual(c,rival,entrada) : undefined;
             const reserva = siguientes.find(s=>s.mejor && s.mejor.aliado!==c.aliado);
             const despues = i===0 && entrada && clave(rival.habilidad)==="acometida"
               ? evaluar(c.aliado,rival,inverso,false) : null;
             return <div className={`${caja} border-t-2 ${["border-t-emerald-400","border-t-sky-400","border-t-orange-400"][i]}`} key={estilo}>
               <h4 className="flex items-center gap-2 font-bold"><Miniatura nombre={c.aliado.nombre} url={getSpriteUrl(c.aliado.nombre)}/>{estilo}</h4>
               <p className="mt-2 font-semibold">Abre con {c.aliado.nombre}</p>
-              <p className="mt-2 text-emerald-200">{resumen(c)}</p>
+              {apoyo && <div className="mt-2 rounded-lg bg-sky-950 p-2 text-xs text-sky-100"><strong className="block">{apoyo.nombre}</strong>{apoyo.motivo}</div>}
+              <p className="mt-2 text-emerald-200">{apoyo && apoyo.nombre!==c.ataques[0].nombre && "Si atacas · "}{resumen(c)}</p>
               <BarraDanio min={c.ataques[0].min} max={c.ataques[0].max}/>
               <p className="text-xs">Precisión estimada {c.ataques[0].precision} % · {c.velocidadRelativa>0?"más rápido":c.velocidadRelativa<0?"más lento":"empate"}</p>
               <p className="mt-2 text-amber-200">Riesgo · {peligro(c)}</p>
@@ -339,11 +373,11 @@ export function Simulador({ partida, rivales, inverso }: { partida:Partida; riva
           </div>
           <div className="flex items-center gap-2 rounded-lg bg-amber-950/30 p-2">
             <Zap className="mx-1 size-4 shrink-0 text-amber-300"/>
-            <div><strong className="text-amber-200">{a.habilidad || "Sin habilidad elegida"}</strong>{a.habilidad && <p>{cobertura(a.habilidad)}</p>}</div>
+            <strong className="text-amber-200">{a.habilidad || "Sin habilidad elegida"}</strong>{a.habilidad && <AvisoEfecto estado={cobertura(a.habilidad)}/>}
           </div>
           <div className="flex items-center gap-2 rounded-lg bg-sky-950/40 p-2">
             <IconoTarjetaObjeto sprite={getItemSpriteUrl(a.objeto)} fallback={<Package className="size-4 text-sky-300"/>}/>
-            <div><strong className="text-sky-200">{a.objeto || "Sin objeto"}</strong>{a.objeto && <p>{a.consumido || a.seguro ? "Inactivo" : cobertura(a.objeto,true)}</p>}</div>
+            <strong className="text-sky-200">{a.objeto || "Sin objeto"}</strong>{a.objeto && <AvisoEfecto estado={a.consumido || a.seguro ? "Inactivo" : cobertura(a.objeto,true)}/>}
           </div>
           {["chaleco asalto","coraza asalto"].includes(canon(a.objeto)) && !a.consumido && <p>No permite elegir movimientos de estado.</p>}
           {canon(a.objeto).endsWith("eleccion") && !a.consumido && <p>Elige un ataque y mantenlo hasta cambiar de Pokémon.</p>}
@@ -352,5 +386,6 @@ export function Simulador({ partida, rivales, inverso }: { partida:Partida; riva
       </details>
     </>}
     {activo && <p className="rounded-xl border border-slate-700 bg-slate-950/70 p-3 text-xs text-slate-300"><ChartNoAxesCombined className="mr-1 inline size-4"/>Daño estimado por golpe con estadísticas medias. No incluye críticos, prioridad ni curas.</p>}
+    </>}
   </div>;
 }

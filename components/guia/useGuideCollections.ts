@@ -21,8 +21,8 @@ export function countCheckedMachines(zones: Zone[], checked: Set<string>): numbe
   return count;
 }
 
-export function getMachineIdsForNumber(zones: Zone[], number: string): string[] {
-  return zones.flatMap((zone) => zone.mts.filter((mt) => mt.numero === number).map((mt) => mt.id));
+export function getMachineIdsForNumber(zones: Zone[], number: string, movimiento?:string): string[] {
+  return zones.flatMap((zone) => zone.mts.filter((mt) => mt.numero === number && (!movimiento || mt.movimiento===movimiento)).map((mt) => mt.id));
 }
 
 export function isMachineNumberChecked(zones: Zone[], number: string, checked: Set<string>): boolean {
@@ -43,13 +43,13 @@ export function useGuideCollections(zones: Zone[]) {
     togglePagina: (zoneIndex: number, pageIndex?: number) =>
       paginasProgress.toggle(collectionId(zones[zoneIndex], "paginas-alquimia", pageIndex)),
     isMtChecked: (zoneIndex: number, mtIndex: number) => {
-      const mtNumber = zones[zoneIndex]?.mts[mtIndex]?.numero;
-      return mtNumber ? isMachineNumberChecked(zones, mtNumber, mtsProgress.checked) : false;
+      const mt = zones[zoneIndex]?.mts[mtIndex];
+      return !!mt && getMachineIdsForNumber(zones,mt.numero,mt.movimiento).some(id=>mtsProgress.checked.has(id));
     },
     toggleMt: (zoneIndex: number, mtIndex: number) => {
-      const mtNumber = zones[zoneIndex]?.mts[mtIndex]?.numero;
-      if (!mtNumber) return;
-      const ids = getMachineIdsForNumber(zones, mtNumber);
+      const mt = zones[zoneIndex]?.mts[mtIndex];
+      if (!mt) return;
+      const ids = getMachineIdsForNumber(zones, mt.numero, mt.movimiento);
       mtsProgress.toggleMany(ids);
     },
     isNidoChecked: (zoneIndex: number) => nidosProgress.isChecked(collectionId(zones[zoneIndex], "nidos-alfa")),

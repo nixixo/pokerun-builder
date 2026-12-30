@@ -154,27 +154,29 @@ export function MonCard({
           </div>
         )}
 
-        {mon.habilidad && <HoverDescription label={mon.habilidad} description={getAbilityDescription(mon.habilidad)}>
-          <span className="flex items-start gap-1.5 text-[13px] leading-snug text-slate-300">
-            <Zap className="h-3 w-3 shrink-0 translate-y-[1.5px] text-amber-400" />
-            <span>{mon.habilidad}</span>
-          </span>
-        </HoverDescription>}
+        {(mon.habilidad || mon.objeto) && <div className="flex flex-wrap items-center gap-x-3">
+          {mon.habilidad && <HoverDescription label={mon.habilidad} description={getAbilityDescription(mon.habilidad)}>
+            <span className="flex items-start gap-1.5 text-[13px] leading-snug text-slate-300">
+              <Zap className="h-3 w-3 shrink-0 translate-y-[1.5px] text-amber-400" />
+              <span>{mon.habilidad}</span>
+            </span>
+          </HoverDescription>}
 
-        {mon.objeto && <HoverDescription label={mon.objeto} objeto sprite={getItemSpriteUrl(mon.objeto)} description={getItemDescription(mon.objeto)}>
-          <span className="flex items-start gap-1.5 text-[13px] leading-snug text-slate-300">
-            {getItemSpriteUrl(mon.objeto) ? (
-              <img
-                src={getItemSpriteUrl(mon.objeto)!}
-                alt={mon.objeto}
-                className="h-3.5 w-3.5 shrink-0 translate-y-[1px] object-contain [image-rendering:pixelated]"
-              />
-            ) : (
-              <XIcon className="h-3 w-3 shrink-0 translate-y-[1.5px] text-slate-600" />
-            )}
-            <span>{mon.objeto}</span>
-          </span>
-        </HoverDescription>}
+          {mon.objeto && <HoverDescription label={mon.objeto} objeto sprite={getItemSpriteUrl(mon.objeto)} description={getItemDescription(mon.objeto)}>
+            <span className="flex items-start gap-1.5 text-[13px] leading-snug text-slate-300">
+              {getItemSpriteUrl(mon.objeto) ? (
+                <img
+                  src={getItemSpriteUrl(mon.objeto)!}
+                  alt={mon.objeto}
+                  className="h-3.5 w-3.5 shrink-0 translate-y-[1px] object-contain [image-rendering:pixelated]"
+                />
+              ) : (
+                <XIcon className="h-3 w-3 shrink-0 translate-y-[1.5px] text-slate-600" />
+              )}
+              <span>{mon.objeto}</span>
+            </span>
+          </HoverDescription>}
+        </div>}
 
         <NaturalezaLine naturaleza={mon.naturaleza} />
 

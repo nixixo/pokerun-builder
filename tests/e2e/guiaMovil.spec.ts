@@ -92,9 +92,20 @@ test("Le Prodige señala la ubicación y el intercambio en Ruta 4",async({page})
   await page.setViewportSize({width:360,height:720});
   await page.addInitScript(()=>localStorage.setItem("guia:lastZoneIndex","11"));
   await page.goto("/guia");
-  const aviso=page.locator("#guide-zone-detail details").filter({hasText:"Ofrece cualquier Pokémon"});
+  const aviso=page.locator("#guide-zone-detail details").filter({hasText:"Cualquier Pokémon · Una sola oferta"});
   await aviso.locator("summary").click();
   await expect(aviso).toContainText("montículo");
-  await expect(aviso).toContainText("Si rechazas");
+  await expect(aviso).toContainText("Una sola oferta");
+  await aviso.getByRole("button",{name:"Guardar pendiente: Le Prodige"}).click();
+  await expect(aviso.getByRole("button",{pressed:true})).toHaveCount(1);
+  await expect(page.getByRole("button",{name:/Guardar pendiente: (Nota de la guía|Inicial rival)/})).toHaveCount(0);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+});
+
+test("La batalla importante no tiene marcador de pendientes",async({page})=>{
+  await page.goto("/guia");
+  const zona=page.locator("#guide-zone-detail");
+  await expect(zona).toContainText("Rival Melia");
+  await expect(zona.getByRole("button",{name:"Guardar pendiente: Rival Melia",exact:true})).toHaveCount(0);
+  await expect(zona.getByRole("button",{name:"Guardar pendiente: Krabby",exact:true}).first()).toBeVisible();
 });

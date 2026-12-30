@@ -57,7 +57,7 @@ import {
 import { CollectCheck, EmptyHint, RequisitoChips, SectionHead, VisitaChip } from "./zona/piezas";
 import type { ProgresoColeccion } from "./zona/piezas";
 import { BotonPendiente } from "./listaPendientes";
-import { crearPendiente, type AccionesPendientes } from "./usePendientes";
+import { crearPendiente, idMt, type AccionesPendientes } from "./usePendientes";
 import { SeccionObjetos } from "./zona/seccionObjetos";
 import { BadgesColeccionables } from "./zona/badgesColeccionables";
 import { BloqueCapturas, ChipOpcional } from "./zona/opcional";
@@ -159,6 +159,8 @@ export function ZoneDetail({
   const origen = (lista: Origen[] | undefined, i: number): Origen => lista?.[i] ?? { zona: zoneIndex, i };
   /** En qué visita del lugar aparece algo (1 si no es un lugar fusionado). */
   const visitaDe = (o: Origen) => (fusion ? fusion.entradas.indexOf(o.zona) + 1 : 1);
+  const visitaOriginal = (contiene:(z:Zone)=>boolean) =>
+    zones[fusion?.entradas.find(i=>contiene(zones[i])) ?? zoneIndex];
   const alquimia = zone.pagina_alquimia;
   // Cuatro zonas tienen dos páginas de alquimia (ver AlquimiaInfo.adicionales).
   // Una entrada por página, cada una con su propio check: el índice dentro de
@@ -384,7 +386,7 @@ export function ZoneDetail({
         </div>
       )}
 
-      <BadgesColeccionables
+      <BadgesColeccionables zones={zones} pendientes={pendientes}
         zone={zone}
         alquimia={alquimia}
         paginasAlquimia={paginasAlquimia}
@@ -401,7 +403,8 @@ export function ZoneDetail({
       <ZoneSections key={`${zone.id}-${fusion?.entradas.join(",") ?? "historia"}-${request?.sequence ?? 0}`} initial={request?.section} categories={[
         { id: "pokemon", title: "Pokémon", icon: <Leaf className="size-4" />, color: "text-emerald-400", count: zone.pokemon_salvajes.length, progress: capturas?.activo && capturas.estado(zoneIndex) ? `Captura ${capturas.estado(zoneIndex) === "capturado" ? "registrada" : "perdida"}` : undefined },
         { id: "objetos", title: "Objetos", icon: <Package className="size-4" />, color: "text-amber-300", count: zone.objetos.length, pending: savedObjects },
-        { id: "mts", title: "MTs", icon: <Disc className="size-4" />, color: "text-sky-300", count: zone.mts.length, progress: `${doneMachines}/${zone.mts.length} conseguidas` },
+        { id: "mts", title: "MTs", icon: <Disc className="size-4" />, color: "text-sky-300", count: zone.mts.length,
+          pending: zone.mts.filter(m=>pendientes?.isPending(idMt(m.numero+" · "+m.movimiento))).length, progress: `${doneMachines}/${zone.mts.length} conseguidas` },
         { id: "entrenadores", title: "Entrenadores", icon: <Swords className="size-4" />, color: "text-red-400", count: entrenadoresListados.length },
         { id: "inicial", title: "Inicial del rival", icon: <Sparkles className="size-4" />, color: "text-sky-300", count: inicialesRival.length },
         { id: "conversiones", title: "Conversiones", icon: <Repeat className="size-4" />, color: "text-violet-300", count: zone.conversiones?.length ?? 0 },
@@ -545,7 +548,7 @@ export function ZoneDetail({
                       </button>
                     )}
                     <RequisitoChips requisitos={p.requisitos} pendientes={pendientesDe(p.requisitos, o.zona)} />
-                    {pendientes && p.requisitos?.length ? (
+                    {pendientes ? (
                       <BotonPendiente actions={pendientes} entry={crearPendiente(zones[o.zona], "Encuentro", p.nombre, [p.metodo, p.nota].filter(Boolean).join(" · "), p.requisitos)} />
                     ) : null}
                   </div>
@@ -605,6 +608,7 @@ export function ZoneDetail({
                   <span className="truncate">{c.a}</span>
                 </div>
                 {c.nota && <div className="mt-0.5 text-[13px] leading-snug text-slate-500">{c.nota}</div>}
+                {pendientes && <BotonPendiente actions={pendientes} entry={crearPendiente(visitaOriginal(z=>!!z.conversiones?.includes(c)),"Conversión",c.de+" → "+c.a,c.nota ?? "")}/>}
               </div>
             ))}
           </div>
@@ -644,7 +648,7 @@ export function ZoneDetail({
                     </div>
                     {m.contexto && <span className="mt-0.5 block text-xs text-slate-500">{m.contexto}</span>}
                     <RequisitoChips requisitos={m.requisitos} pendientes={pendientesDe(m.requisitos, o.zona)} />
-                    {pendientes && m.requisitos?.length ? (
+                    {pendientes && !mtChecked ? (
                       <BotonPendiente actions={pendientes} entry={crearPendiente(zones[o.zona], "MT", `${m.numero} · ${m.movimiento}`, m.contexto, m.requisitos)} />
                     ) : null}
                   </div>
@@ -724,6 +728,7 @@ export function ZoneDetail({
             {zone.intercambios.map((tr, i) => (
               <div key={i} className="rounded-lg border border-slate-700/50 bg-slate-950/40 px-3 py-2 text-[13px] text-slate-300">
                 {tr.detalle}
+                {pendientes && <BotonPendiente actions={pendientes} entry={crearPendiente(visitaOriginal(z=>z.intercambios.includes(tr)),"Intercambio","Intercambio",tr.detalle)}/>}
               </div>
             ))}
           </div>
@@ -741,7 +746,8 @@ export function ZoneDetail({
               sueltos — es lo más largo que se lee en toda la página. */}
           <ul className="list-disc space-y-1.5 rounded-xl border border-slate-700/50 bg-slate-950/40 px-5 py-3 text-sm leading-relaxed text-slate-300">
             {zone.notas_generales.map((n, i) => (
-              <li key={i} className={n.startsWith("Lente de la Verdad ·") ? "list-none rounded-xl border border-sky-500/30 bg-sky-950/50 p-3 text-sky-100" : undefined}>{n}</li>
+              <li key={i} className={n.startsWith("Lente de la Verdad ·") ? "list-none rounded-xl border border-sky-500/30 bg-sky-950/50 p-3 text-sky-100" : undefined}>{n} {pendientes && n.startsWith("Lente de la Verdad ·") && <BotonPendiente actions={pendientes}
+                entry={crearPendiente(visitaOriginal(z=>z.notas_generales.includes(n)),"Nota","Nota de la guía",n)}/>}</li>
             ))}
           </ul>
         </div>

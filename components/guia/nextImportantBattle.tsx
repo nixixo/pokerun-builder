@@ -10,6 +10,7 @@
 // Si no hay ninguna batalla importante más adelante (por ejemplo,
 // estás en las últimas zonas), no se renderiza nada.
 
+import { esDoble } from "./dobles";
 import { Simulador } from "./Simulador";
 import { useId, useState } from "react";
 import { Lightbulb, Users, Backpack, Crosshair, ChartNoAxesCombined, Swords, ChevronRight, ChevronLeft, CornerDownRight, MapPin, ChevronDown, ChevronUp, ArrowUpNarrowWide, Repeat } from "lucide-react";
@@ -114,6 +115,8 @@ export function NextImportantBattle({
   const faltanZonas = zoneIndex - activeIndex;
   const hayVarias = importantes.length > 1;
   const rivales = equipoSegunInicial(trainer.equipo, inicial);
+  const apoyo=esDoble(trainer) && /aliad[oa]/i.test(trainer.notas ?? "")
+    ? zone.entrenadores.find(t=>t.tipo==="aliado" || /aliad[oa]$/i.test(t.nombre)) : undefined;
   const siguienteBatalla = importantes[indiceActual + 1];
 
   // En móvil empieza resumido y se abre por batalla. En escritorio se conserva
@@ -327,7 +330,8 @@ export function NextImportantBattle({
       <div role="tabpanel" tabIndex={0} id={id + "-panel-" + pestanaActiva} aria-labelledby={id + pestanaActiva}>
       {pestanaActiva === "simular" && (
         <div key={battleKey + nivelF3 + inicial}>
-          <Simulador partida={partida} rivales={rivales} inverso={!!rivalAnalysis?.inverso}/>
+          <Simulador key={battleKey} dobleInicial={esDoble(trainer)} nombreApoyo={apoyo?.nombre}
+            apoyo={apoyo ? equipoSegunInicial(apoyo.equipo,inicial) : []} partida={partida} rivales={rivales} inverso={!!rivalAnalysis?.inverso}/>
         </div>
       )}
       {pestanaActiva === "rival" && (

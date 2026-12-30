@@ -14,6 +14,8 @@
 // contra el lugar fusionado, y esa resolución la sabe hacer solo quien conoce
 // la fusión.
 
+import { BotonPendiente } from "../listaPendientes";
+import { crearPendiente, pendientePagina, type AccionesPendientes } from "../usePendientes";
 import { LeProdige } from "../LeProdige";
 import { CheckCircle2, FlaskConical, Gift, Sparkles, UserPlus, XCircle } from "lucide-react";
 import type { Origen } from "../lugares";
@@ -21,7 +23,7 @@ import type { Requisito, Zone } from "../types";
 import { CollectCheck, RequisitoChips, type ProgresoColeccion } from "./piezas";
 
 export function BadgesColeccionables({
-  zone,
+  zone, zones, pendientes,
   alquimia,
   paginasAlquimia,
   regalo,
@@ -33,7 +35,7 @@ export function BadgesColeccionables({
   indiceHabitante,
   pendientesDe,
 }: {
-  zone: Zone;
+  zone: Zone; zones: Zone[]; pendientes?: AccionesPendientes;
   alquimia: Zone["pagina_alquimia"];
   /** Una entrada por página; el índice es el sub-id del progreso. */
   paginasAlquimia: string[];
@@ -48,9 +50,15 @@ export function BadgesColeccionables({
 }) {
 
 
+  function guardarPagina(index:number) {
+    const o=origenPagina(index);
+    return pendientes && !collection?.isPaginaChecked(o.zona,o.i) &&
+      <BotonPendiente actions={pendientes} entry={pendientePagina(zones[o.zona],o.i)}/>;
+  }
+  const origenRegalo=zones.find(z=>z.regalo_pokemon===regalo) ?? zone;
   return (
     <div className="mb-5 flex flex-wrap gap-2 empty:hidden">
-      <LeProdige zone={zone}/>
+      <LeProdige zone={zone} pendientes={pendientes}/>
       {alquimia && (
         <div
           className={`${alquimia.presente ? "flex" : "hidden md:flex"} items-start gap-2 rounded-xl border px-3 py-2 text-[13px] leading-snug ${
@@ -92,6 +100,7 @@ export function BadgesColeccionables({
               <p className="mt-0.5 max-w-sm text-slate-300">{paginasAlquimia[0]}</p>
             )}
             <RequisitoChips requisitos={alquimia.requisitos} pendientes={pendientesDe(alquimia.requisitos)} />
+            {paginasAlquimia.length===1 && guardarPagina(0)}
             {paginasAlquimia.length > 1 && (
               <ul className="mt-1 max-w-sm space-y-1">
                 {paginasAlquimia.map((descripcion, i) => {
@@ -110,6 +119,7 @@ export function BadgesColeccionables({
                       <p className="text-slate-300">
                         {descripcion || `Página ${i + 1} — ubicación sin detallar en la guía.`}
                       </p>
+                      {guardarPagina(i)}
                     </li>
                   );
                 })}
@@ -135,6 +145,8 @@ export function BadgesColeccionables({
                 </span>
               )}
             </div>
+            {pendientes && !collection?.isNidoChecked(indiceNido) &&
+              <BotonPendiente actions={pendientes} entry={crearPendiente(zones[indiceNido],"Nido","Nido Alfa "+nidoAlfa.tipo,nidoAlfa.detalle ?? "")}/>}
             {nidoAlfa.detalle && <p className="mt-0.5 max-w-sm text-orange-100/80">{nidoAlfa.detalle}</p>}
           </div>
         </div>
@@ -156,6 +168,8 @@ export function BadgesColeccionables({
                 </span>
               )}
             </div>
+            {pendientes && !collection?.isHabitanteChecked(indiceHabitante) &&
+              <BotonPendiente actions={pendientes} entry={crearPendiente(zones[indiceHabitante],"Habitante",habitante.nombre,habitante.detalle ?? "")}/>}
             {habitante.funcion && (
               <p className="mt-0.5 font-semibold text-indigo-300">{habitante.funcion}</p>
             )}
@@ -184,6 +198,7 @@ export function BadgesColeccionables({
                 <XCircle className="h-3 w-3 text-slate-600" />
               )}
             </div>
+            {pendientes && regalo.presente && <BotonPendiente actions={pendientes} entry={crearPendiente(origenRegalo,"Regalo","Regalo Pokémon",regalo.detalle ?? "")}/>}
             {regalo.presente && regalo.detalle && (
               <p className="mt-0.5 max-w-sm text-slate-300">{regalo.detalle}</p>
             )}

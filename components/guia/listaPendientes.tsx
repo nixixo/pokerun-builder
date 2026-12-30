@@ -1,4 +1,5 @@
-import { Bookmark, ChevronDown, Disc, Leaf, MapPin, Package } from "lucide-react";
+import { EstadoVacio } from "../shared/EstadoVacio";
+import { Bookmark, ChevronDown, Disc, Leaf, MapPin, Package, Sparkles, Gift, FlaskConical, UserPlus, Swords, StickyNote, Repeat } from "lucide-react";
 import { useItemSprites } from "./useItemSprites";
 import { ZoneSpriteImg } from "./zoneSpriteImage";
 import { IconoTarjetaObjeto } from "./zona/iconoTarjetaObjeto";
@@ -6,11 +7,19 @@ import { nombreZona } from "./formato";
 import { REQUISITO_LABEL } from "./requisitos";
 import type { AccionesPendientes, Pendiente } from "./usePendientes";
 
+const iconos = {
+  MT:Disc, Nido:Sparkles, Página:FlaskConical, Habitante:UserPlus, Regalo:Gift,
+  Zona:MapPin, Entrenador:Swords, Combate:Swords, Nota:StickyNote, Intercambio:Repeat,
+  Conversión:Repeat, "Le Prodige":Repeat, Inicial:Leaf, Encuentro:Leaf, Objeto:Package,
+};
+
 export function BotonPendiente({ entry, actions }: { entry: Pendiente; actions: AccionesPendientes }) {
+  const compacto = !["MT","Objeto"].includes(entry.tipo);
   const saved = actions.isPending(entry.id);
   return (
     <button
       type="button"
+      title={saved ? "Quitar de pendientes" : "Guardar pendiente"}
       aria-pressed={saved}
       aria-label={`Guardar pendiente: ${entry.nombre}`}
       onClick={() => actions.toggle(entry)}
@@ -19,7 +28,7 @@ export function BotonPendiente({ entry, actions }: { entry: Pendiente; actions: 
       }`}
     >
       <Bookmark size={14} aria-hidden="true" fill={saved ? "currentColor" : "none"} />
-      {saved ? "Guardado" : "Guardar pendiente"}
+      <span className={compacto ? "sr-only" : undefined}>{saved ? "Guardado" : "Guardar pendiente"}</span>
     </button>
   );
 }
@@ -39,10 +48,11 @@ export function ListaPendientes({ entries, onNavigate, onRemove, getSpriteUrl }:
         <ChevronDown size={16} className="ml-auto group-open:rotate-180" aria-hidden="true" />
       </summary>
       {entries.length === 0 ? (
-        <p className="px-4 pb-3 text-sm text-slate-400">Guarda un objeto o encuentro para recordarlo cuando vuelvas a la zona.</p>
+        <EstadoVacio titulo="Sin pendientes" detalle="Usa el marcador de la guía para guardar algo para después."/>
       ) : (
         <ul className="grid grid-cols-1 gap-2.5 border-t border-slate-700/50 p-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
           {entries.map((entry) => {
+            const Icono=iconos[entry.tipo];
             const encounterSprite = entry.tipo === "Encuentro" ? getSpriteUrl(entry.nombre) : null;
             return (
               <li key={entry.id} className="flex min-w-0 gap-3 rounded-xl border border-slate-700/50 bg-slate-950/45 p-3 hover:border-amber-500/30">
@@ -54,8 +64,8 @@ export function ListaPendientes({ entries, onNavigate, onRemove, getSpriteUrl }:
                   </span>
                 ) : (
                   <IconoTarjetaObjeto
-                    sprite={getItemSpriteUrl(entry.tipo === "MT" ? entry.nombre.split(" · ")[0] : entry.nombre)}
-                    fallback={entry.tipo === "MT" ? <Disc className="h-4 w-4 text-sky-300" /> : <Package className="h-4 w-4 text-amber-400" />}
+                    sprite={entry.tipo==="MT" || entry.tipo==="Objeto" ? getItemSpriteUrl(entry.nombre.split(" · ")[0]) : null}
+                    fallback={<Icono className="size-4 text-amber-300"/>}
                   />
                 )}
                 <div className="flex min-w-0 flex-1 flex-col">

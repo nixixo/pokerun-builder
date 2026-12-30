@@ -6,7 +6,7 @@ import { visitasDeGuia } from "./visitas";
 import { normalizarBusqueda } from "./useGlobalSearchIndex";
 import { sinNadaQueMostrar, zoneMatchesFilter, type CollectionFilterKey, type PorMarcar } from "./filtrosZona";
 import type { Partida } from "./usePartidaZ";
-import type { usePendientes } from "./usePendientes";
+import { idMt, type usePendientes } from "./usePendientes";
 import type { useGuideCollections } from "./useGuideCollections";
 
 const LS_KEY_ZONE = "guia:lastZoneIndex";
@@ -44,7 +44,9 @@ export function useNavegacionGuia(
       : [],
   );
   const porMarcar = zones.map((zona, index): PorMarcar[] => {
-    const tipos: PorMarcar[] = pendientesGuardados.has(zona.id) ? ["guardados"] : [];
+    const guardado=pendientesGuardados.has(zona.id) ||
+      zona.mts.some(mt=>pendientes.isPending(idMt(mt.numero+" · "+mt.movimiento)));
+    const tipos: PorMarcar[] = guardado ? ["guardados"] : [];
     if (zona.arco || zona.separador || !isVisited(zona.id)) return tipos;
     const pagina = zona.pagina_alquimia;
     if (pagina?.presente && [pagina.descripcion, ...(pagina.adicionales ?? [])].some((_, i) => !collection.isPaginaChecked(index, i))) tipos.push("paginas");

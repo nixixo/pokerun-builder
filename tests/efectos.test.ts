@@ -16,11 +16,11 @@ test("el inventario de combates importantes distingue reglas de simples avisos y
  const zonas:Zone[]=JSON.parse(readFileSync("data-src/pokemon_z_guia.json","utf8"));
  const rivales=zonas.flatMap(z=>z.entrenadores.filter(t=>t.tipo==="importante").flatMap(t=>t.equipo));
  for(const r of rivales){
-  for(const h of r.habilidad.split("/")) ok(!cobertura(h).includes("Pendiente"),h);
-  ok(!cobertura(r.objeto,true).includes("Pendiente"),r.objeto);
+  for(const h of r.habilidad.split("/")) ok(!cobertura(h).includes("Efecto no simulado"),h);
+  ok(!cobertura(r.objeto,true).includes("Efecto no simulado"),r.objeto);
  }
  ok(cobertura("Periscopio",true).startsWith("Solo aviso"));
- ok(cobertura("Sin datos inventados").startsWith("Pendiente"));
+ ok(cobertura("Sin datos inventados").startsWith("Efecto no simulado"));
 });
 
 test("guante, contacto, puños y daño indirecto usan los rasgos del movimiento",()=>{

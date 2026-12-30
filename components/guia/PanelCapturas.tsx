@@ -98,7 +98,7 @@ export function PanelCapturas({
             // `mt-auto`, y las cuatro tarjetas se leen en la misma retícula.
             <div
               key={c.name}
-              className={`flex h-full flex-col gap-2 rounded-lg border p-2.5 ${
+              className={`flex h-full flex-col gap-2 rounded-xl border border-l-[3px] p-2.5 ${
                 c.hitsAce ? "border-amber-500/40 bg-amber-500/5" : "border-slate-700/50 bg-slate-900/70"
               }`}
             >
@@ -110,7 +110,7 @@ export function PanelCapturas({
                 {/* Mismo tamaño de sprite que las fichas de salvajes y de
                     entrenador: el Pokémon es el protagonista de la tarjeta
                     y con 36 px competía con el texto en vez de mandar. */}
-                <div className="relative flex h-14 w-14 shrink-0 items-center justify-center rounded-md bg-slate-950/60 ring-1 ring-slate-700/40">
+                <div className="relative flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-radial from-sky-800/40 to-slate-950/80 ring-1 ring-sky-300/15">
                   {c.hitsAce && (
                     <Crown className="absolute -right-1 -top-1 h-3.5 w-3.5 text-amber-400 drop-shadow" />
                   )}
@@ -128,7 +128,7 @@ export function PanelCapturas({
 
                 <div className="min-w-0 flex-1">
                   <div className="flex items-baseline justify-between gap-1.5">
-                    <span className="truncate text-[13px] font-bold text-slate-100">{nombreUsado}</span>
+                    <span className="break-words text-sm font-bold text-slate-100">{nombreUsado}</span>
                     {/* Las stats justifican por sí solas media lista, así que
                         el número va a la vista y no escondido en un hover. */}
                     {c.bst >= BST_POTENTE && (
@@ -224,10 +224,10 @@ export function PanelCapturas({
 
               <div
                 title={c.zoneNames.map(nombreZona).join(", ")}
-                className="mt-auto flex items-center gap-1 truncate text-[12px] text-slate-500"
+                className="mt-auto flex items-center gap-1 rounded-md bg-sky-950/60 px-2 py-1 text-xs text-sky-200"
               >
-                <MapPin className="h-2.5 w-2.5 shrink-0" />
-                <span className="truncate">{c.zoneNames.map(nombreZona).join(", ")}</span>
+                <MapPin className="size-3 shrink-0" />
+                <span className="break-words">{c.zoneNames.map(nombreZona).join(", ")}</span>
               </div>
             </div>
           );

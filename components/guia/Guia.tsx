@@ -34,7 +34,7 @@ import { EquipoGuia } from "./EquipoGuia";
 import { usePartidaZ } from "./usePartidaZ";
 import { CapturasNuzlocke } from "./capturasNuzlocke";
 import { Toast } from "@/components/shared/Toast";
-import { usePendientes } from "./usePendientes";
+import { seccionPendiente, usePendientes } from "./usePendientes";
 import { useGuideCollections } from "./useGuideCollections";
 
 export default function GuiaPage() {
@@ -46,7 +46,7 @@ export default function GuiaPage() {
   const colecciones = useGuideCollections(zones);
   const { collection, paginasProgress, mtsProgress, nidosProgress, habitantesProgress } = colecciones;
 
-  const pendientes = usePendientes();
+  const pendientes = usePendientes(zones,collection);
   const [sectionRequest, setSectionRequest] = useState<SectionRequest | null>(null);
 
   const { mensajeCaptura, setMensajeCaptura, capturas } = useCapturasGuia(partida);
@@ -88,12 +88,12 @@ export default function GuiaPage() {
         <ListaPendientes
           entries={pendientes.entries}
           getSpriteUrl={getSpriteUrl}
-          onRemove={pendientes.remove}
+          onRemove={pendientes.completar}
           onNavigate={(id, tipo) => {
             const index = zones.findIndex((zone) => zone.id === id);
             if (index < 0) return;
             irAZona(index);
-            setSectionRequest((previous) => ({ zoneId: id, section: tipo === "MT" ? "mts" : tipo === "Encuentro" ? "pokemon" : "objetos", sequence: (previous?.sequence ?? 0) + 1 }));
+            setSectionRequest((previous) => ({ zoneId: id, section: tipo ? seccionPendiente[tipo] : null, sequence: (previous?.sequence ?? 0) + 1 }));
             setModo("historia");
             setView("lista");
             requestAnimationFrame(() => document.getElementById("guide-zone-detail")?.scrollIntoView());

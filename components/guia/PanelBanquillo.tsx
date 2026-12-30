@@ -11,7 +11,7 @@ import type { Zone, ZoneTrainer } from "./types";
 import type { RivalAnalysis } from "./battlePrep";
 import { useSpeciesData } from "./useSpeciesData";
 import { ZoneSpriteImg } from "./zoneSpriteImage";
-import { TYPE_LABEL_ES } from "./TipoCombate";
+import { TypeBadge, TYPE_LABEL_ES } from "./TipoCombate";
 
 export function PanelBanquillo({ zones, partida, rivales, rivalAnalysis, getSpriteUrl }: {
   zones: Zone[];
@@ -60,13 +60,13 @@ export function PanelBanquillo({ zones, partida, rivales, rivalAnalysis, getSpri
 
         {reservas.map(({ id, nombre, estimado, mejor, riesgos, sprite }) => (
           <div key={id} className="flex items-start gap-2 rounded-xl border border-slate-700 bg-gradient-to-br from-slate-800/70 to-slate-950 p-3">
-            <ZoneSpriteImg rawUrl={sprite} alt={nombre} className="size-12 shrink-0 object-contain [image-rendering:pixelated]" />
-            <div><strong>{nombre}</strong>{estimado && <span className="ml-2 text-xs text-slate-400">Por tipo</span>}
-              <p className="mt-1 text-slate-300">{mejor?.objetivos.length
-                ? "Con ataques de " + TYPE_LABEL_ES[mejor.tipo] + " tiene ventaja contra " + mejor.objetivos.join(", ") + "."
+            <ZoneSpriteImg rawUrl={sprite} alt={nombre} className="size-14 shrink-0 rounded-xl bg-radial from-sky-800/40 to-slate-950/80 p-1 ring-1 ring-sky-300/15 object-contain [image-rendering:pixelated]" />
+            <div className="min-w-0 text-xs"><strong className="text-sm">{nombre}</strong>{estimado && <span className="ml-2 rounded bg-slate-700 px-1.5 py-0.5 text-slate-200">Por tipo</span>}
+              <p className="mt-1.5 text-slate-300">{mejor?.objetivos.length
+                ? <><TypeBadge type={mejor.tipo}/> <span className="text-emerald-200">tiene ventaja contra {mejor.objetivos.join(", ")}</span></>
                 : mejor?.avisos.length ? "La baya amortigua la ventaja de tipo." : mejor ? "Sin ventaja ofensiva por tipo." : "Sin datos de tipos."}</p>
               {mejor?.avisos.length > 0 && <p className="text-sky-200">{mejor.avisos.join(" ")}</p>}
-              {riesgos.length > 0 && <p className="text-amber-300">Cuidado con {riesgos.map(t => TYPE_LABEL_ES[t]).join(", ")}.</p>}
+              {riesgos.length > 0 && <p className="mt-2 border-t border-slate-700 pt-1.5 text-amber-200">Cuidado con {riesgos.map(t => TYPE_LABEL_ES[t]).join(", ")}.</p>}
             </div>
           </div>
         ))}

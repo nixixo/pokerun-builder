@@ -20,7 +20,7 @@ test("las categorías móviles son exclusivas y conservan las marcas al redimens
   await expect(details).toHaveAttribute("open");
   await objects.click();
   await expect(pokemon).toHaveAttribute("aria-expanded", "false");
-  await page.getByRole("button", { name: /^Guardar pendiente:/ }).first().click();
+  await page.getByRole("region", { name: "Objetos", exact:true }).getByRole("button", { name: /^Guardar pendiente:/ }).first().click();
   await expect(objects).toContainText("1 pendiente");
   await machines.click();
   const check = page.getByRole("region", { name: "MTs", exact: true }).getByRole("checkbox");

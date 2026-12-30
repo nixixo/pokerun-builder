@@ -131,9 +131,9 @@ function TarjetaMiembro({
   // "pega x2 a 1, incluido el as" es dar dos veces el mismo dato.
   const as = nombreAs ? <NombreAs nombre={nombreAs} /> : <span className="font-bold text-amber-300">el as</span>;
   return (
-    <div className={`flex h-full flex-col gap-2 rounded-lg border p-2.5 ${VEREDICTO_TARJETA[veredicto]}`}>
+    <div className={`flex h-full flex-col gap-2 rounded-xl border border-l-[3px] p-2.5 ${VEREDICTO_TARJETA[veredicto]}`}>
       <div className="flex items-start gap-2.5">
-        <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-md bg-slate-950/60 ring-1 ring-slate-700/40">
+        <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-radial from-sky-800/40 to-slate-950/80 ring-1 ring-sky-300/15">
           {sprite ? (
             <ZoneSpriteImg
               rawUrl={sprite}
@@ -147,7 +147,7 @@ function TarjetaMiembro({
 
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-baseline justify-between gap-1.5">
-            <span className="min-w-0 break-words text-[13px] font-bold text-slate-100">{miembro.nombre}</span>
+            <span className="min-w-0 break-words text-sm font-bold text-slate-100">{miembro.nombre}</span>
             <span
               title={VEREDICTO_MOTIVO[veredicto]}
               className={`shrink-0 rounded-full border px-1.5 py-0.5 text-[11px] font-bold uppercase tracking-wide ${VEREDICTO_CHIP[veredicto]}`}

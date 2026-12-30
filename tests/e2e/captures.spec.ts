@@ -39,7 +39,7 @@ test("guardar un objeto muestra el marcador aunque la zona no esté visitada", a
   await page.addInitScript(() => localStorage.setItem("guia:lastZoneIndex", "5"));
   await page.goto("/guia");
   await expect(page.getByRole("button", { name: "Marcar visitada", exact: true })).toBeVisible();
-  const guardar = page.locator("#guide-zone-detail").getByRole("button", { name: /^Guardar pendiente:/ }).first();
+  const guardar = page.getByRole("region",{name:"Objetos",exact:true}).getByRole("button", { name: /^Guardar pendiente:/ }).first();
   await guardar.click();
   const lateral = page.locator("aside");
   for (const modo of ["Historia", "Zonas"]) {

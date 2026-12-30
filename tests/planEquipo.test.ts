@@ -59,3 +59,43 @@ test("El filtro de objetos incluye el Casco Dentado y otros equipables de combat
   const utiles=datos("items_combat_useful");
   for(const id of [66,67,71,72,73,530]) ok(utiles[id]);
 });
+
+import { evaluar } from "../components/guia/estrategia";
+import { puntuarCruce } from "../components/guia/planEquipo";
+test("las entradas valoran inmunidades reales y los golpes que rompen Levitación",()=>{
+  const stats={HP:80,ATK:100,DEF:80,"SP.ATK":80,"SP.DEF":80,SPE:90};
+  const ataque:Ataque={nombre:"Terremoto",tipo:"ground",especial:false,potencia:100,precision:100};
+  const a:Combatiente={nombre:"A",stats,nivel:40,tipos:["electric"],habilidad:"Levitación",objeto:"",ataques:[ataque],otros:[]};
+  const medir=(habilidad:string)=>{
+    const r:Combatiente={...a,nombre:"B",habilidad,tipos:["fire"]};
+    return puntuarCruce(evaluar(a,r,false,true),r);
+  };
+  equal(medir("").defensas[0],1);
+  ok(medir("Rompemoldes").defensas[0]<1);
+  ok(medir("").puntos>medir("Rompemoldes").puntos);
+});
+test("seis buenos resultados repetidos no desplazan al único que cubre al segundo rival",()=>{
+  const p=perfil(mon,[]);
+  const repetido={...p,calidad:[100,5],duelos:[[true,false]]};
+  const especialista={...p,calidad:[10,83],duelos:[[false,true]]};
+  ok(optimizar([...Array(8).fill(repetido),especialista],[]).includes(8));
+});
+
+import { buscarRefuerzo } from "../components/guia/planEquipo";
+test("El refuerzo suma una respuesta sin quitar la única defensa de otro cruce",()=>{
+  const base=perfil(mon,[]);
+  const lista=[[90,0],[10,70],[10,5],[20,4],[15,5],[10,0],[82,0]].map(calidad=>({
+    ...base,calidad,duelos:[calidad.map(n=>n>=50)]
+  }));
+  const ids=[0,1,2,3,4,5];
+  const refuerzo=buscarRefuerzo(lista,ids,0)!;
+  equal(refuerzo.entra,6);
+  ok(refuerzo.equipo.includes(0) && refuerzo.equipo.includes(1));
+  equal(refuerzo.sinRespuesta.length,0);
+  equal(new Set(refuerzo.equipo).size,6);
+  equal(buscarRefuerzo(lista,ids,1),null);
+  equal(buscarRefuerzo(lista.slice(0,6),ids,0),null);
+  const forzado=buscarRefuerzo(lista,ids,0,[2,3,4,5])!;
+  equal(forzado.sale,1);
+  equal(forzado.sinRespuesta[0],1);
+});
