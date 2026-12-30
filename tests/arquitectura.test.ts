@@ -50,3 +50,15 @@ test("el mismo movimiento se resuelve por nombre, código o slug",()=>{
     equal(catalogMove(encontrado).nameEs,"Burbuja");
   }
 });
+
+test("un titular sin localidad vuelve a la caja Nuzlocke con su objeto", () => {
+  const titular = {name:"Krabby", heldItem:"Restos"} as Slot;
+  const entrada = {name:"Gastly"} as Slot;
+  const capturas = [{nombre:"Gastly",zona:"manual:a"}];
+  const fichas = vincular(capturas,[titular],{});
+  const {nuevo,copia,manuales} = intercambiar([titular],fichas,{},[{f:fichas[0],puesto:0,entrada}],0,true);
+  equal(nuevo[0],entrada);
+  equal(manuales[0].zona.startsWith("manual:"),true);
+  equal(copia["z:"+manuales[0].zona],titular);
+  equal(vincular([...capturas,...manuales],nuevo,copia)[1].puesto,undefined);
+});

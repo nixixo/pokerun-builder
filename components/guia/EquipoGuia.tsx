@@ -34,12 +34,13 @@ export function EquipoGuia({ partida }: { partida: Partida }) {
         ...cambio,
         entrada: reserva(cambio.f) ?? { ...EMPTY_SLOT(), ...await datosParaGuia({ nombre: cambio.f.nombre }) },
       })));
-      const { nuevo, copia, altas } = intercambiar(team, fichas, reservas, lote, historial.length, progreso.activo);
+      const { nuevo, copia, altas, manuales } = intercambiar(team, fichas, reservas, lote, historial.length, progreso.activo);
       setTeam(prev=>{
         if(JSON.stringify(prev)!==JSON.stringify(team)) throw new Error("El equipo cambió. Vuelve a intentarlo.");
         return nuevo;
       });
       guardarReservas(copia);
+      for (const { zona, nombre } of manuales) progreso.registrar(zona, "capturado", nombre);
       if(altas.length) guardar(prev=>[...prev,...altas]);
       return true;
     }catch(e){avisar(e instanceof Error?e.message:"No se pudo cambiar el equipo.");return false;}

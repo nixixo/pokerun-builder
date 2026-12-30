@@ -42,6 +42,7 @@ export function intercambiar(
 ) {
   const copia = { ...reservas };
   const altas: string[] = [];
+  const manuales: { zona: string; nombre: string }[] = [];
   const nuevo = [...equipo];
   const puestos = new Set<number>();
   const entradas = new Set<string>();
@@ -59,10 +60,14 @@ export function intercambiar(
       else if (!nuzlocke) {
         copia["n:" + (totalCapturas + altas.length)] = equipo[puesto];
         altas.push(equipo[puesto].name);
-      } else throw new Error("Ese puesto no tiene captura registrada. Regístrala en la guía antes de intercambiar.");
+      } else {
+        const zona = "manual:" + crypto.randomUUID();
+        copia["z:" + zona] = equipo[puesto];
+        manuales.push({ zona, nombre: anterior.nombre });
+      }
     }
     nuevo[puesto] = entrada;
     delete copia[id];
   }
-  return { nuevo, copia, altas };
+  return { nuevo, copia, altas, manuales };
 }
