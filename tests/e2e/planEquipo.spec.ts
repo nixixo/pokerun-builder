@@ -22,6 +22,8 @@ for(const width of [360,1280]) test("Zafra · recomienda sin modificar titulares
   const panel=page.getByRole("region",{name:"Equipo recomendado"});
   await expect(panel.getByRole("listitem")).toHaveCount(6);
   await expect(panel).toContainText("Banquillo");
+  await expect(panel.getByRole("list")).toContainText(/Nv\. [0-9]/);
+  await expect(panel.getByRole("list")).not.toContainText(/MT[0-9]/);
   expect(await equipo()).toBe(antes);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });
@@ -36,4 +38,26 @@ test("Nuzlocke excluye pérdidas",async({page})=>{
   const panel=page.getByRole("region",{name:"Equipo recomendado"});
   await expect(panel).toContainText("Gastly");
   await expect(panel).not.toContainText("Krabby");
+});
+
+test("Gastly solo recibe la sugerencia MT30 si está marcada, incluso sin red",async({page,context})=>{
+  await page.setViewportSize({width:360,height:740});
+  await page.goto("/guia");
+  await page.evaluate(()=>localStorage.setItem("guia:capturas:v1",JSON.stringify(["Gastly"])));
+  await page.getByRole("button",{name:"Sin conexión",exact:true}).click();
+  await page.getByRole("button",{name:/^Descargar Guía/}).click();
+  await expect(page.getByText(/Guía y mapa disponibles/)).toBeVisible({timeout:30000});
+  await context.setOffline(true);
+  for(const marcada of [false,true]){
+    await page.evaluate(valor=>localStorage.setItem("pokemon-z-guia-progreso-mts:v2",
+      JSON.stringify(valor?["mt-1cd8c32dc7f7415fb39273c3cc5864b2"]:[])),marcada);
+    await page.reload();
+    await page.getByRole("button",{name:"Ver",exact:true}).click({timeout:6000});
+    await page.getByRole("tab",{name:"Simulador"}).click();
+    await page.getByRole("button",{name:"Recomendar equipo"}).click();
+    const panel=page.getByRole("region",{name:"Equipo recomendado"});
+    await expect(panel).toContainText("Gastly");
+    if(marcada) await expect(panel.getByRole("list")).toContainText("Bola Sombra MT30");
+    else await expect(panel).not.toContainText("Bola Sombra");
+  }
 });

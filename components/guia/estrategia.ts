@@ -24,7 +24,7 @@ export const habilidades = new Set(["acometida","pedante","intimidacion","sebo",
   "poder gelido","respondon","gelido","velo arena","funda","manto niveo","silvano","herbogenesis",
   "aura dorada","aura feerica","aura oscura","rompeaura","piel feerica","coleoptero","voz fluida","voz de valquiria","intrepido","superguarda","filtro","roca solida","insonorizar","piel seca"]);
 const potenciadores: Record<string, PokeType> = {
-  carbon:"fire", "agua mistica":"water", iman:"electric", "semilla milagro":"grass",
+  "tela silvana":"fairy", carbon:"fire", "agua mistica":"water", iman:"electric", "semilla milagro":"grass",
   antiderretir:"ice", "cinturon negro":"fighting", "flecha venenosa":"poison", "arena fina":"ground",
   "pico afilado":"flying", "cuchara torcida":"psychic", "polvo plata":"bug", "piedra dura":"rock",
   hechizo:"ghost", "colmillo dragon":"dragon", "gafas de sol":"dark", "revestim. metalico":"steel",

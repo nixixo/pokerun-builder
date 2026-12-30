@@ -63,6 +63,12 @@ for (const width of [360,1280]) {
     await expect(golpe).toContainText("×4");
     const anterior=await golpe.textContent();
     await panel.getByText("Condiciones del combate",{exact:true}).click();
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+    await panel.getByText("Habilidades y objetos considerados").click();
+    const efectos=panel.locator("details").filter({hasText:"Habilidades y objetos considerados"}).last();
+    await expect(efectos.getByText("Vidasfera",{exact:true})).toBeVisible();
+    await expect(efectos.locator("img[src*=item], svg.lucide-package").first()).toBeVisible();
+    await panel.getByText("Habilidades y objetos considerados").click();
     await panel.getByRole("combobox",{name:"Terreno",exact:true}).selectOption("grass",{timeout:5000});
     await expect(golpe).not.toHaveText(anterior!);
     await panel.getByLabel("PS de Gogoat").press("Home");

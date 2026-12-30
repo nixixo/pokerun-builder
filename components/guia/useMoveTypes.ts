@@ -49,7 +49,7 @@ const MovimientosZ = recursoJson<MoveEntry[]>("/generated/moves_z_completo.json"
 
 // El catálogo del juego abrevia nombres que la guía escribe completos.
 const equivalencias = new Map(Object.entries({
-  "Patada Salto Alta": "HIJUMPKICK", "Ataque Fulgor": "BOLTSTRIKE",
+  "Tormenta Arena": "SANDSTORM", "Patada Salto Alta": "HIJUMPKICK", "Ataque Fulgor": "BOLTSTRIKE",
   "Armadura Ácida": "ACIDARMOR", "Colmillo Veneno": "POISONFANG", "Picotazo Veneno": "POISONSTING",
   "Disparo Lodo": "MUDSHOT", "Colmillo Ígneo": "FIREFANG", "Colmillo Rayo": "THUNDERFANG",
   "Colmillo Hielo": "ICEFANG", "Foco Resplandor": "FLASHCANNON", "Cañón Resplandor": "FLASHCANNON",
@@ -63,7 +63,7 @@ const equivalencias = new Map(Object.entries({
 export function useMoveTypes() {
   const { datos: moves } = MovimientosZ.useRecurso();
 
-  const { byName, byLooseName } = useMemo(() => {
+  const { porCodigo, byName, byLooseName } = useMemo(() => {
     const exact = new Map<string, MoveEntry>();
     const loose = new Map<string, MoveEntry>();
     for (const mv of moves ?? []) {
@@ -78,7 +78,7 @@ export function useMoveTypes() {
       const movimiento = porCodigo.get(codigo);
       if (movimiento && !loose.has(nombre)) loose.set(nombre, movimiento);
     }
-    return { byName: exact, byLooseName: loose };
+    return { porCodigo, byName: exact, byLooseName: loose };
   }, [moves]);
 
   function findMove(moveName: string): MoveEntry | null {
@@ -112,5 +112,5 @@ export function useMoveTypes() {
     return fisicos > especiales ? "Físico" : "Especial";
   }
 
-  return { findMove, getMoveTypeApi, getMoveCategory, getAttackProfile, loaded: moves !== null };
+  return { porCodigo, findMove, getMoveTypeApi, getMoveCategory, getAttackProfile, loaded: moves !== null };
 }

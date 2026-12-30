@@ -79,5 +79,5 @@ export function usePokemonZSprites() {
     return getZSpriteUrl(entry);
   }
 
-  return { entries, getSpriteUrl, ready: entries.length > 0 };
+  return { idEspecie: (nombre:string)=>byName.get(normalize(nombreCatalogoZ(nombre)))?.id, entries, getSpriteUrl, ready: entries.length > 0 };
 }

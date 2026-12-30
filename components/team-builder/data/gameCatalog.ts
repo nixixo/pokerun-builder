@@ -52,6 +52,7 @@ export function createGameCatalog(files: CatalogFiles) {
       const [entries, learned] = await Promise.all([core.cargar(), learnsets.cargar()]);
       return entries.map((entry) => ({ ...entry, ...learned[entry.id] }));
     },
+    useLearnsets: learnsets.useRecurso,
     moves: moves.cargar,
     abilities: abilities.cargar,
     items: recursoJson<ItemEntry[]>(files.items).cargar,
