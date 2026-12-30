@@ -1,10 +1,12 @@
 import { Modal } from "@/components/shared/Modal";
-import { useState, useMemo, useEffect, useRef } from "react";
+import { useContext, useState, useMemo, useEffect, useRef } from "react";
 import type { Lang, SavedTeam, Slot } from "../../types";
-import { normalizarEquipo } from "../../utils/validation";
+import { ArchivosPartida, descargarJson, MAX_COPIA_BYTES } from "@/components/shared/archivosPartida";
+import { almacenLocal } from "@/components/shared/almacenLocal";
 import { FolderOpen, Download, Upload, Copy, Check, X } from "lucide-react";
 
 type SavedTeamsModalProps = {
+  esZ: boolean;
   show: boolean;
   onClose: () => void;
   lang: Lang;
@@ -38,6 +40,7 @@ type SavedTeamsModalProps = {
  * pendiente para una extracción separada (ej. FakemonConfigModal.tsx).
  */
 export function SavedTeamsModal({
+  esZ,
   show,
   onClose,
   lang,
@@ -96,27 +99,37 @@ export function SavedTeamsModal({
     }
   };
 
+  const archivos = useContext(ArchivosPartida);
+  const es = lang === "es";
+  const archivo = useRef<HTMLInputElement>(null);
+  const [leyendo, leer] = useState(false);
+  async function seleccionar(file?: File) {
+    if (!file) return;
+    setImportText("");
+    setImportError(null);
+    leer(true);
+    try {
+      if (file.size > MAX_COPIA_BYTES) throw new Error(es ? "Máximo 2 MB." : "Maximum 2 MB.");
+      setImportText(await file.text());
+    } catch (e) { setImportError(e instanceof Error ? e.message : "Error"); }
+    finally { leer(false); }
+  }
   const handleImport = () => {
     setImportError(null);
-    let parsed: unknown;
     try {
-      parsed = JSON.parse(importText);
-    } catch {
-      setImportError(lang === "es" ? "Eso no es un JSON válido." : "That's not valid JSON.");
-      return;
-    }
-    const normalized = normalizarEquipo(parsed);
-    if (!normalized) {
-      setImportError(
-        lang === "es"
-          ? "El equipo debe contener 6 espacios válidos, cada uno con tipos y 4 movimientos."
-          : "The team must contain 6 valid slots, each with types and 4 moves."
-      );
-      return;
-    }
-    onImportTeam(normalized);
-    setImportText("");
-    setImportOpen(false);
+      if (!archivos) return;
+      const datos = archivos.preparar(importText, es);
+      if (datos.cambio) {
+        if (!esZ) throw new Error(es ? "Selecciona Pokémon Z antes de restaurar la partida." : "Select Pokémon Z before restoring a save.");
+        if (!window.confirm((es ? "¿Reemplazar estos datos de Pokémon Z? " : "Replace this Pokémon Z data? ") + datos.cambio.alcance)) return;
+        datos.cambio.aplicar();
+        if (almacenLocal.hayPendientes()) window.alert(es ? "Cambios en memoria. Conserva tu JSON." : "Changes in memory. Keep your JSON.");
+      }
+      if (datos.equipo) onImportTeam(datos.equipo);
+      setImportText("");
+      setImportOpen(false);
+      onClose();
+    } catch (e) { setImportError(es && e instanceof Error ? e.message : "Check the JSON and the selected Pokédex."); }
   };
 
   if (!show) return null;
@@ -164,11 +177,13 @@ export function SavedTeamsModal({
 
         {exportOpen && (
           <div className="rounded-2xl border border-slate-700/60 bg-slate-900/60 p-4 -mt-2">
-            <p className="text-xs text-slate-400 mb-2">
-              {lang === "es"
-                ? "Copia este texto para guardar o compartir tu equipo actual. Puedes pegarlo después con \"Importar equipo\"."
-                : "Copy this text to save or share your current team. You can paste it back later with \"Import team\"."}
-            </p>
+            <div className="mb-3 flex flex-wrap gap-2 text-sm text-sky-200">
+              <button className="rounded-xl bg-sky-900 px-3 py-3" onClick={()=>descargarJson(exportJson,"equipo.json")}>{es ? "Descargar equipo" : "Download team"}</button>
+              {esZ && archivos && <button className="rounded-xl bg-sky-900 px-3 py-3" onClick={()=>{
+                try { descargarJson(archivos.exportar(),"pokerun-z.json"); }
+                catch(e) { window.alert(e instanceof Error ? e.message : "Error"); }
+              }}>{es ? "Descargar partida completa" : "Download full save"}</button>}
+            </div>
             <textarea
               readOnly
               value={exportJson}
@@ -190,13 +205,11 @@ export function SavedTeamsModal({
 
         {importOpen && (
           <div className="rounded-2xl border border-slate-700/60 bg-slate-900/60 p-4 -mt-2">
-            <p className="text-xs text-slate-400 mb-2">
-              {lang === "es"
-                ? "Pega aquí el JSON de un equipo exportado. Esto reemplaza tu equipo actual."
-                : "Paste an exported team's JSON here. This replaces your current team."}
-            </p>
+            <input hidden type="file" aria-label={es ? "Archivo JSON" : "JSON file"} accept=".json,application/json" ref={archivo} onChange={e=>{void seleccionar(e.target.files?.[0]);e.target.value="";}}/>
+            <button type="button" disabled={leyendo} onClick={()=>archivo.current?.click()} className="mb-2 w-full rounded-xl bg-sky-900 py-3 text-sm text-sky-100">{es ? "Elegir archivo JSON" : "Choose JSON file"}</button>
+            <p className="mb-2 text-xs text-slate-300">{es ? "También puedes pegar el JSON. Importar sustituye el equipo actual." : "Or paste JSON. Import replaces your current team."}</p>
             <textarea
-              value={importText}
+              disabled={leyendo} value={importText}
               onChange={(e) => { setImportText(e.target.value); setImportError(null); }}
               placeholder={lang === "es" ? "Pega el JSON aquí…" : "Paste the JSON here…"}
               className="w-full h-40 rounded-lg border border-slate-700 bg-slate-950/80 p-3 text-[13px] font-mono text-slate-300 resize-none focus:outline-none focus:ring-2 focus:ring-sky-500"
@@ -209,7 +222,7 @@ export function SavedTeamsModal({
             <button
               type="button"
               onClick={handleImport}
-              disabled={!importText.trim()}
+              disabled={leyendo || !importText.trim()}
               className="mt-2 w-full inline-flex items-center justify-center gap-2 rounded-full bg-sky-700 px-4 py-2 text-sm font-semibold text-white transition hover:bg-sky-600 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-sky-700"
             >
               <Upload className="h-4 w-4" />

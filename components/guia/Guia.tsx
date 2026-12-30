@@ -30,7 +30,6 @@ import { GuiaHeader } from "@/components/guia/guiaHeader";
 import { NextImportantBattle } from "@/components/guia/nextImportantBattle";
 
 import { ListaPendientes } from "./listaPendientes";
-import { NavegacionZ } from "./NavegacionZ";
 import { EquipoGuia } from "./EquipoGuia";
 import { usePartidaZ } from "./usePartidaZ";
 import { CapturasNuzlocke } from "./capturasNuzlocke";
@@ -103,7 +102,6 @@ export default function GuiaPage() {
 
         {!loading && !error && zones.length > 0 && (
           <>
-          <NavegacionZ/>
           <EquipoGuia partida={partida} />
           <CapturasNuzlocke isVisited={isVisited}
             lugares={localidades}

@@ -1,5 +1,6 @@
+import { nombreCatalogoZ } from "./nombresZ";
 import type { Slot } from "@/components/team-builder/types";
-import { Z_FORM_SPECIES } from "@/components/team-builder/utils/pokemonDefinitions";
+
 import { claveEspecie } from "@/components/shared/normalizar";
 
 export type Ficha = { nombre: string; zona?: string; indice?: number; puesto?: number };
@@ -7,8 +8,7 @@ export type Reservas = Record<string, Slot>;
 export type Cambio = { f: Ficha; puesto: number };
 
 function especieEquipo(nombre: string) {
-  const base = nombre.replace(/ Z$/, "");
-  return claveEspecie(Z_FORM_SPECIES.has(base.toLowerCase()) ? base : nombre);
+  return claveEspecie(/ Galar$/i.test(nombre) ? nombre : nombreCatalogoZ(nombre));
 }
 
 export function clave(f: Ficha) {

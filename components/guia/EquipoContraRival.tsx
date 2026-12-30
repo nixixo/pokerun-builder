@@ -1,3 +1,4 @@
+import { EstadoVacio } from "../shared/EstadoVacio";
 import { usePokemonZSprites } from "./usePokemonZSprites";
 import { useEquipoBuilder } from "./useEquipoBuilder";
 import { useSpeciesData } from "./useSpeciesData";
@@ -275,15 +276,8 @@ export function PanelEquipo({ rivales: rivalesVisibles, rivalAnalysis, esBoss }:
   return (
     <div className="mt-3 rounded-xl border border-emerald-500/20 bg-slate-950/40 p-3">
 
-      {/* Sin equipo guardado no se puede analizar nada, pero decirlo es más
-          útil que esconder la pestaña: el dato existe, solo hay que armarlo. */}
-      {!equipoAnalisis && (
-        <p className="flex items-center gap-1.5 rounded-lg border border-slate-800/70 bg-slate-950/40 px-3 py-2.5 text-xs text-slate-400">
-          <InfoIcon className="h-3 w-3 shrink-0" />
-          {equipo.miembros.length ? "Faltan datos del rival." : "Añade un Pokémon al equipo para comparar."}
-        </p>
-      )}
-
+      {!equipoAnalisis && <EstadoVacio titulo={equipo.miembros.length ? "Faltan datos del rival" : "Equipo vacío"}
+        detalle={equipo.miembros.length ? undefined : "Añade un Pokémon al equipo para comparar."}/>}
       {equipoAnalisis && (
         <>
           <div className={styles.cards}>

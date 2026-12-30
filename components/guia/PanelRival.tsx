@@ -62,8 +62,9 @@ export function ClavesRival({ trainer, rivalAnalysis }: {
   rivalAnalysis: RivalAnalysis;
 }) {
   const esBoss = Boolean(trainer.esBoss);
+  const consejos = trainer.notas?.replace(/^\s*Consejos de batalla:?\s*/i,"").trim();
   return <>
-    {!trainer.notas && !rivalAnalysis?.ace && !rivalAnalysis?.sharedWeaknesses.length && !rivalAnalysis?.weakestStats.length &&
+    {!consejos && !rivalAnalysis?.ace && !rivalAnalysis?.sharedWeaknesses.length && !rivalAnalysis?.weakestStats.length &&
       <p className="text-sm text-slate-300">Debilidades desconocidas.</p>}
     {/* ── Análisis del rival: debilidades compartidas + as + stats flojas ── */}
     {rivalAnalysis && (rivalAnalysis.sharedWeaknesses.length > 0 || rivalAnalysis.weakestStats.length > 0 || rivalAnalysis.ace) && (
@@ -128,9 +129,9 @@ export function ClavesRival({ trainer, rivalAnalysis }: {
         )}
       </div>
     )}
-    {trainer.notas && <details className="mt-3 rounded-xl border border-sky-800/50 bg-sky-950/20 px-3 text-sm">
+    {consejos && <details className="mt-3 rounded-xl border border-sky-800/50 bg-sky-950/20 px-3 text-sm">
       <summary className="cursor-pointer py-3 font-semibold text-sky-200">Consejos de batalla</summary>
-      <p className="pb-3 leading-relaxed text-slate-200">{trainer.notas.replace(/^Consejos de batalla:\s*/i,"")}</p>
+      <p className="pb-3 leading-relaxed text-slate-200">{consejos}</p>
     </details>}
   </>;
 }

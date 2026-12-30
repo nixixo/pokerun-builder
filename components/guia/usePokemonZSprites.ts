@@ -1,3 +1,4 @@
+import { nombreCatalogoZ, spriteVariante } from "./nombresZ";
 // components/guia/usePokemonZSprites.ts
 //
 // La guía solo tiene nombres de especie en texto plano ("Furfrou",
@@ -63,7 +64,9 @@ export function usePokemonZSprites() {
   // "Raichu Regional", "Zigzagoon Galar" — que aparecen en la guía pero no
   // tienen entrada propia en la Pokédex Z: sin esto no hay sprite que buscar.
   function getSpriteUrl(speciesName: string, spriteBase?: string): string | null {
-    const key = normalize(speciesName);
+    const variante = spriteVariante(speciesName);
+    if (variante) return variante;
+    const key = normalize(nombreCatalogoZ(speciesName));
     const entry = byName.get(key) ?? (spriteBase ? byName.get(normalize(spriteBase)) : undefined);
     if (!entry) {
       if (process.env.NODE_ENV !== "production" && entries.length > 0 && !warnedMissing.has(key)) {

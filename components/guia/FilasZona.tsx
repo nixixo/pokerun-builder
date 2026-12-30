@@ -1,3 +1,4 @@
+import { avisosProdige } from "./LeProdige";
 import { Bookmark, Check } from "lucide-react";
 import type { Zone } from "./types";
 import type { useItemSprites } from "./useItemSprites";
@@ -31,6 +32,7 @@ export function ZoneBadgeDots({ zone, visited, getItemSidebarCategory }: {
 }) {
   const categorias = new Set(zone.objetos.map(({ nombre }) => getItemSidebarCategory(nombre)));
   const marcas = [
+    { visible: avisosProdige(zone).length > 0, label: "Le Prodige", color: "bg-cyan-300" },
     { visible: zone.entrenadores.some((t) => t.tipo === "importante"), label: "Batalla importante", color: "bg-red-400" },
     { visible: zone.pagina_alquimia?.presente, label: "Página de alquimia", color: "bg-fuchsia-400" },
     { visible: zone.mts.length > 0, label: "MT", color: "bg-sky-400" },

@@ -1,3 +1,8 @@
+import { ChartNoAxesCombined, Swords, Shield, SlidersHorizontal, Zap } from "lucide-react";
+import { EstadoVacio } from "../shared/EstadoVacio";
+import { Checkbox } from "../shared/booleanControls";
+import { MarcadorCombate, BarraDanio } from "./MarcadorCombate";
+import { HoverDescription } from "./hoverDescription";
 import { useFichaCombate } from "../shared/useFichaCombate";
 import { useState } from "react";
 import { clave } from "../shared/normalizar";
@@ -26,7 +31,7 @@ type Condicion = Pick<Combatiente,"ps"|"estado"|"consumido"|"impactos"|"seguro"|
 function Condiciones({mon, valor, actualizar}:{
   mon: Combatiente; valor: Condicion; actualizar:(v:Condicion)=>void;
 }) {
-  return <fieldset className="min-w-0 space-y-2">
+  return <fieldset className="min-w-0 space-y-2 rounded-xl border border-slate-700 bg-slate-900 p-2">
     <legend className="font-semibold text-sky-200">{mon.nombre}</legend>
     <label className="block">PS de {mon.nombre} · {valor.ps ?? 100} %
       <input type="range" min="1" max="100" aria-label={"PS de "+mon.nombre}
@@ -56,7 +61,8 @@ function Condiciones({mon, valor, actualizar}:{
 function DetalleGolpe({golpe}: {golpe:Cruce["ataques"][number]}) {
   return <div className="border-t border-slate-700 py-2">
     <strong>{golpe.nombre}</strong> · {rango(golpe)} · precisión {golpe.precision} %
-    <p className="text-sky-200">PS restantes del objetivo al final del turno · {golpe.psMin}–{golpe.psMax} %</p>
+    <BarraDanio min={golpe.min} max={golpe.max}/>
+    <p className="text-sky-200">PS al final del turno · {golpe.psMin}–{golpe.psMax} %</p>
     {golpe.efectos.map((texto,i)=><p key={i} className="text-xs text-slate-300">{texto}</p>)}
   </div>;
 }
@@ -79,6 +85,7 @@ function peligro(c: Cruce) {
 
 export function Simulador({ rivales, inverso }: { rivales: TrainerMon[]; inverso: boolean }) {
   const {getSpriteUrl}=usePokemonZSprites();
+  const [vista, ver] = useState("Cruce");
   const [indice, cambiar] = useState(0);
   const [entrada, iniciar] = useState(true);
   const [puesto, elegir] = useState(0);
@@ -91,11 +98,11 @@ export function Simulador({ rivales, inverso }: { rivales: TrainerMon[]; inverso
   const { getSpeciesInfo, loaded } = useSpeciesData();
   const { findMove, loaded: movimientosListos } = useMoveTypes();
   const { getAbilityDescription } = useAbilityDescriptions();
-  const { getItemDescription } = useItemSprites();
+  const { getItemDescription, getItemSpriteUrl } = useItemSprites();
   const nivel = nivelEquipo(rivales);
   const actual = rivales[indice] ?? rivales[0];
-  if (!actual || !nivel) return <p>No hay niveles disponibles para este combate.</p>;
-  if (!loaded || !movimientosListos) return <p>Consultando datos de combate…</p>;
+  if (!actual || !nivel) return <EstadoVacio titulo="Combate sin niveles registrados"/>;
+  if (!loaded || !movimientosListos) return <div className="rounded-xl bg-slate-900 p-4 text-center" role="status">Consultando datos de combate…</div>;
 
   function clasificar(lista: (string | Move)[]) {
     const ataques: Ataque[] = [];
@@ -157,23 +164,25 @@ export function Simulador({ rivales, inverso }: { rivales: TrainerMon[]; inverso
   const aviso = (a: Combatiente) => [cobertura(a.habilidad),a.consumido?"":cobertura(a.objeto,true)]
     .filter(texto=>texto.startsWith("Solo aviso")).map(texto=>texto.replace("Solo aviso · ",""));
   const select = "mt-1 block min-h-11 w-full rounded-lg border border-slate-600 bg-slate-950 px-2 text-sm text-white";
+  const mostrarPlanes = planes[0].orden.length > 0;
+  const vistas = ["Cruce", ...(mostrarPlanes ? ["Planes"] : []), ...(siguientes.length ? ["Reservas"] : [])];
+  const abierta = vistas.includes(vista) ? vista : "Cruce";
   const caja = "rounded-xl border border-slate-700 bg-slate-900/80 p-3";
   return <div className="space-y-3 text-sm leading-relaxed text-slate-200">
-    <div className={caja}>
-      <h3 className="font-bold text-sky-200">Equipo de Pokémon Z · Nv. {nivel}</h3>
-      <p className="text-xs text-slate-300">Tu equipo usa el nivel del rival más alto.</p>
-      <div className="mt-3 grid gap-2 sm:grid-cols-2">
-        <label>Rival en campo<select className={select} value={indice} onChange={e=>{cambiar(Number(e.target.value)); iniciar(true);}}>
-          {rivales.map((r,i)=><option key={i} value={i}>{r.especie} · Nv. {r.nivel}</option>)}
-        </select></label>
-        {activo && <label>Tu Pokémon en campo<select className={select} value={activo.i} onChange={e=>elegir(Number(e.target.value))}>
-          {aliados.map(a=><option key={a.i} value={a.i}>{a.nombre} · {a.i+1}</option>)}
-        </select></label>}
+    <div className="space-y-2 rounded-2xl border border-sky-900 bg-slate-900/90 p-2">
+      <div className="flex items-center gap-2 px-1 py-1 text-xs font-bold text-sky-200">
+        <Swords className="size-4"/>Equipo de Pokémon Z · Nv. {nivel}
       </div>
-      <label className="flex min-h-11 items-center gap-2"><input type="checkbox" checked={entrada} onChange={e=>iniciar(e.target.checked)}/>Primer turno tras entrar</label>
-      {rival && activo && <details className="mb-3 rounded-lg border border-slate-700 p-2">
-        <summary className="cursor-pointer py-2 text-sky-200">Condiciones del combate</summary>
-        <p className="mb-3 text-xs">Los ajustes se guardan por Pokémon durante la simulación.</p>
+      <MarcadorCombate
+        activo={{seleccion:activo?.i ?? -1, cambiar:elegir,
+          opciones:aliados.map(a=>({...a,valor:a.i,sprite:team[a.i].sprite || getSpriteUrl(a.nombre)}))}}
+        rival={{seleccion:indice,cambiar:i=>{cambiar(i);iniciar(true);},
+          opciones:rivales.map((r,i)=>({valor:i,nombre:r.especie,nivel:r.nivel,ps:condiciones["r"+i]?.ps,
+            tipos:getSpeciesInfo(r.especie,r)?.types ?? [],sprite:getSpriteUrl(r.especie,r.spriteBase)}))}}/>
+      {rival && activo && <div className="rounded-xl border border-slate-700 bg-slate-950/50 px-2">
+      <Checkbox className="w-full py-2 text-xs" checked={entrada} onChange={iniciar}>Primer turno tras entrar</Checkbox>
+      <details className="border-t border-slate-700 open:pb-2">
+        <summary className="cursor-pointer py-2 font-medium text-sky-200"><SlidersHorizontal className="mr-1 inline size-4"/>Condiciones del combate</summary>
         <div className="grid gap-3 sm:grid-cols-2">
           <Condiciones mon={activo} valor={condiciones["a"+activo.i+activo.nombre] ?? {}}
             actualizar={v=>ajustar(prev=>({...prev,["a"+activo.i+activo.nombre]:v}))}/>
@@ -191,30 +200,43 @@ export function Simulador({ rivales, inverso }: { rivales: TrainerMon[]; inverso
           <option value="psychic">Psíquico</option><option value="misty">Niebla</option>
         </select></label>
         <button type="button" className="min-h-11 text-sky-300" onClick={()=>{ajustar({}); campo(undefined); tiempo(undefined); iniciar(true); escoger({});}}>Restablecer condiciones</button>
-      </details>}
+      </details></div>}
       {actual.habilidad?.includes("/") && <label>Habilidad rival posible
         <select className={select} value={elecciones[indice] ?? ""} onChange={e=>escoger({...elecciones,[indice]:e.target.value})}>
           <option value="">Sin confirmar · sin bonificación</option>
           {actual.habilidad.split("/").map(h=><option key={h} value={h.trim()}>{h.trim()}</option>)}
         </select></label>}
-      {rival && <div className="text-xs text-slate-300">
-        {rival.habilidad && <p><strong className="text-amber-200">{rival.habilidad}</strong> · {getAbilityDescription(rival.habilidad) ?? "Efecto sin confirmar"}</p>}
-        {rival.objeto && rival.objeto!=="Ninguno" && <p><strong>{rival.objeto}{(rival.consumido || rival.seguro) && " (inactivo)"}</strong> · {canon(rival.objeto)==="coraza asalto" ? "En v2.19 aumenta la Defensa Especial un 40 %, aunque la ficha indica Defensa." : getItemDescription(rival.objeto) ?? "Efecto sin confirmar"}</p>}
-        {!!rival.otros.length && <p className="text-amber-200">También puede usar {rival.otros.join(", ")}. No se estima su efecto.</p>}
+      {rival && (rival.otros.length>0 || (rival.habilidad && rival.habilidad!=="No especificada") || (rival.objeto && !["Ninguno","No especificado"].includes(rival.objeto))) && <div className="flex flex-wrap items-center gap-2 rounded-xl border border-slate-700 bg-slate-950/60 p-2 text-xs text-slate-300">
+        <strong className="w-full text-rose-200">{rival.nombre}</strong>
+        {rival.habilidad && rival.habilidad!=="No especificada" && <HoverDescription label={rival.habilidad} description={getAbilityDescription(rival.habilidad)}>
+          <span className="rounded-lg border border-amber-400/30 bg-amber-950/40 px-2 py-1.5 font-semibold text-amber-200">{rival.habilidad}</span>
+        </HoverDescription>}
+        {rival.objeto && !["Ninguno","No especificado"].includes(rival.objeto) && <HoverDescription objeto sprite={getItemSpriteUrl(rival.objeto)} label={rival.objeto}
+          description={canon(rival.objeto)==="coraza asalto" ? "En v2.19 aumenta la Defensa Especial un 40 %, aunque la ficha indica Defensa." : getItemDescription(rival.objeto)}>
+          <span className="rounded-lg border border-sky-400/30 bg-sky-950/40 px-2 py-1.5 font-semibold text-sky-200">{rival.objeto}{(rival.consumido || rival.seguro) && " (inactivo)"}</span>
+        </HoverDescription>}
+        {!!rival.otros.length && <p className="w-full rounded-lg bg-amber-950/30 p-2 text-amber-200">Sin estimar · {rival.otros.join(", ")}</p>}
       </div>}
     </div>
-    {!rival && <p>Faltan estadísticas del rival para estimar este cruce.</p>}
-    {!aliados.length && <p>Añade Pokémon y movimientos en Mi equipo y banquillo para obtener estrategias.</p>}
+    {!rival && <EstadoVacio titulo="Faltan estadísticas del rival"/>}
+    {!aliados.length && <EstadoVacio titulo="Equipo vacío" detalle="Añade un Pokémon con movimientos en Mi equipo para simular el combate."/>}
     {Object.entries(faltan).map(([titulo,nombres])=>nombres.length>0 &&
       <p key={titulo} className="rounded-lg border border-amber-700/40 bg-amber-950/30 p-2 text-xs text-amber-100">
         <strong className="block text-amber-300">{titulo}</strong>{nombres.join(", ")}
       </p>)}
     {frente && rival && <>
-      <section className={caja}>
-        <h3 className="font-bold">{activo.nombre} frente a {rival.nombre}</h3>
-        <p className="text-sky-200">{frente.velocidadRelativa>0 ? "Tienes ventaja de Velocidad" : frente.velocidadRelativa<0 ? "El rival es más rápido" : "Empate de Velocidad"} · sin prioridad</p>
-        <p className="text-xs text-slate-300">PS iniciales · {activo.nombre} {activo.ps ?? 100} % · {rival.nombre} {rival.ps ?? 100} %</p>
-        <p>Tu ataque recomendado · {resumen(frente)}</p>
+      <div role="group" aria-label="Análisis del combate" className="flex gap-1 rounded-xl border border-slate-700 bg-slate-950 p-1">
+        {vistas.map(nombre=><button key={nombre} aria-pressed={abierta===nombre} onClick={()=>ver(nombre)}
+          className="min-h-11 min-w-0 flex-1 rounded-lg text-xs font-bold text-slate-300 aria-pressed:bg-sky-800 aria-pressed:text-white">{nombre}</button>)}
+      </div>
+      <section hidden={abierta!=="Cruce"} className={caja}>
+        <h3 className="flex items-center gap-2 font-bold"><Swords className="size-4 text-sky-300"/>Primer cruce</h3>
+        <p className="mt-2 rounded-lg bg-sky-950 p-2 text-xs text-sky-200"><Zap className="mr-1 inline size-4"/>{frente.velocidadRelativa>0 ? "Tienes ventaja de Velocidad" : frente.velocidadRelativa<0 ? "El rival es más rápido" : "Empate de Velocidad"} · sin prioridad</p>
+        <div className="my-2 rounded-xl border border-emerald-500/30 bg-emerald-950/30 p-3">
+          <div className="text-xs font-semibold text-emerald-300"><Swords className="mr-1 inline size-4"/>Ataque recomendado</div>
+          <strong>{resumen(frente)}</strong>
+          {frente.ataques[0] && <BarraDanio min={frente.ataques[0].min} max={frente.ataques[0].max}/>}
+        </div>
         <details className="my-2 rounded-lg bg-slate-950/50 px-2"><summary className="cursor-pointer py-3 text-sky-300">Comparar ataques y ver efectos</summary>
           {[{mon:activo,lista:frente.ataques},{mon:rival,lista:frente.peligros}].map(({mon,lista},i)=>
             <div key={i} className="mb-3">
@@ -222,15 +244,16 @@ export function Simulador({ rivales, inverso }: { rivales: TrainerMon[]; inverso
               {lista.map((g,j)=><DetalleGolpe key={j} golpe={g}/>)}
             </div>)}
         </details>
-        {[...aviso(activo),...aviso(rival)].map((texto,i)=><p key={i} className="text-xs text-amber-200">Sin incluir en el cálculo · {texto}</p>)}
-        {frente.ataques[0]?.efectos.map((e,i)=> <p key={i} className="text-xs text-amber-200">{e}</p>)}
+        {[...aviso(activo),...aviso(rival)].map((texto,i)=><p key={i} className="my-1 rounded-lg bg-amber-950/40 p-2 text-xs text-amber-200">Sin incluir en el cálculo · {texto}</p>)}
+        {frente.ataques[0]?.efectos.map((e,i)=> <p key={i} className="my-1 rounded-lg bg-amber-950/40 p-2 text-xs text-amber-200">{e}</p>)}
         {proteger && <p className="my-2 rounded-lg bg-emerald-950 p-2 text-emerald-200">Para agotar Acometida, abre con {proteger.nombre} y usa {proteger.otros.find(n=>["proteccion","deteccion"].includes(clave(n)))}. Después desmarca el primer turno para comparar.</p>}
-        <p className="mt-2 font-semibold">Daño que podrías recibir</p>
-        {!frente.peligros.length && <p>Sin ataques rivales de daño estimable.</p>}
-        {frente.peligros.map((a,i)=><p key={i} className="flex flex-wrap justify-between gap-x-2">
-          {a.nombre}<span className={a.max>=75?"text-rose-300":a.max>=40?"text-amber-200":"text-emerald-300"}>{rango(a)}</span>
+        <p className="mt-3 font-semibold text-rose-200"><Shield className="mr-1 inline size-4"/>Daño que podrías recibir</p>
+        {!frente.peligros.length && <EstadoVacio titulo="Sin ataques rivales de daño estimable"/>}
+        {frente.peligros.map((a,i)=><p key={i} className="my-1.5 rounded-lg bg-slate-950/60 p-2">
+          {a.nombre} <span className={a.max>=75?"text-rose-300":a.max>=40?"text-amber-200":"text-emerald-300"}>{rango(a)}</span>
+          <BarraDanio min={a.min} max={a.max} recibido/>
         </p>)}
-        {probable && cambios.length>0 && <div className="mt-3 border-t border-slate-700 pt-2">
+        {probable && cambios.length>0 && <div className="mt-3 rounded-xl border border-sky-900 bg-sky-950/40 p-2">
           <p>Si esperas <strong>{probable.nombre}</strong>, {cambios[0].golpe && cambios[0].golpe.max<probable.max
             ? "considera cambiar a " + cambios[0].c.aliado.nombre + " · " + rango(cambios[0].golpe)
             : "ningún cambio reduce el daño máximo de ese ataque"}.</p>
@@ -238,14 +261,17 @@ export function Simulador({ rivales, inverso }: { rivales: TrainerMon[]; inverso
             <p className="text-amber-200">Si el rival elige otro ataque, cuidado con {peligro(cambio.c)}.</p>}
           <details><summary className="cursor-pointer py-2 text-sky-300">Comparar cambios y riesgos</summary>
             {cambios.map(({c,golpe},i)=><div key={i} className="border-t border-slate-700 py-2">
-              <strong>{c.aliado.nombre}</strong> · {rango(golpe)}
+              <div className="flex flex-wrap items-center gap-2">
+                <Miniatura nombre={c.aliado.nombre} url={getSpriteUrl(c.aliado.nombre)}/>
+                <strong>{c.aliado.nombre}</strong><span>{rango(golpe)}</span>
+              </div>
               <p className="text-amber-200">Mayor amenaza · {peligro(c)}</p>
               <p>Respuesta · {resumen(c)}</p>
             </div>)}
           </details>
         </div>}
       </section>
-      {planes[0].orden.length > 0 && <section>
+      {mostrarPlanes && <section hidden={abierta!=="Planes"} className={caja}>
         <h3 className="mb-2 font-semibold">Tres planes de apertura</h3>
         <div className="grid gap-2 grid-cols-[repeat(auto-fit,minmax(min(100%,15rem),1fr))]">
           {planes.map(({estilo,orden},i)=>{
@@ -256,9 +282,11 @@ export function Simulador({ rivales, inverso }: { rivales: TrainerMon[]; inverso
             return <div className={`${caja} border-t-2 ${["border-t-emerald-400","border-t-sky-400","border-t-orange-400"][i]}`} key={estilo}>
               <h4 className="flex items-center gap-2 font-bold"><Miniatura nombre={c.aliado.nombre} url={getSpriteUrl(c.aliado.nombre)}/>{estilo}</h4>
               <p className="mt-2 font-semibold">Abre con {c.aliado.nombre}</p>
-              <p>{resumen(c)}</p>
+              <p className="mt-2 text-emerald-200">{resumen(c)}</p>
+              <BarraDanio min={c.ataques[0].min} max={c.ataques[0].max}/>
               <p className="text-xs">Precisión estimada {c.ataques[0].precision} % · {c.velocidadRelativa>0?"más rápido":c.velocidadRelativa<0?"más lento":"empate"}</p>
               <p className="mt-2 text-amber-200">Riesgo · {peligro(c)}</p>
+              {c.peligros[0] && <BarraDanio min={c.peligros[0].min} max={c.peligros[0].max} recibido/>}
               {c.peligros[0]?.ko && <p className="text-rose-300">No cuentes con aguantar un golpe.</p>}
               {c.ataques[0].min<(rival.ps ?? 100) && c.peligros[0]?.max>=50 && <p className="text-xs">Revisa tus PS antes de repetir el ataque.</p>}
               {despues && <p className="mt-2 text-xs">Al acabar Acometida, el mayor riesgo pasa a ser {peligro(despues)}.</p>}
@@ -271,11 +299,22 @@ export function Simulador({ rivales, inverso }: { rivales: TrainerMon[]; inverso
             </div>;
           })}
         </div>
-        <p className="mt-1 text-xs text-slate-400">Los planes pueden coincidir. Si cambias durante el turno, debes resistir el golpe antes de atacar.</p>
+        <p className="mt-2 rounded-lg bg-slate-950/70 p-2 text-xs text-slate-300">Los planes pueden coincidir. Si cambias durante el turno, debes resistir el golpe antes de atacar.</p>
       </section>}
-      {!!siguientes.length && <section className={caja}>
+      {!!siguientes.length && <section hidden={abierta!=="Reservas"} className={caja}>
         <h3 className="font-bold">A quién reservar</h3>
-        {siguientes.map(({r,mejor},i)=><p key={i}>{r.especie} · Nv. {r.nivel} → {mejor ? mejor.aliado.nombre+" con "+resumen(mejor) : "Sin respuesta estimable"}</p>)}
+        <div className="mt-2 grid grid-cols-[repeat(auto-fit,minmax(min(100%,15rem),1fr))] gap-2">
+          {siguientes.map(({r,mejor},i)=><div key={i} className="rounded-xl border border-slate-700 bg-slate-950/60 p-2">
+            <div className="flex items-center gap-2">
+              <Miniatura nombre={r.especie} url={getSpriteUrl(r.especie,r.spriteBase)}/>
+              <strong>{r.especie} · Nv. {r.nivel}</strong>
+            </div>
+            {mejor ? <div className="mt-2 flex items-center gap-2 border-t border-slate-800 pt-2">
+              <Miniatura nombre={mejor.aliado.nombre} url={getSpriteUrl(mejor.aliado.nombre)}/>
+              <div><strong className="text-emerald-300">{mejor.aliado.nombre}</strong><p className="text-xs">{resumen(mejor)}</p></div>
+            </div> : <p className="mt-1 rounded-lg bg-amber-950/40 p-2 text-amber-200">Sin respuesta estimable</p>}
+          </div>)}
+        </div>
       </section>}
       <details className={caja}><summary className="cursor-pointer text-sky-200">Habilidades y objetos considerados</summary>
         {[rival,...aliados].map((a,i)=><div key={i} className="mt-2 border-t border-slate-700 py-2">
@@ -287,6 +326,6 @@ export function Simulador({ rivales, inverso }: { rivales: TrainerMon[]; inverso
         </div>)}
       </details>
     </>}
-    {activo && <p className="text-xs text-slate-300">Daño estimado por golpe con estadísticas medias. No incluye críticos, prioridad ni curas.</p>}
+    {activo && <p className="rounded-xl border border-slate-700 bg-slate-950/70 p-3 text-xs text-slate-300"><ChartNoAxesCombined className="mr-1 inline size-4"/>Daño estimado por golpe con estadísticas medias. No incluye críticos, prioridad ni curas.</p>}
   </div>;
 }

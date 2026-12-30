@@ -1,3 +1,4 @@
+import { nombreCatalogoZ } from "./nombresZ";
 // components/guia/useEvolutions.ts
 //
 // Carga /generated/evoluciones.json y expone la cadena evolutiva como un grafo
@@ -71,7 +72,7 @@ export function useEvolutions(): Evoluciones {
 
   return useMemo(
     () => ({
-      pasosDesde: (especie: string) => porOrigen.get(normalize(especie)) ?? porOrigen.get(normalize(especie).replace(/ z$/, "")) ?? [],
+      pasosDesde: (especie: string) => porOrigen.get(normalize(nombreCatalogoZ(especie))) ?? porOrigen.get(normalize(especie)) ?? [],
       esObjetoEvolutivo: (nombre: string) => objetos.has(normalize(nombre)),
       cargado: pasos !== null,
     }),

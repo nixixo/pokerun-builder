@@ -385,6 +385,7 @@ export function ZoneDetail({
       )}
 
       <BadgesColeccionables
+        zone={zone}
         alquimia={alquimia}
         paginasAlquimia={paginasAlquimia}
         regalo={regalo}

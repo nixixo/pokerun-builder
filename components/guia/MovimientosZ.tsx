@@ -1,3 +1,4 @@
+import { TYPE_COLORS } from "./typeColors";
 import { useState } from "react";
 import { catalogMove } from "@/components/team-builder/data/moveData";
 import { getGameCatalog } from "../team-builder/data/gameCatalog";
@@ -15,10 +16,10 @@ export function MovimientosZ({slot, cambiar}:{slot:Slot; cambiar:(moves:Move[])=
     cambiar(slot.moves.map((anterior,i)=>i===indice?m:anterior));
     elegir(-1);
   }
-  return <details className="w-full min-w-0">
+  return <details className="w-full min-w-0 rounded-xl border border-sky-900 bg-slate-950/50 px-2 open:pb-2">
     <summary className="cursor-pointer py-3 text-sky-200">Movimientos · {slot.moves.filter(m=>m.name).length}/4</summary>
     <div className="grid grid-cols-2 gap-1">{slot.moves.map((m,i)=>
-      <button key={i} aria-pressed={indice===i} className="min-h-11 rounded bg-slate-800 aria-pressed:bg-sky-800"
+      <button key={i} aria-pressed={indice===i} style={{borderLeftColor:TYPE_COLORS[m.type || ""] || "#475569"}} className="min-h-11 break-words rounded-lg border-l-4 bg-slate-800 px-2 text-left text-sm aria-pressed:bg-sky-800"
         onClick={async()=>{
           elegir(i);buscar("");avisar(false);
           try { cargar(await getGameCatalog("pokemon-z")!.moves()); } catch { avisar(true); }

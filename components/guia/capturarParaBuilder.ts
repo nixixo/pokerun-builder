@@ -1,3 +1,4 @@
+import { nombreCatalogoZ, spriteVariante } from "./nombresZ";
 import { almacenLocal } from "@/components/shared/almacenLocal";
 import { claveEspecie } from "@/components/shared/normalizar";
 import { getGameCatalog } from "@/components/team-builder/data/gameCatalog";
@@ -13,12 +14,14 @@ export async function datosParaGuia(pokemon: Pick<WildPokemon,"nombre"> & Partia
   const catalogo = getGameCatalog("pokemon-z");
   if (!catalogo) throw new Error("No se encontró el catálogo de Pokémon Z.");
   const entradas = await catalogo.pokemon();
-  const nombre = claveEspecie(pokemon.nombre);
+  const nombre = claveEspecie(nombreCatalogoZ(pokemon.nombre));
   const entrada = entradas.find((entry) => claveEspecie(pokemonZCatalogRules.displayName(entry)) === nombre)
     ?? entradas.find((entry) => claveEspecie(entry.name) === nombre)
     ?? entradas.find((entry) => pokemon.spriteBase && claveEspecie(entry.name) === claveEspecie(pokemon.spriteBase));
   if (!entrada) throw new Error("No se pudo identificar este Pokémon en el catálogo.");
-  return catalogSlotData(entrada, pokemonZCatalogRules);
+  const datos = await catalogSlotData(entrada, pokemonZCatalogRules);
+  const sprite = spriteVariante(pokemon.nombre);
+  return sprite ? {...datos, name:pokemon.nombre, sprite} : datos;
 }
 
 export async function capturarParaBuilder(pokemon: WildPokemon): Promise<"agregado" | "lleno"> {

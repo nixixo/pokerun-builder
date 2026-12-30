@@ -1,3 +1,4 @@
+import { EstadoVacio } from "../shared/EstadoVacio";
 import { Info as InfoIcon, Swords, MapPin, UserRound, ShieldAlert, Crown, CornerRightDown, TrendingUp } from "lucide-react";
 import type { Zone } from "./types";
 import type { Tramo } from "./levelCaps";
@@ -67,7 +68,7 @@ export function PanelCapturas({
   return (
     <div className="mt-3 rounded-xl border border-emerald-500/20 bg-slate-950/40 p-3">
       {candidatePool.candidates.length === 0 &&
-        <p className="text-sm text-slate-300">Sin capturas recomendadas en este tramo.</p>}
+        <EstadoVacio titulo="Sin capturas recomendadas en este tramo."/>}
       <div className="mb-2.5 flex flex-wrap items-center gap-1.5">
         {candidatePool.candidates.length>0 && tramo.cap !== null && (
           <span className="text-xs text-slate-400">

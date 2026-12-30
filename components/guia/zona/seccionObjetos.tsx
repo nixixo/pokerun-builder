@@ -131,7 +131,7 @@ export function SeccionObjetos({
                 <div className="min-w-0">
                   <div className="text-[13px] font-bold leading-snug">
                     {getItemDescription(o.nombre) ? (
-                      <HoverDescription label={o.nombre} description={getItemDescription(o.nombre)!}>
+                      <HoverDescription objeto sprite={getItemSpriteUrl(o.nombre)} label={o.nombre} description={getItemDescription(o.nombre)!}>
                         <span className="cursor-help border-b border-dotted border-slate-600">{o.nombre}</span>
                       </HoverDescription>
                     ) : (

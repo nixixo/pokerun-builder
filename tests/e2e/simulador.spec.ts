@@ -35,7 +35,7 @@ for (const width of [360,1280]) {
       await context.setOffline(true);
       await page.reload();
     }
-    await page.getByText(/Mi equipo y banquillo ·/).click();
+    await page.getByRole("button",{name:"Ficha 1 · Magcargo",exact:true}).click();
     await expect(habilidad).toHaveValue("Armadura Frágil");
     await expect(objeto).toContainText("Cinta Fuerte");
     await habilidad.selectOption("Baba");
@@ -50,8 +50,13 @@ for (const width of [360,1280]) {
     await page.getByRole("tab",{name:"Simulador"}).click();
     const panel=page.getByRole("tabpanel",{name:"Simulador"});
     await expect(panel).toContainText("Equipo de Pokémon Z · Nv. 29");
-    await expect(panel.getByLabel("Tu Pokémon en campo").locator("option")).toHaveCount(6);
-    await expect(panel).toContainText("Gogoat · Nv. 28");
+    await expect(panel.getByRole("button",{name:"Rival en campo · Gogoat · Nv. 28"})).toBeVisible();
+    await panel.getByRole("button",{name:"Tu equipo",exact:true}).click();
+    const opciones=panel.getByRole("group",{name:"Pokémon de tu equipo"}).getByRole("button");
+    await expect(opciones).toHaveCount(6);
+    await opciones.nth(1).click();
+    await expect(panel.getByRole("button",{name:/Tu Pokémon en campo · Crobat/})).toBeVisible();
+    await opciones.first().click();
     await expect(panel).toContainText("Acometida");
     await expect(panel.locator("h4")).toHaveCount(3);
     const golpe=panel.locator("p").filter({hasText:/^Terratemblor/}).first();
@@ -68,13 +73,20 @@ for (const width of [360,1280]) {
     await panel.getByText("Restablecer condiciones").click();
     await expect(golpe).toHaveText(anterior!);
     await panel.getByText("Condiciones del combate",{exact:true}).click();
-    await panel.getByLabel("Primer turno tras entrar").uncheck();
+    await panel.getByText("Primer turno tras entrar",{exact:true}).click();
+    await expect(panel.getByLabel("Primer turno tras entrar")).not.toBeChecked();
     await expect(golpe).not.toHaveText(anterior!);
     await panel.getByText("Comparar cambios y riesgos").click();
-    await expect(panel.getByText("Crobat",{exact:true}).first()).toBeVisible();
+    await expect(panel.locator("details[open]").getByText("Crobat",{exact:true}).first()).toBeVisible();
     await expect(panel).toContainText("Inmune");
     await expect(panel).toContainText("Tumba Rocas");
-    await panel.getByLabel("Rival en campo").selectOption("2");
+    await panel.getByRole("button",{name:"Planes",exact:true}).click();
+    await expect(panel.getByText("Tres planes de apertura")).toBeVisible();
+    await panel.getByRole("button",{name:"Reservas",exact:true}).click();
+    await expect(panel.getByText("A quién reservar")).toBeVisible();
+    await panel.getByRole("button",{name:"Cruce",exact:true}).click();
+    await panel.getByRole("button",{name:/Rival en campo/}).click();
+    await panel.getByRole("group",{name:"Pokémon del rival"}).getByRole("button").nth(2).click();
     await expect(panel).toContainText("Pedante");
     await expect(panel.getByLabel("Primer turno tras entrar")).toBeChecked();
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
@@ -90,7 +102,7 @@ test("captura real, objeto y habilidad persisten al evolucionar y se limpian al 
   await page.goto("/guia");
   await page.locator('[data-category="pokemon"]').click();
   await page.getByLabel("Capturar Krabby",{exact:true}).click();
-  await page.getByText(/Mi equipo y banquillo ·/).click();
+  await page.getByRole("button",{name:"Ficha 1 · Krabby",exact:true}).click();
   await page.getByLabel("Habilidad activa · Krabby · 1").selectOption("Brutalidad");
   await page.getByLabel("Objeto equipado · Krabby · 1").click();
   await page.getByLabel("Buscar objeto",{exact:true}).fill("baya ziuela");
@@ -103,7 +115,7 @@ test("captura real, objeto y habilidad persisten al evolucionar y se limpian al 
   await page.getByLabel("Objeto equipado · Kingler · 1").click();
   await page.getByRole("dialog").getByRole("button",{name:"Sin objeto"}).click();
   await page.goto("/guia");
-  await page.getByText(/Mi equipo y banquillo ·/).click();
+  await page.getByRole("button",{name:"Ficha 1 · Kingler",exact:true}).click();
   await expect(page.getByLabel("Objeto equipado · Kingler · 1")).toContainText("Sin objeto");
   page.once("dialog",d=>d.accept());
   await page.getByRole("button",{name:"Descartar",exact:true}).click();
@@ -115,9 +127,23 @@ test("una captura antigua usa las habilidades de la versión 2.19 sin reescribir
     Array.from({length:6},(_,i)=>({name:i?"":"Seedot",types:["grass"],abilities:["Espesura"],isFake:false,
       moves:Array.from({length:4},()=>({name:"",category:"Physical"}))})))));
   await page.goto("/guia");
-  await page.getByText(/Mi equipo y banquillo ·/).click();
+  await page.getByRole("button",{name:"Ficha 1 · Seedot",exact:true}).click();
   const selector=page.getByLabel("Habilidad activa · Seedot · 1");
   await expect(selector).toContainText("Surcavientos");
   await expect(selector).not.toContainText("Espesura");
   expect(await page.evaluate(()=>JSON.parse(localStorage.getItem("pokerun-builder-team-pokemon-z")!)[0].abilities)).toEqual(["Espesura"]);
+});
+
+test("Melia mantiene el campo y permite elegir a Fennekin sin titulares", async({page})=>{
+  await page.setViewportSize({width:360,height:760});
+  await page.addInitScript(()=>localStorage.setItem("pokemon-z-guia-inicial","Chespin"));
+  await page.goto("/guia");
+  await page.getByRole("button",{name:"Ver",exact:true}).click();
+  await page.getByRole("tab",{name:"Simulador"}).click();
+  const panel=page.getByRole("tabpanel",{name:"Simulador"});
+  await panel.getByRole("button",{name:"Usar Fennekin · Nv. 7"}).click();
+  await expect(panel.getByRole("button",{name:"Rival en campo · Fennekin · Nv. 7"})).toBeVisible();
+  await expect(panel.getByText("Fuego").first()).toBeVisible();
+  await expect(panel.getByText("Equipo vacío")).toBeVisible();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });

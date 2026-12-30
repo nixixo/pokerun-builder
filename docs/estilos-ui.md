@@ -18,3 +18,7 @@ Antes de crear un control, busca uno equivalente en `components/shared`, la Guí
 - Usa celeste para foco, interacción y filtros activos. Reserva ámbar para pendientes, verde para resultados completados y rosa para capturas perdidas. Acompaña el color con texto, una marca o ambos.
 - Mantén visible el foco de teclado y deja que la etiqueta active la casilla o el interruptor. Usa una etiqueta accesible en los controles que solo muestran un ícono.
 - Revisa los estados normal, activo, con foco y abierto. En móvil comprueba que el nombre pueda partirse en varias líneas, que el control siga siendo fácil de tocar y que el menú no quede recortado por un panel con desplazamiento.
+
+## Estados vacíos
+
+Usa siempre [EstadoVacio](../components/shared/EstadoVacio.tsx) cuando una sección de la guía o del builder se quede sin contenido. Presenta el icono de aviso, el título y, cuando ayude, una acción concreta en una tarjeta centrada. Distingue una lista vacía de una búsqueda sin resultados. Evita mensajes sueltos y controles que no puedan usarse.

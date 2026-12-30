@@ -18,3 +18,11 @@ test("el optimizador conserva favoritos y no cuenta respuestas duplicadas",()=>{
   equal(new Set(indices).size,6);
   ok(indices.includes(8) && indices.includes(6));
 });
+
+test("una cobertura de acero débil no desplaza a un atacante de acero fiable",()=>{
+  const opcion=(atk:number,tipo:string)=>perfil({...mon,types:[tipo],
+    stats:{HP:70,ATK:atk,DEF:70,"SP.ATK":70,"SP.DEF":70,SPE:70},
+    moves:[{name:"Cola Férrea",category:"Physical",type:"steel",power:100,accuracy:75}]
+  },[[{tipos:["fairy"],ataques:["fairy"],inverso:false,habilidad:"",objeto:""}]]);
+  equal(optimizar([opcion(40,"electric"),opcion(130,"steel")],[])[0],1);
+});

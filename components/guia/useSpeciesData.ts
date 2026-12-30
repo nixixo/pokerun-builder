@@ -1,3 +1,4 @@
+import { nombreCatalogoZ } from "./nombresZ";
 // components/guia/useSpeciesData.ts
 //
 // Carga /pokemon_z_completo.json (mismo archivo que usa el Builder)
@@ -77,7 +78,7 @@ export function useSpeciesData() {
     hints?: { tipos?: string[]; spriteBase?: string }
   ): SpeciesInfo | null {
     const base =
-      byName.get(normalize(speciesName)) ??
+      byName.get(normalize(nombreCatalogoZ(speciesName))) ??
       (hints?.spriteBase ? byName.get(normalize(hints.spriteBase)) : undefined) ??
       null;
 
@@ -86,7 +87,7 @@ export function useSpeciesData() {
     const typesEs = hints.tipos.filter((t) => normalizeTypeToApi(t) !== null).slice(0, 2);
     const types = typesEs.map(normalizeTypeToApi).filter((t): t is PokeType => t !== null);
     if (types.length === 0) return base;
-    return { types, typesEs, habilidad: byName.get(normalize(speciesName))?.habilidad, stats: base?.stats ?? null };
+    return { types, typesEs, habilidad: byName.get(normalize(nombreCatalogoZ(speciesName)))?.habilidad, stats: base?.stats ?? null };
   }
 
   return { getSpeciesInfo, loaded: species !== null };

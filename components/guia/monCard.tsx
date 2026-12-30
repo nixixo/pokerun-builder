@@ -49,7 +49,7 @@ export function MonCard({
   getSpriteUrl?: (speciesName: string, spriteBase?: string) => string | null;
   variante: VarianteMonCard;
 }) {
-  const { getMoveTypeApi, getMoveDescription, getAttackProfile } = useMoveTypes();
+  const { findMove, getAttackProfile } = useMoveTypes();
   const { getItemSpriteUrl, getItemDescription } = useItemSprites();
   const { getAbilityDescription } = useAbilityDescriptions();
   const { getSpeciesInfo } = useSpeciesData();
@@ -89,16 +89,18 @@ export function MonCard({
       <div className="mt-0.5 flex flex-wrap gap-1">
         {/* El índice hace falta en la key: el Ditto del Alto Mando Prímula
             lleva tres movimientos "-". */}
-        {mon.movimientos.map((mv, k) => (
-          <HoverDescription key={`${mv}-${k}`} label={mv} description={getMoveDescription(mv)}>
+        {mon.movimientos.map((mv, k) => {
+          const movimiento = findMove(mv);
+          return (
+          <HoverDescription key={`${mv}-${k}`} label={mv} movimiento={movimiento} description={movimiento?.description ?? null}>
           <span
-            style={moveTypeChipStyle(getMoveTypeApi(mv))}
-            className="rounded border border-slate-600/40 bg-slate-700/50 px-1.5 py-0.5 text-[12px] text-slate-300"
+            style={moveTypeChipStyle(movimiento?.typeApi ?? null)}
+            className="rounded-lg border border-slate-600/40 bg-slate-700/50 px-2 py-2 text-[12px] text-slate-300"
           >
             {mv}
           </span>
           </HoverDescription>
-        ))}
+        );})}
       </div>
     ) : null;
 
@@ -159,7 +161,7 @@ export function MonCard({
           </span>
         </HoverDescription>}
 
-        {mon.objeto && <HoverDescription label={mon.objeto} description={getItemDescription(mon.objeto)}>
+        {mon.objeto && <HoverDescription label={mon.objeto} objeto sprite={getItemSpriteUrl(mon.objeto)} description={getItemDescription(mon.objeto)}>
           <span className="flex items-start gap-1.5 text-[13px] leading-snug text-slate-300">
             {getItemSpriteUrl(mon.objeto) ? (
               <img

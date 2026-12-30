@@ -1,3 +1,4 @@
+import { spritesVariantes } from "./nombresZ";
 import { getZSpriteUrl } from "../team-builder/utils/spriteHelpers";
 import { normalizeSpriteUrl } from "../shared/spriteUrls";
 import { getTrainerSpriteUrl } from "./trainerSprites";
@@ -12,6 +13,7 @@ export async function imagenesGuia(): Promise<string[]> {
     return response.json();
   }));
   const urls: string[] = [
+    ...spritesVariantes,
     ...pokemon.map((entry: Parameters<typeof getZSpriteUrl>[0]) => getZSpriteUrl(entry)),
     ...items.map((entry: { sprite?: string }) => entry.sprite ? normalizeSpriteUrl(entry.sprite) : ""),
     ...(zones as Zone[]).flatMap((zone) => zone.entrenadores.map((trainer) => getTrainerSpriteUrl(trainer.nombre, zone.zona) ?? "")),

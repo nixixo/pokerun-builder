@@ -1,3 +1,4 @@
+import { EstadoVacio } from "../shared/EstadoVacio";
 import { riesgoPorTipo, resolverDefensa } from "../shared/combate/defensa";
 import { habilidadActiva } from "../shared/equipamiento";
 import { tipos as tiposDe } from "../shared/combate/equipo";
@@ -53,7 +54,7 @@ export function PanelBanquillo({ zones, partida, rivales, rivalAnalysis, getSpri
     return { id: clave(f), nombre, estimado: !ataques.length, mejor: opciones[0], riesgos, sprite: getSpriteUrl?.(nombre, ficha?.spriteBase) };
   }).sort((a,b) => (b.mejor?.objetivos.length ?? 0) - (a.mejor?.objetivos.length ?? 0));
   return <>
-    {!reservas.length && <p className="py-2 text-sm text-slate-300">Banquillo vacío.</p>}
+    {!reservas.length && <EstadoVacio titulo="Banquillo vacío" detalle="Cuando tengas reservas, aquí verás cuáles te convienen contra este rival."/>}
     {reservas.length > 0 && (
       <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,18rem),1fr))] gap-2 text-sm">
 

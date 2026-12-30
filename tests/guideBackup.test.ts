@@ -54,3 +54,27 @@ test("exporta las marcas antiguas usando los mismos IDs migrados de la Guía", (
   equal(typeof copia.progreso.ultimaZona, "string");
   deepEqual(copia.progreso.zonasVisitadas, [copia.progreso.ultimaZona]);
 });
+
+import { exportarPartida, leerPartida, restaurarPartida } from "../components/guia/partidaJson";
+
+test("partida Z completa, plantilla y guía antigua conservan su alcance", () => {
+  const clave = "pokerun-builder-team-pokemon-z";
+  const slot = { name:"Krabby", types:["water"], isFake:false, moves:Array(4).fill({name:"Burbuja",category:"Special"}) };
+  const seis = Array(6).fill(slot);
+  const destino = memoria({[clave]:JSON.stringify(seis),"guia:capturas:v1":'["Krabby"]'});
+  const copia = exportarPartida(destino);
+  equal(copia.version,2);
+  const otro = memoria();
+  restaurarPartida(leerPartida(JSON.stringify(copia)),otro);
+  equal(otro.datos.get(clave),JSON.stringify(copia.equipo));
+  equal(otro.datos.get("guia:capturas:v1"),'["Krabby"]');
+  const antes = new Map(otro.datos);
+  throws(()=>restaurarPartida(leerPartida(JSON.stringify({...copia,equipo:[]})),otro));
+  deepEqual(otro.datos,antes);
+  restaurarPartida(leerPartida(JSON.stringify(seis)),otro);
+  equal(otro.datos.get("guia:capturas:v1"),'["Krabby"]');
+  restaurarPartida(leerPartida(JSON.stringify(exportarProgreso(memoria()))),otro);
+  equal(otro.datos.get(clave),antes.get(clave));
+  restaurarPartida(leerPartida(JSON.stringify(Array(36).fill(slot))),otro);
+  equal(Object.keys(JSON.parse(otro.datos.get("guia:reservas:v1")!)).length,30);
+});

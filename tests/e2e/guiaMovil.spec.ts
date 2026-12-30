@@ -23,9 +23,13 @@ test("Explorar y abrir fichas sin red en pantalla pequeña",async({page,context}
   await page.getByRole("button",{name:"Ver",exact:true}).click();
   for (const label of ["Calco","Mineral Evolutivo","Triataque"]) {
     const info=page.getByLabel("Información de "+label,{exact:true}).first();
+    await expect(info.locator(":scope > svg")).toHaveCount(label==="Triataque"?0:1);
     if(await page.evaluate(()=>navigator.maxTouchPoints)) await info.tap({timeout:5000});
     else await info.click({timeout:5000});
     await expect(page.getByRole("dialog").locator("p")).not.toBeEmpty();
+    if(label==="Triataque") {
+      for(const campo of ["Potencia","Precisión","PP"]) await expect(page.getByRole("dialog").getByText(campo,{exact:true})).toBeVisible();
+    }
     await page.getByLabel("Cerrar información").click();
   }
 });
@@ -46,7 +50,7 @@ test("Visita, filtro de materiales y baja tras evolucionar",async({page})=>{
   await page.getByLabel("Limpiar la búsqueda").click();
   await page.locator('[data-category="pokemon"]').click();
   await page.getByLabel("Capturar Krabby",{exact:true}).click();
-  await page.getByText(/Mi equipo y banquillo ·/).click();
+  await page.getByRole("button",{name:"Ficha 1 · Krabby",exact:true}).click();
   await page.getByRole("button",{name:/Evolucionar a Kingler/i}).click();
   const activo=()=>page.evaluate(()=>JSON.parse(localStorage.getItem("pokerun-builder-team-pokemon-z")!)[0].name);
   await expect.poll(activo).toBe("Kingler");
@@ -64,12 +68,12 @@ test("Chespin conserva el puesto en sus dos evoluciones Z",async({page})=>{
     Array.from({length:6},(_,i)=>({name:i===2?"Chespin":"",isFake:false,types:["grass"],
       moves:Array.from({length:4},()=>({name:"",category:"Physical",type:null}))})))));
   await page.goto("/guia");
-  await page.getByText(/Mi equipo y banquillo ·/).click();
+  await page.getByRole("button",{name:"Ficha 3 · Chespin",exact:true}).click();
   await page.getByRole("button",{name:/Evolucionar a Quilladin · Nv. 18/}).click();
-  await expect(page.locator("details").filter({hasText:"Mi equipo y banquillo"}).first()).toContainText("Quilladin · Puesto 3");
+  await expect(page.getByRole("button",{name:"Ficha 3 · Quilladin"})).toHaveAttribute("aria-pressed","true");
   expect(await page.evaluate(()=>JSON.parse(localStorage.getItem("pokerun-builder-team-pokemon-z")!)[2].types)).toEqual(["grass","ground"]);
   await page.getByRole("button",{name:/Evolucionar a Chesnaught · Nv. 45/}).click();
-  await expect(page.locator("details").filter({hasText:"Mi equipo y banquillo"}).first()).toContainText("Chesnaught Z · Puesto 3");
+  await expect(page.getByRole("button",{name:"Ficha 3 · Chesnaught Z"})).toHaveAttribute("aria-pressed","true");
 });
 
 test("Cueva Refulgente muestra Nubes de polvo en el encabezado y las fichas", async ({page}) => {
@@ -82,4 +86,15 @@ test("Cueva Refulgente muestra Nubes de polvo en el encabezado y las fichas", as
   await expect(detalle.getByRole("heading",{name:"Nubes de polvo",exact:true})).toBeVisible();
   await expect(detalle.getByText("Nubes de polvo",{exact:true}).nth(1)).toBeVisible();
   await expect(detalle.getByText("nubes de polvo",{exact:true})).toHaveCount(0);
+});
+
+test("Le Prodige señala la ubicación y el intercambio en Ruta 4",async({page})=>{
+  await page.setViewportSize({width:360,height:720});
+  await page.addInitScript(()=>localStorage.setItem("guia:lastZoneIndex","11"));
+  await page.goto("/guia");
+  const aviso=page.locator("#guide-zone-detail details").filter({hasText:"Ofrece cualquier Pokémon"});
+  await aviso.locator("summary").click();
+  await expect(aviso).toContainText("montículo");
+  await expect(aviso).toContainText("Si rechazas");
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });

@@ -84,7 +84,7 @@ const CODEC_VISTA = codecTexto(["simple", "advanced"] as const);
 const badgeClass = (type: string) =>
   `type-badge type-${type.replace(/\s+/g, "-").toLowerCase()}`;
 
-export default function TeamBuilder({ partidaZ }: { partidaZ: React.ReactNode }) {
+export default function TeamBuilder() {
   // El equipo se pinta solo en cliente: sus datos salen de localStorage, que en
   // el servidor no existe.
   const isMounted = useHidratado();
@@ -498,7 +498,6 @@ export default function TeamBuilder({ partidaZ }: { partidaZ: React.ReactNode })
         teamScore={teamScore}
         getStatColor={getStatColor}
       />
-      {activePokedex === "pokemon-z" && partidaZ}
       {catalog && (catalogData.failed || catalogData.loading) && (
         <div role="status" className="my-3 rounded-xl border border-amber-500/40 bg-slate-950 p-3 text-sm text-amber-200">
           {catalogData.loading ? (lang === "es" ? `Cargando datos de ${activeGame.label}…` : `Loading ${activeGame.label} data…`) :
@@ -619,6 +618,7 @@ export default function TeamBuilder({ partidaZ }: { partidaZ: React.ReactNode })
 
       {showPlantillas && (
       <SavedTeamsModal
+        esZ={activePokedex === "pokemon-z"}
         show={showPlantillas}
         onClose={() => { setShowPlantillas(false); setSavingNew(false); setPlantillaDraftName(""); }}
         lang={lang}

@@ -14,12 +14,14 @@
 // contra el lugar fusionado, y esa resolución la sabe hacer solo quien conoce
 // la fusión.
 
+import { LeProdige } from "../LeProdige";
 import { CheckCircle2, FlaskConical, Gift, Sparkles, UserPlus, XCircle } from "lucide-react";
 import type { Origen } from "../lugares";
 import type { Requisito, Zone } from "../types";
 import { CollectCheck, RequisitoChips, type ProgresoColeccion } from "./piezas";
 
 export function BadgesColeccionables({
+  zone,
   alquimia,
   paginasAlquimia,
   regalo,
@@ -31,6 +33,7 @@ export function BadgesColeccionables({
   indiceHabitante,
   pendientesDe,
 }: {
+  zone: Zone;
   alquimia: Zone["pagina_alquimia"];
   /** Una entrada por página; el índice es el sub-id del progreso. */
   paginasAlquimia: string[];
@@ -43,10 +46,11 @@ export function BadgesColeccionables({
   indiceHabitante: number;
   pendientesDe: (reqs?: Requisito[]) => Requisito[];
 }) {
-  if (!alquimia && !regalo && !nidoAlfa && !habitante) return null;
+
 
   return (
-    <div className="mb-5 flex flex-wrap gap-2">
+    <div className="mb-5 flex flex-wrap gap-2 empty:hidden">
+      <LeProdige zone={zone}/>
       {alquimia && (
         <div
           className={`${alquimia.presente ? "flex" : "hidden md:flex"} items-start gap-2 rounded-xl border px-3 py-2 text-[13px] leading-snug ${

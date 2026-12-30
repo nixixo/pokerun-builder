@@ -1,3 +1,4 @@
+import { MAX_COPIA_BYTES } from "../shared/archivosPartida";
 import { isValidSlot } from "../team-builder/utils/validation";
 import { almacenLocal } from "../shared/almacenLocal";
 import { collectionCodecs, visitCodec, activeZoneCodec } from "./progressIdentity";
@@ -32,7 +33,7 @@ const campos: Record<string, Campo> = {
 
 export type CopiaProgreso = { formato: "pokerun-guia"; version: 1; juego: "pokemon-z"; fecha: string; progreso: Record<string, unknown> };
 type Almacen = Pick<typeof almacenLocal, "leer" | "escribir">;
-export const MAX_COPIA_BYTES = 2 * 1024 * 1024;
+
 
 export function exportarProgreso(almacen: Almacen = almacenLocal): CopiaProgreso {
   const progreso = Object.fromEntries(Object.entries(campos).map(([name, campo]) => {

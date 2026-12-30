@@ -10,6 +10,7 @@
 // Si no hay ninguna batalla importante más adelante (por ejemplo,
 // estás en las últimas zonas), no se renderiza nada.
 
+import { EquipoRecomendado } from "./EquipoRecomendado";
 import { Simulador } from "./Simulador";
 import { useId, useState } from "react";
 import { Lightbulb, Users, Backpack, Crosshair, ChartNoAxesCombined, Swords, ChevronRight, ChevronLeft, CornerDownRight, MapPin, ChevronDown, ChevronUp, ArrowUpNarrowWide, Repeat } from "lucide-react";
@@ -325,7 +326,12 @@ export function NextImportantBattle({
       {secciones.map(([clave]) => clave !== pestanaActiva &&
         <div key={clave} role="tabpanel" hidden id={id + "-panel-" + clave} aria-labelledby={id + clave} />)}
       <div role="tabpanel" tabIndex={0} id={id + "-panel-" + pestanaActiva} aria-labelledby={id + pestanaActiva}>
-      {pestanaActiva === "simular" && <Simulador key={battleKey + nivelF3 + inicial} rivales={rivales} inverso={!!rivalAnalysis?.inverso} />}
+      {pestanaActiva === "simular" && (
+        <div key={battleKey + nivelF3 + inicial}>
+          <EquipoRecomendado partida={partida} rivales={rivales} inverso={!!rivalAnalysis?.inverso}/>
+          <Simulador rivales={rivales} inverso={!!rivalAnalysis?.inverso}/>
+        </div>
+      )}
       {pestanaActiva === "rival" && (
         <PanelRival trainer={trainer} zona={zone.zona} rivales={rivales} getSpriteUrl={getSpriteUrl} />
       )}

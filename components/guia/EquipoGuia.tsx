@@ -1,5 +1,10 @@
+import { ChevronsUp, Trash2 } from "lucide-react";
+import { Miniatura } from "./PlanVisual";
+import { usePokemonZSprites } from "./usePokemonZSprites";
+import { useSpeciesData } from "./useSpeciesData";
+import { CajaEquipo } from "./CajaEquipo";
+import { CabeceraFicha } from "./CabeceraFicha";
 import { MovimientosZ } from "./MovimientosZ";
-import { Planificador } from "./Planificador";
 import { useBanquillo } from "./useBanquillo";
 import { EquipoCombate } from "@/components/shared/EquipoCombate";
 import { habilidadActiva } from "@/components/shared/equipamiento";
@@ -10,19 +15,18 @@ import type { Partida } from "./usePartidaZ";
 import { datosParaGuia } from "./capturarParaBuilder";
 import { useEvolutions } from "./useEvolutions";
 
-export function EquipoGuia({ partida, builder = false }: { partida: Partida; builder?: boolean }) {
+export function EquipoGuia({ partida }: { partida: Partida }) {
   const { historial, guardar, nuzlocke: progreso, localidades: lugares } = partida;
   const [team, setTeam] = useActiveTeam("pokemon-z");
+  const {getSpriteUrl} = usePokemonZSprites();
+  const {getSpeciesInfo} = useSpeciesData();
   const { pasosDesde } = useEvolutions();
   const [ocupado, bloquear] = useState(false);
   const [error, avisar] = useState("");
   const { fichas, reservas, guardarReservas } = useBanquillo(partida, team);
-  const [destino,elegir]=useState(-1);
-  const hueco=team.findIndex(s=>!s.name);
-  const puesto=destino<0 ? (hueco<0 ? 0 : hueco) : destino;
   const reserva = (f: Ficha) => reservaDe(f, reservas);
   async function aplicar(cambios: Cambio[]) {
-    if (ocupado || !cambios.length) return;
+    if (ocupado || !cambios.length) return false;
     bloquear(true);
     avisar("");
     try {
@@ -37,13 +41,13 @@ export function EquipoGuia({ partida, builder = false }: { partida: Partida; bui
       });
       guardarReservas(copia);
       if(altas.length) guardar(prev=>[...prev,...altas]);
-      elegir(-1);
-    }catch(e){avisar(e instanceof Error?e.message:"No se pudo cambiar el equipo.");}
+      return true;
+    }catch(e){avisar(e instanceof Error?e.message:"No se pudo cambiar el equipo.");return false;}
     finally{bloquear(false);}
   }
-  if (!fichas.length && !builder) return null;
+  if (!fichas.length) return null;
 
-  async function cambiar({ nombre, zona, indice, puesto }: Ficha, destino?: string) {
+  async function cambiar({ nombre, zona, indice, puesto }: Ficha, destino?: string, limpiar?:()=>void) {
     if (ocupado) return;
     if (!destino && !window.confirm(`¿Descartar a ${nombre}?${puesto !== undefined ? " Saldrá del equipo de Pokémon Z." : ""}${zona ? " La localidad quedará como perdida." : ""}`)) return;
     bloquear(true);
@@ -73,6 +77,7 @@ export function EquipoGuia({ partida, builder = false }: { partida: Partida; bui
       if (zona) progreso.registrar(zona, datos ? "capturado" : "perdido", datos?.name ?? nombre);
       if (indice !== undefined) guardar(prev => prev.flatMap((n, i) =>
         i !== indice || n !== nombre ? [n] : datos ? [datos.name ?? destino ?? nombre] : []));
+      limpiar?.();
     } catch {
       avisar("No se pudo aplicar el cambio. Revisa el equipo y la descarga del catálogo.");
     } finally {
@@ -81,32 +86,48 @@ export function EquipoGuia({ partida, builder = false }: { partida: Partida; bui
   }
 
   return <>
-  {builder && <Planificador {...{team,fichas,reserva,aplicar,ocupado,partida}}/>}
   {error && <p role="alert" className="my-2 text-rose-300">{error}</p>}
-  <details open={builder || undefined} className="mb-3 rounded-xl border border-slate-700 bg-slate-900 p-3 text-slate-100">
-    <summary className="cursor-pointer py-2 font-semibold">Mi equipo y banquillo · {fichas.length}</summary>
-
-
-    {fichas.some(f=>f.puesto===undefined) && <label className="block py-2">Destino del intercambio
-      <select className="block w-full min-h-11 rounded bg-slate-800 p-2" value={puesto} onChange={e=>elegir(+e.target.value)}>
-        {team.map((s,i)=><option key={i} value={i}>{i+1} · {s.name || "Libre"}</option>)}
-      </select></label>}
-    <ul className="grid gap-2 md:grid-cols-2">
-      {fichas.map((f, i) => <li key={f.zona ?? i} className="flex flex-wrap items-center gap-2 rounded-lg bg-slate-950/60 p-2 text-sm">
-        <div className="w-full"><strong>{f.nombre}</strong> · {f.puesto === undefined ? "Banquillo" : `Puesto ${f.puesto + 1}`}
-          {f.zona && " · " + (lugares.find(l => l.clave === f.zona)?.nombre ?? f.zona)}</div>
-        {!builder && f.puesto !== undefined && !team[f.puesto].isFake && (
-          <EquipoCombate key={f.nombre} slot={team[f.puesto]} index={f.puesto}
+  <CajaEquipo team={team} fichas={fichas} reserva={reserva} ocupado={ocupado} error={error}
+    intercambiar={(f,puesto)=>aplicar([{f,puesto}])}
+    ficha={(f,limpiar)=>{
+      const slot=f.puesto===undefined ? reserva(f) : team[f.puesto];
+      const info=getSpeciesInfo(f.nombre);
+      const pasos=pasosDesde(f.nombre);
+      return <article key={f.nombre} aria-label={`Datos de ${f.nombre}`} className="mt-2 grid min-w-0 grid-cols-1 gap-2 rounded-2xl border border-slate-700 bg-gradient-to-br from-slate-800 to-slate-950 p-2 text-sm text-slate-100">
+        <CabeceraFicha f={f} info={info} url={slot?.sprite || getSpriteUrl(f.nombre)}
+          zona={f.zona && (lugares.find(l=>l.clave===f.zona)?.nombre ?? f.zona)}/>
+        {f.puesto !== undefined && !team[f.puesto].isFake && (
+          <EquipoCombate key={`equipo-${f.nombre}`} slot={team[f.puesto]} index={f.puesto}
             update={patch => setTeam(prev => prev.map((s,j) =>
               j === f.puesto && s.name === team[j].name ? { ...s, ...patch } : s))} />
         )}
-        {f.puesto===undefined ? <button disabled={ocupado} className="min-h-11 rounded-lg bg-emerald-900 px-3"
-          onClick={()=>aplicar([{f,puesto}])}>Entrar al puesto {puesto+1} · {team[puesto].name || "Libre"}</button>
-          : <MovimientosZ key={f.nombre} slot={team[f.puesto]} cambiar={moves=>setTeam(prev=>prev.map((s,i)=>i===f.puesto && s.name===team[i].name?{...s,moves}:s))}/>}
-        {pasosDesde(f.nombre).map(p => <button key={p.a} disabled={ocupado} onClick={() => cambiar(f, p.a)}
-          className="min-h-11 rounded-lg bg-sky-900 px-3 text-sky-100">Evolucionar a {p.a} · {p.nivel ? `Nv. ${p.nivel}` : p.metodo}</button>)}
-        <button disabled={ocupado} onClick={() => cambiar(f)} className="min-h-11 rounded-lg bg-rose-950 px-3 text-rose-200">Descartar</button>
-      </li>)}
-    </ul>
-  </details></>;
+        {f.puesto===undefined ? <>
+          <div className="grid grid-cols-2 gap-2">
+            {[["Habilidad",slot?.activeAbility || info?.habilidad],["Objeto",slot?.heldItem]].map(([nombre,valor])=>valor &&
+              <div key={nombre} className="rounded-xl bg-sky-900/30 p-2"><span className="block text-xs text-sky-300">{nombre}</span>{valor}</div>)}
+          </div>
+          <div className="grid grid-cols-2 gap-1">{slot?.moves.map((m,i)=>m.name &&
+            <span key={i} className="rounded-lg border border-white/10 bg-slate-800 p-2">{m.nameEs || m.name}</span>)}</div>
+        </> : <MovimientosZ key={f.nombre} slot={team[f.puesto]} cambiar={moves=>setTeam(prev=>prev.map((s,i)=>i===f.puesto && s.name===team[i].name?{...s,moves}:s))}/>}
+        {pasos.map(p => {
+          const requisito = p.nivel ? `Nv. ${p.nivel}` : p.metodo;
+          return <button key={p.a} disabled={ocupado} onClick={() => cambiar(f, p.a)}
+            aria-label={`Evolucionar a ${p.a} · ${requisito}`}
+            className="flex min-h-16 items-center gap-2 rounded-xl border border-emerald-500/40 bg-emerald-950/70 p-2 text-left hover:bg-emerald-900/70 disabled:opacity-50">
+            <Miniatura nombre={p.a} url={getSpriteUrl(p.a)}/>
+            <span className="min-w-0 flex-1">
+              <span className="block text-xs text-emerald-300">Evolucionar a</span>
+              <strong className="block break-words text-base text-white">{p.a}</strong>
+              <span className="text-xs text-emerald-100">{requisito}</span>
+            </span>
+            <ChevronsUp className="size-5 shrink-0 text-emerald-300"/>
+          </button>;
+        })}
+        <button disabled={ocupado} onClick={() => cambiar(f,undefined,limpiar)}
+          className="mt-1 flex min-h-11 items-center justify-center gap-2 rounded-xl border border-rose-500/20 bg-rose-950/20 text-rose-300 hover:bg-rose-950">
+          <Trash2 className="size-4"/>Descartar
+        </button>
+      </article>;
+    }}/>
+  </>;
 }
