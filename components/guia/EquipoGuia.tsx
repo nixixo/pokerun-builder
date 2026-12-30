@@ -118,8 +118,7 @@ export function EquipoGuia({ partida }: { partida: Partida }) {
             {[["Habilidad",slot?.activeAbility || info?.habilidad],["Objeto",slot?.heldItem]].map(([nombre,valor])=>valor &&
               <div key={nombre} className="rounded-xl bg-sky-900/30 p-2"><span className="block text-xs text-sky-300">{nombre}</span>{valor}</div>)}
           </div>
-          <div className="grid grid-cols-2 gap-1">{slot?.moves.map((m,i)=>m.name &&
-            <span key={i} className="rounded-lg border border-white/10 bg-slate-800 p-2">{m.nameEs || m.name}</span>)}</div>
+          {slot && <MovimientosZ slot={slot}/>}
         </> : <MovimientosZ key={f.nombre} slot={team[f.puesto]} cambiar={moves=>setTeam(prev=>prev.map((s,i)=>i===f.puesto && s.name===team[i].name?{...s,moves}:s))}/>}
         {pasos.map(p => {
           const requisito = p.nivel ? `Nv. ${p.nivel}` : p.metodo;
