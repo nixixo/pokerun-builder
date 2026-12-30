@@ -154,27 +154,27 @@ export function BadgesColeccionables({
 
       {habitante && (
         <div className="flex items-start gap-2 rounded-xl border border-indigo-500/30 bg-indigo-500/10 px-3 py-2 text-[13px] leading-snug text-indigo-200">
-          <UserPlus className="h-3.5 w-3.5 shrink-0 mt-0.5" />
-          <div className="flex-1">
-            <div className="flex items-center gap-1.5 font-semibold uppercase tracking-wide text-[13px]">
-              Habitante: {habitante.nombre}
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center gap-1.5">
+              <UserPlus className="size-4 shrink-0" />
+              <span className="min-w-0 flex-1 font-semibold uppercase tracking-wide [overflow-wrap:anywhere]">
+                Habitante: {habitante.nombre}
+              </span>
+              {pendientes && !collection?.isHabitanteChecked(indiceHabitante) &&
+                <BotonPendiente actions={pendientes} entry={crearPendiente(zones[indiceHabitante],"Habitante",habitante.nombre,habitante.detalle ?? "")}/>}
               {collection && (
-                <span className="ml-auto">
-                  <CollectCheck
-                    checked={collection.isHabitanteChecked(indiceHabitante)}
-                    onToggle={() => collection.toggleHabitante(indiceHabitante)}
-                    label="habitante"
-                  />
-                </span>
+                <CollectCheck
+                  checked={collection.isHabitanteChecked(indiceHabitante)}
+                  onToggle={() => collection.toggleHabitante(indiceHabitante)}
+                  label="habitante"
+                />
               )}
             </div>
-            {pendientes && !collection?.isHabitanteChecked(indiceHabitante) &&
-              <BotonPendiente actions={pendientes} entry={crearPendiente(zones[indiceHabitante],"Habitante",habitante.nombre,habitante.detalle ?? "")}/>}
             {habitante.funcion && (
               <p className="mt-0.5 font-semibold text-indigo-300">{habitante.funcion}</p>
             )}
             {habitante.detalle && (
-              <p className="mt-0.5 max-w-sm text-indigo-100/80">{habitante.detalle}</p>
+              <p className="mt-0.5 max-w-sm text-indigo-100/80">{habitante.ubicacion && habitante.ubicacion+" "}{habitante.detalle}</p>
             )}
           </div>
         </div>

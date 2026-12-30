@@ -11988,6 +11988,7 @@
     "conexiones_fuente": "confirmada_por_mapa",
     "habitante_acrilico": {
       "nombre": "Jara",
+      "ubicacion": "Casa superior derecha del sector este de Viejo Vánitas.",
       "funcion": "Vende hierbas medicinales",
       "detalle": "Tras entregarle la Efigie de Xerneas y sanar a su Furret, se muda a Pueblo Acrílico.",
       "id": "person-34de8c2f946a4c0b9e553bdaf5733734"

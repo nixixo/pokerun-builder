@@ -88,3 +88,21 @@ test("Las páginas de un mismo lugar se completan por separado",async({page})=>{
   await expect(page.getByRole("checkbox",{name:"página de alquimia 2"})).toBeChecked();
   await expect(resumen).toContainText("(0)");
 });
+
+for (const width of [360,1280]) test("Jara se guarda junto a su nombre a "+width,async({page})=>{
+  await page.setViewportSize({width,height:800});
+  await page.addInitScript(id=>localStorage.setItem("guia:lastZoneIndex:v2",id),zonas.find(z=>z.habitante_acrilico?.nombre==="Jara")!.id);
+  await page.goto("/guia");
+  const boton=page.getByRole("button",{name:"Guardar pendiente: Jara"});
+  const nombre=page.getByText("Habitante: Jara",{exact:true});
+  await expect(boton).toBeVisible();
+  const a=(await nombre.boundingBox())!, b=(await boton.boundingBox())!;
+  expect(b.x).toBeGreaterThanOrEqual(a.x+a.width);
+  expect(b.y).toBeLessThan(a.y+a.height);
+  await boton.click();
+  await page.reload();
+  await expect(boton).toHaveAttribute("aria-pressed","true");
+  await page.getByRole("checkbox",{name:"habitante",exact:true}).locator("..").click();
+  await expect(boton).toBeHidden();
+  await expect(page.locator("summary").filter({hasText:"Pendientes"})).toContainText("(0)");
+});

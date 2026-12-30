@@ -29,7 +29,7 @@ export const HABITANTES_ACRILICO = [
   { zona: "Regresar a la Ruta 8 a entregar el Pañuelo (Opcional)", nombre: "Isidora", funcion: "Guardería Pokémon" },
   { zona: "Estación de servicio (opcional)", nombre: "Dendro", funcion: "Cambiador de habilidades" },
   { zona: "Ruta 11", nombre: "Espino", funcion: "Vende bayas que reducen EVs" },
-  { zona: "VIEJO VÁNITAS", nombre: "Jara", funcion: "Vende hierbas medicinales" },
+  { zona: "VIEJO VÁNITAS", nombre: "Jara", ubicacion: "Casa superior derecha del sector este de Viejo Vánitas.", funcion: "Vende hierbas medicinales" },
   { zona: "CRIPTAS DE LUMINALIA (Opcional)", nombre: "Plumanegra", funcion: "Vende objetos que potencian EVs" },
   { zona: "TORRE OSCURA (7º MEDALLA)", nombre: "Pistia", funcion: "Vende objetos que potencian EVs" },
   { zona: "FÁBRICA DE POKÉBALL (INTERIOR)", nombre: "Mariano y Luciano", funcion: "Entrenamiento de EVs", cantidad: 2 },

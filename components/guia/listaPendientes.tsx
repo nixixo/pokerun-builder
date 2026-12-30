@@ -23,7 +23,7 @@ export function BotonPendiente({ entry, actions }: { entry: Pendiente; actions: 
       aria-pressed={saved}
       aria-label={`Guardar pendiente: ${entry.nombre}`}
       onClick={() => actions.toggle(entry)}
-      className={`mt-2 inline-flex min-h-8 items-center gap-1.5 rounded-md border px-2 py-1 text-xs ${
+      className={`${entry.tipo === "Habitante" ? "shrink-0" : "mt-2"} inline-flex min-h-8 items-center gap-1.5 rounded-md border px-2 py-1 text-xs ${
         saved ? "border-amber-500/40 bg-amber-500/10 text-amber-300" : "border-slate-700 text-slate-300 hover:border-amber-500/40"
       }`}
     >

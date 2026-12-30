@@ -139,6 +139,7 @@ export type NidoAlfaInfo = {
 // personaje. "nombre" puede ser genérico ("Sin nombre confirmado")
 // cuando la guía no da un nombre propio.
 export type HabitanteAcrilicoInfo = {
+  ubicacion?: string;
   id: string;
   nombre: string;
   detalle?: string;

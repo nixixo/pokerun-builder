@@ -2268,6 +2268,7 @@ async function main() {
       zona.habitante_acrilico = {
         nombre: habitante.nombre,
         funcion: habitante.funcion,
+        ...(habitante.ubicacion ? { ubicacion: habitante.ubicacion } : {}),
         ...(habitante.cantidad ? { cantidad: habitante.cantidad } : {}),
         // El detalle que ya tuviera la zona describe cómo reclutarlo y suele
         // ser más específico que el del listado: solo se usa el del listado
