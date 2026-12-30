@@ -22,3 +22,30 @@ Antes de crear un control, busca uno equivalente en `components/shared`, la Guí
 ## Estados vacíos
 
 Usa siempre [EstadoVacio](../components/shared/EstadoVacio.tsx) cuando una sección de la guía o del builder se quede sin contenido. Presenta el icono de aviso, el título y, cuando ayude, una acción concreta en una tarjeta centrada. Distingue una lista vacía de una búsqueda sin resultados. Evita mensajes sueltos y controles que no puedan usarse.
+
+## Componentes de la guía
+
+[Interfaz.tsx](../components/guia/Interfaz.tsx) reúne los estilos de las vistas de la guía. Antes de añadir otra variante, comprueba si puedes usar uno de estos elementos.
+
+| Elemento | Uso |
+| --- | --- |
+| `panelGuia` y `Desplegable principal` | Paneles principales como Pendientes y Capturas Nuzlocke. Conserva el evento de apertura en el `details` que contiene la cabecera. |
+| `Desplegable` | Resúmenes secundarios con indicador de apertura a la derecha. Las acciones independientes se colocan fuera de la cabecera. |
+| `tarjetaGuia` | Fichas de zona, entrenador y pendientes. Ajusta las columnas al ancho útil de la sección, teniendo en cuenta la barra lateral. |
+| `campoGuia` | Búsqueda con icono a la izquierda y espacio para borrar el texto. |
+| `herramienta` y `botonGuia` | Accesos de la cabecera y acciones en las ventanas de progreso y descarga. |
+| `dialogoGuia` y `fichaGuia` | Fichas de información con el componente compartido `Modal`. Permite abrirlas con toque y teclado. |
+
+Usa `BotonPendiente` para guardar y `CollectCheck` para marcar como conseguido. El marcador debe quedar junto al nombre o a la acción principal y conservar su etiqueta accesible. Oculta los campos sin datos en las fichas. Si falta todo el contenido de una sección, utiliza `EstadoVacio`.
+
+Comprueba la cabecera, el buscador, los paneles abiertos y la ficha de estadísticas en 320 y 390 px de ancho, en horizontal a 844 × 390 y en escritorio a 1280 px. La prueba de [categorías móviles](../tests/e2e/mobileSections.spec.ts) verifica solapamientos y apertura de estadísticas al cambiar de tamaño.
+
+### Tarjetas de análisis de combates importantes
+
+Usa [TarjetaAnalisis](../components/guia/TarjetaAnalisis.tsx) para cada Pokémon de **Tu equipo**, **Banquillo**, **Qué atrapar** y el Pokémon destacado de **Claves**. Usa `panelAnalisis` para el contenedor y `rejillaAnalisis` para las listas. Si hace falta una variante, amplía el componente compartido y comprueba las cuatro pestañas juntas.
+
+- Conserva el mismo marco, tamaño del sprite, nombre y tipos. La información de combate utiliza todo el ancho debajo de la cabecera.
+- Reserva la etiqueta superior para el veredicto, nivel o suma de estadísticas. La corona destaca al as o a un candidato contra él. La ubicación de captura va al pie.
+- Distingue los tipos del Pokémon de los tipos de ataque que le dan ventaja. Si una recomendación se deduce solo de los tipos, indica «Estimado por tipo». No inventes un veredicto si faltan datos.
+- En Claves, mantén el resumen del equipo rival separado de la ficha individual. En listas vacías usa `EstadoVacio`.
+- Revisa nombres largos, tipos dobles, sprites sin descargar y el paso de una a varias columnas en móvil y escritorio. Comprueba también que los textos de habilidades, bayas y riesgos sigan visibles.
