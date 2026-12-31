@@ -13,8 +13,8 @@ competitiva.
   salvajes, objetos, MTs, entrenadores y notas; progreso de coleccionables;
   mapa; y un panel de **próxima batalla importante** que cruza el equipo que
   tengas en el Builder con el del rival para sugerir opciones según tipos,
-  movimientos y stats base. Es una orientación, no un cálculo de daño ni una
-  garantía de ganar el combate.
+  movimientos y estadísticas base. El simulador estima rangos de daño y propone
+  aperturas individuales y dobles. Los resultados pueden variar en el juego.
 
 La guía permite recorrer la historia o agrupar las visitas por lugar. Su búsqueda
 global incluye zonas, Pokémon, objetos, MTs, entrenadores y sus equipos,
@@ -24,7 +24,8 @@ navegación de zonas se puede desplegar para dejar más espacio al contenido.
 
 **Estado del contenido:** la precisión de la guía está en revisión durante una
 partida completa. Algunos equipos de entrenador tienen datos incompletos; las
-evoluciones parten de los juegos oficiales y pueden diferir en el romhack.
+evoluciones combinan PokéAPI con correcciones de la guía y ramas de Pokémon Z 2.19.
+Los métodos sin verificar todavía pueden diferir del juego.
 Las discrepancias se corrigen en las fuentes y scripts de datos.
 
 Español (la Guía) e inglés/español (el Builder).
@@ -163,8 +164,9 @@ requiere red y se ejecuta manualmente cuando hay que actualizar esos datos.
 - **Progreso**, en la cabecera de la Guía, exporta una copia JSON de zonas visitadas,
   colecciones, pendientes, capturas Nuzlocke, inicial y preferencias. Para trasladarla
   a otro navegador, usa **Importar JSON** y confirma **Restaurar progreso**.
-  La restauración sustituye el progreso de la Guía; el equipo del Builder usa su
-  propia exportación. Los archivos se validan antes de modificar el progreso.
+  Si hay equipo guardado, la copia incluye también los titulares. Revisa el alcance
+  antes de restaurar. Las copias identificadas se validan contra el juego activo.
+  Las listas antiguas sin identificador se importan en el juego seleccionado.
 - **Sin conexión**, junto a Progreso, descarga la Guía y el mapa. Después permite
   descargar o reintentar los sprites. La Guía descargada se abre desde `/guia`
   incluso sin red; búsquedas, colecciones, pendientes y capturas siguen funcionando.
@@ -184,6 +186,8 @@ requiere red y se ejecuta manualmente cuando hay que actualizar esos datos.
 
 ## Añadir un catálogo al Builder
 
+Consulta [Integración multijuego](docs/multijuego.md) para activar la caja, la guía, los combates y las descargas por juego. Z conserva `/guia`. Las guías adicionales usan `/j/<id>/guia`.
+
 1. Convierte los datos al formato de los JSON de `data-src/`. Usa una carpeta propia, por ejemplo `data-src/games/mi-juego/`, con especies, movimientos, habilidades y objetos.
 2. Añade una entrada en `data-src/builder-catalogs.json` con un ID estable, `label`, `description.es`, `description.en` y las rutas relativas a `data-src/`. Usa `pokemon`, `moves`, `abilities` e `items` para los archivos fuente. `learnsets` es la ruta de salida que generará el build; el archivo de especies incluye las listas originales.
 3. Ejecuta `npm run build`. El build valida IDs duplicados y referencias de movimientos y habilidades. El Builder incorpora el catálogo al selector y guarda equipos y plantillas con el ID del juego.
@@ -195,11 +199,12 @@ Para ejecutar la prueba de integración del tercer catálogo en PowerShell:
 ```powershell
 $env:NEXT_PUBLIC_TEST_CATALOG = '1'
 npm run build
-npm run test:e2e -- --grep 'un tercer juego'
+npm run test:e2e -- thirdCatalog.spec.ts
 Remove-Item Env:NEXT_PUBLIC_TEST_CATALOG
+npm run build
 ```
 
-El catálogo ficticio recibe sus datos de Playwright y solo figura en el selector de ese build de prueba.
+La compilación de prueba genera el catálogo ficticio desde `tests/fixtures/`. El último build restaura el selector normal.
 
 ## Comprobaciones
 
@@ -228,6 +233,12 @@ conservan sus derechos y licencias de origen. Pokémon es marca de Nintendo/Game
 proyecto de fans sin ánimo de lucro.
 
 ## Guía y simulador
+
+En **Simulador → Cruce**, elige un Pokémon de cada lado. Debajo del selector
+puedes consultar la habilidad y el objeto rival antes de ajustar el primer turno.
+Las tarjetas verdes muestran el daño que infliges y la estrella identifica el
+ataque recomendado. Las rojas muestran el daño que recibes. Abre **Comparar
+ataques y ver efectos** para consultar precisión, PS restantes y modificadores.
 
 - [Habilidades, objetos y pendientes](components/guia/EFECTOS.md)
 - [Resumen de los seis cambios de la sesión](docs/resumen-sesion.md)

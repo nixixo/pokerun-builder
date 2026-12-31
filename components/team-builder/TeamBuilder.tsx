@@ -16,7 +16,9 @@ import {
   FAKEMON_MODE_KEY,
   MAX_PLANTILLAS,
 } from "./utils/constants";
-import { getGame, POKEDEX_OPTIONS, type PokedexId } from "./data/gameRegistry";
+import { battleSlot } from "@/components/shared/combate/gameEffects";
+import { GameContext } from "@/games/context";
+import { capabilities, getGame, POKEDEX_OPTIONS, type PokedexId } from "./data/gameRegistry";
 import { normalizeTypeToApi } from "./utils/stringNormalization";
 import { defaultCatalogRules } from "./data/catalogRules";
 import { formatForDisplay } from "./utils/typeHelpers";
@@ -272,6 +274,8 @@ export default function TeamBuilder() {
     handleMoveDrop,
   } = useDragDrop(team, swapSlots, swapMoves);
 
+  const effects = activeGame.guide?.effects;
+  const battleTeam = useMemo(() => effects ? team.map(s => battleSlot(s, effects)) : team, [team, effects]);
   // ─── Análisis del equipo por tipos ──────────────────────────────────────
   // Debilidades y resistencias compartidas, cobertura ofensiva, qué tipo
   // convendría añadir, movimientos repetidos y quién aporta menos. Eran ~360
@@ -285,7 +289,7 @@ export default function TeamBuilder() {
     weakCoverageSuggestion,
     moveTypeRedundancy,
     sharedWeaknesses,
-  } = useTeamAnalysis(team, typeRelations, allTypes, activePokedex === "pokemon-z");
+  } = useTeamAnalysis(battleTeam, typeRelations, allTypes, capabilities(activePokedex).party);
 
   // Pokémon recommendados: análisis 100% dinámico sobre TODOS los Pokémon
   // disponibles en el Builder (allPokemonData), sin ninguna lista fija.
@@ -365,14 +369,14 @@ export default function TeamBuilder() {
 
   // ─── Motor de recomendaciones (panel "Pokémon recomendados") ───────────
   const rec = useRecommendations(
-    team,
+    battleTeam,
     analysis,
     typeRelations,
     activeCandidates,
     lang,
     catalogRules,
     abilitiesStandardData,
-    recFilterAbility
+    recFilterAbility, effects
   );
   // pokemonRecommendations: lo lee otro useMemo (candidatos prioritarios).
   // setRecFilterMoves: lo usa el header al cambiar de pokédex.
@@ -450,6 +454,7 @@ export default function TeamBuilder() {
   );
 
   return (
+    <GameContext.Provider value={activePokedex}>
     <BuilderChromeProvider value={chromeValue}>
     <SlotSearchProvider value={slotSearchValue}>
     {/* `pantalla-segura` (globals.css) pone los laterales y el inferior
@@ -489,7 +494,7 @@ export default function TeamBuilder() {
         pokedexDropdownOpen={pokedexDropdownOpen}
         onTogglePokedexDropdown={() => setPokedexDropdownOpen((v) => !v)}
         pokedexDropdownRef={pokedexDropdownRef}
-        pokedexCounts={{ "pokemon-z": { pokemon: pokemonZData.length, moves: movesZData.length } }}
+        pokedexCounts={{ [activePokedex]: { pokemon: pokemonZData.length, moves: movesZData.length } }}
         isAdvanced={isAdvanced}
         viewMode={viewMode}
         onViewModeChange={setViewMode}
@@ -618,7 +623,7 @@ export default function TeamBuilder() {
 
       {showPlantillas && (
       <SavedTeamsModal
-        esZ={activePokedex === "pokemon-z"}
+        conPartida={capabilities(activePokedex).party}
         show={showPlantillas}
         onClose={() => { setShowPlantillas(false); setSavingNew(false); setPlantillaDraftName(""); }}
         lang={lang}
@@ -724,5 +729,6 @@ export default function TeamBuilder() {
     </div>
     </SlotSearchProvider>
     </BuilderChromeProvider>
+    </GameContext.Provider>
   );
 }

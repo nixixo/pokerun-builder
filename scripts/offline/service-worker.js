@@ -1,5 +1,5 @@
-/* global self, caches */
-const PREFIX = "pokerun-guide-";
+/* global self, caches, GAME */
+const PREFIX = GAME.prefix;
 const META = `${PREFIX}metadata`;
 const STATE = "/__pokerun_guide_state";
 let busy = false;
@@ -29,8 +29,8 @@ async function get(url) {
 }
 
 async function download(port) {
-  const manifest = await (await get("/guia-offline.json")).json();
-  if (!manifest.version || !Array.isArray(manifest.core) || !manifest.core.includes("/guia") || manifest.core.some((url) => typeof url !== "string" || !url.startsWith("/") || url.startsWith("//"))) throw new Error("La descarga de la Guía no es válida.");
+  const manifest = await (await get(GAME.manifest)).json();
+  if (!manifest.version || !Array.isArray(manifest.core) || !manifest.core.includes(GAME.route) || manifest.core.some((url) => typeof url !== "string" || !url.startsWith("/") || url.startsWith("//"))) throw new Error("La descarga de la Guía no es válida.");
   const name = `${PREFIX}${manifest.version}-${Date.now()}`;
   const previous = await state();
   if (previous?.version === manifest.version && (await status()).ready) return status();
@@ -57,7 +57,7 @@ async function download(port) {
 async function images(urls, port) {
   const value = await state();
   if (!value || !(await status()).ready) throw new Error("Descarga primero la Guía.");
-  if (!Array.isArray(urls) || urls.length > 10000 || urls.some((url) => typeof url !== "string" || !url.startsWith("https://assets.fakedex.es/fakedex/z/sprites/"))) throw new Error("La lista de imágenes no es válida.");
+  if (!Array.isArray(urls) || urls.length > 10000 || urls.some((url) => typeof url !== "string" || !GAME.sprites || !url.startsWith(GAME.sprites))) throw new Error("La lista de imágenes no es válida.");
   value.images = [...new Set(urls)];
   await save(value);
   const cache = await caches.open(value.cache);
@@ -108,14 +108,14 @@ self.addEventListener("fetch", (event) => {
   if (request.method !== "GET") return;
   const url = new URL(request.url);
   const local = url.origin === self.location.origin;
-  const navigation = local && request.mode === "navigate" && url.pathname.replace(/\/$/, "") === "/guia";
-  const asset = local && (url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/generated/") || ["/logo.png", "/mapa.png", "/manifest.webmanifest"].includes(url.pathname));
-  const sprite = url.href.startsWith("https://assets.fakedex.es/fakedex/z/sprites/");
+  const navigation = local && request.mode === "navigate" && url.pathname.replace(/\/$/, "") === GAME.route;
+  const asset = local && (url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/generated/") || ["/logo.png", "/" + GAME.map, "/manifest.webmanifest"].includes(url.pathname));
+  const sprite = GAME.sprites && url.href.startsWith(GAME.sprites);
   if (!navigation && !asset && !sprite) return;
   event.respondWith((async () => {
     const value = await state();
     if (value) {
-      const cacheKey = navigation ? "/guia" : local ? url.pathname : request.url;
+      const cacheKey = navigation ? GAME.route : local ? url.pathname : request.url;
       const cached = await (await caches.open(value.cache)).match(cacheKey);
       if (cached) return cached;
       // Una pestaña antigua puede pedir chunks de la versión anterior.

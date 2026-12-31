@@ -1,3 +1,4 @@
+import { useGuideGame } from "@/games/context";
 import { AgregarReserva } from "./AgregarReserva";
 import { spriteVariante } from "./nombresZ";
 import { EstadoVacio } from "../shared/EstadoVacio";
@@ -11,7 +12,7 @@ import { clave, type Ficha } from "./banquillo";
 import { ZoneSpriteImg } from "./zoneSpriteImage";
 import { TYPE_COLORS } from "./typeColors";
 import { TypeBadge } from "./TipoCombate";
-import { usePokemonZSprites } from "./usePokemonZSprites";
+import { useGuideSprites } from "./useGuideSprites";
 import { useSpeciesData } from "./useSpeciesData";
 
 const control = "grid size-11 shrink-0 place-items-center rounded-xl bg-white/5 text-cyan-100 hover:bg-white/15 disabled:opacity-30";
@@ -27,7 +28,8 @@ export function CajaEquipo({agregar,team,fichas,reserva,ocupado,error,intercambi
   intercambiar: (f:Ficha, puesto:number)=>Promise<boolean>;
   ficha: (f:Ficha,limpiar:()=>void)=>ReactNode;
 }) {
-  const {getSpriteUrl} = usePokemonZSprites();
+  const isZ = useGuideGame().guide.profile === "z";
+  const {getSpriteUrl} = useGuideSprites();
   const {getSpeciesInfo} = useSpeciesData();
   const [activo, seleccionar] = useState<number>();
   const [abierta, abrir] = useState(false);
@@ -60,7 +62,7 @@ export function CajaEquipo({agregar,team,fichas,reserva,ocupado,error,intercambi
     navegar(0);
   }
   function icono(nombre:string, url?:string|null) {
-    return nombre ? <ZoneSpriteImg rawUrl={spriteVariante(nombre) || url || getSpriteUrl(nombre)} alt="" className="aspect-square w-[78%] max-w-12 object-contain drop-shadow-md [image-rendering:pixelated]" placeholderClassName="size-6 opacity-60"/>
+    return nombre ? <ZoneSpriteImg rawUrl={(isZ ? spriteVariante(nombre) : null) || url || getSpriteUrl(nombre)} alt="" className="aspect-square w-[78%] max-w-12 object-contain drop-shadow-md [image-rendering:pixelated]" placeholderClassName="size-6 opacity-60"/>
       : <Plus className="size-4 text-slate-400"/>;
   }
   function puestos(caja:boolean) {

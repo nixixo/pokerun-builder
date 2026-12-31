@@ -1,5 +1,5 @@
 import { EstadoVacio } from "../shared/EstadoVacio";
-import { usePokemonZSprites } from "./usePokemonZSprites";
+import { useGuideSprites } from "./useGuideSprites";
 import { useEquipoBuilder } from "./useEquipoBuilder";
 import { useSpeciesData } from "./useSpeciesData";
 import type { ZoneTrainer } from "./types";
@@ -121,7 +121,7 @@ function TarjetaMiembro({
   esBoss: boolean;
 }) {
   const { miembro, veredicto } = analisis;
-  const { getSpriteUrl } = usePokemonZSprites();
+  const { getSpriteUrl } = useGuideSprites();
   const sprite = miembro.sprite || (miembro.esFake ? null : getSpriteUrl(miembro.nombre));
   // En un combate contra un Pokémon suelto, el "as" ES el rival entero: decir
   // "pega x2 a 1, incluido el as" es dar dos veces el mismo dato.

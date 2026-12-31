@@ -36,16 +36,20 @@ if (!markers || new Set(markers.map((m) => m.id)).size !== markers.length) {
 }
 const FIXED_MARKERS = markers;
 
-export function getMapMarkers(zones: Zone[]): MapMarker[] {
+export function getMapMarkers(zones: Zone[], source = FIXED_MARKERS): MapMarker[] {
   if (zones.length === 0) return [];
   const indexes = new Map(zones.map((zone, index) => [zone.id, index]));
-  return FIXED_MARKERS.map((marker) => {
+  return source.map((marker) => {
     const zoneIndex = indexes.get(marker.zoneId);
     if (zoneIndex === undefined) throw new Error(`Zona desconocida en mapa.json: ${marker.zoneId}`);
     return { ...marker, zoneIndex };
   });
 }
 
-export function useMapMarkers(zones: Zone[]) {
-  return useMemo(() => getMapMarkers(zones), [zones]);
+export function useMapMarkers(zones: Zone[], guide: { profile?: string; markers?: unknown[] }) {
+  return useMemo(() => {
+    const source = guide.profile === "z" ? FIXED_MARKERS : parseMarkers(guide.markers ?? []);
+    return getMapMarkers(zones, source ?? []);
+  }, [zones, guide]);
+
 }

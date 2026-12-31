@@ -1,4 +1,5 @@
-import { codecJson, usePreferenciaLocal } from "@/components/shared/preferenciaLocal";
+import { useGuidePreference } from "@/games/useGuidePreference";
+import { codecJson } from "@/components/shared/preferenciaLocal";
 import { REQUISITO_LABEL } from "./requisitos";
 import type { Requisito, Zone } from "./types";
 
@@ -92,7 +93,7 @@ function progresoDe(p:Pendiente,zones:Zone[],c:ProgresoColeccion) {
 }
 
 export function usePendientes(zones:Zone[], collection:ProgresoColeccion) {
-  const [guardados, setEntries] = usePreferenciaLocal("guia:pendientes:v1", VACIO, codecPendientes);
+  const [guardados, setEntries] = useGuidePreference("guia:pendientes:v1", VACIO, codecPendientes);
   const {unicos,entries,limpiar}=useMemo(()=>{
     const unicos=new Map<string,Pendiente>();
     let limpiar=false;

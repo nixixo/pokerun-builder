@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { recursoJson } from "../recursoJson";
+import { gameResource } from "@/games/context";
 
 export type ItemEntry = {
   id: number;
@@ -10,15 +10,15 @@ export type ItemEntry = {
   sprite: string;
 };
 
-export const Objetos = recursoJson<ItemEntry[]>("/generated/items_pokemon_z.json", {
+export const Objetos = gameResource<ItemEntry[]>("items", {
   etiqueta: "useItemSprites/objetos",
 });
 
 // Ids de los objetos que sirven de verdad en combate. Lista curada a mano
 // (data-src/items_combat_useful.json): deja fuera bayas, curativos y balls,
 // que son la mitad de lo que hay en el suelo y no cambian ningún combate.
-export const UtilesEnCombate = recursoJson<Record<string, boolean>>(
-  "/generated/items_combat_useful.json",
+export const UtilesEnCombate = gameResource<Record<string, boolean>>(
+  "usefulItems",
   { etiqueta: "useItemSprites/combate" }
 );
 

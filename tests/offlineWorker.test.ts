@@ -25,6 +25,7 @@ async function entorno() {
   };
   const self = { location: { origin }, addEventListener: (type: string, fn: (event: unknown) => void) => handlers.set(type, fn), clients: { claim: async () => {} }, skipWaiting: async () => {} };
   runInNewContext(await readFile("scripts/offline/service-worker.js", "utf8"), {
+    GAME: { prefix: "pokerun-guide-", route: "/guia", manifest: "/guia-offline.json", map: "mapa.png", sprites: "https://assets.fakedex.es/fakedex/z/sprites/" },
     self, caches: cacheStorage, URL, Response, AbortSignal,
     fetch: async (url: string | { url: string }) => {
       const key = typeof url === "string" ? url : url.url;

@@ -1,10 +1,12 @@
+import { useGameId } from "@/games/context";
 import { useRef, useState } from "react";
 import type { WildPokemon } from "./types";
-import type { Partida } from "./usePartidaZ";
+import type { Partida } from "./usePartidaGuia";
 import { lugarQueContiene } from "./lugares";
 import { capturarParaBuilder } from "./capturarParaBuilder";
 
 export function useCapturasGuia({ zones, nuzlocke, guardar }: Partida) {
+  const gameId = useGameId();
   const [capturando, setCapturando] = useState(false);
   const capturaEnCurso = useRef(false);
   const [mensajeCaptura, setMensajeCaptura] = useState("");
@@ -18,7 +20,7 @@ export function useCapturasGuia({ zones, nuzlocke, guardar }: Partida) {
     setCapturando(true);
     setMensajeCaptura("");
     try {
-      const resultado = await capturarParaBuilder(pokemon);
+      const resultado = await capturarParaBuilder(pokemon, gameId);
       const lugar = lugarQueContiene(zones, index);
       if (!nuzlocke.activo) guardar(prev => [...prev, pokemon.nombre]);
       if (nuzlocke.activo && lugar) nuzlocke.registrar(lugar.clave, "capturado", pokemon.nombre);

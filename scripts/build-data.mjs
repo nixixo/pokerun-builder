@@ -17,10 +17,11 @@
 //
 // Uso:  node scripts/build-data.mjs   — corre solo en `npm run build`.
 
+import { packages, keys, guideKeys, validateZones, guideMoves } from "./guide-packages.mjs";
 import catalogManifest from "../data-src/builder-catalogs.json" with { type: "json" };
 import { prepareCatalog } from "./prepare-catalog.mjs";
 import { validateGuideIds } from "./guia-identities.mjs";
-import { access, mkdir, readFile, readdir, writeFile } from "node:fs/promises";
+import { access, mkdir, readFile, readdir, writeFile, unlink } from "node:fs/promises";
 import { dirname, join } from "node:path";
 
 const SRC_DIR = join(process.cwd(), "data-src");
@@ -86,7 +87,7 @@ async function readCatalogs() {
     }
     const keys = ["pokemon", "moves", "abilities", "items", "learnsets"];
     for (const key of keys) {
-      if (!/^(?:[a-zA-Z0-9_-]+\/)*[a-zA-Z0-9_-]+\.json$/.test(files[key] ?? "")) {
+      if (files[key]?.startsWith("catalog-test/") || !/^(?:[a-zA-Z0-9_-]+\/)*[a-zA-Z0-9_-]+\.json$/.test(files[key] ?? "")) {
         throw new Error(`Catálogo ${id}: ruta inválida para ${key}.`);
       }
     }
@@ -122,6 +123,41 @@ async function main() {
     [files.pokemon, files.learnsets, files.moves, files.abilities, files.items]));
   await mkdir(OUT_DIR, { recursive: true });
 
+  const enabled = packages();
+  if (!enabled.some(pkg => pkg.fixture)) {
+    // Al alternar builds de prueba y normales, no servir datos ficticios residuales.
+    const samples = ["pokemon", "moves", "abilities", "items", "learnsets", "zones", "evolutions", "battle-moves", "useful"];
+    const outputs = samples.map(name => join(OUT_DIR, "catalog-test", name + ".json"));
+    outputs.push("public/offline-catalog-test-offline.json", "public/offline-catalog-test-sw.js");
+    await Promise.all(outputs.map(file => unlink(file).catch(e => { if (e.code !== "ENOENT") throw e; })));
+  }
+  for (const { id, config, fixture, catalog } of enabled) {
+    let sample;
+    let moves = catalogs.find(c => c.files === catalog)?.data.moves;
+    if (fixture) {
+      const data = JSON.parse(await readFile("tests/fixtures/third-catalog.json", "utf8"));
+      moves = data.moves;
+      const prepared = prepareCatalog(id, data);
+      const values = { ...data, pokemon: prepared.core, learnsets: prepared.learnsets };
+      for (const key of keys) await emit(catalog[key], values[key]);
+      sample = JSON.parse(await readFile("tests/fixtures/third-guide.json", "utf8"));
+    }
+    for (const key of guideKeys) {
+      const file = config[key];
+      if (key === "zones" && !file) {
+        await emit("empty-zones.json", []);
+        continue;
+      }
+      const data = key === "battleMoves" && !config.customBattleMoves ? guideMoves(moves)
+        : sample ? sample[key] : JSON.parse(await readFile(join(SRC_DIR, file), "utf8"));
+      if (key === "zones") { validateZones(id, data, config); validateGuideIds(data); }
+      if (key === "evolutions" && !Array.isArray(data.evoluciones)) throw new Error("Evoluciones inválidas: " + id);
+      if (key === "battleMoves" && !Array.isArray(data)) throw new Error("Movimientos inválidos: " + id);
+      await emit(file, data);
+      catalogPaths.add(file);
+    }
+  }
+
   // Los .raw.json son la ENTRADA de scripts/clean-guia-names.mjs, no un dato
   // que la app consuma: emitirlos duplicaría 775 KB en public/ para nada.
   const sources = (await readdir(SRC_DIR)).filter(
@@ -133,7 +169,6 @@ async function main() {
   for (const name of sources) {
     const raw = await readFile(join(SRC_DIR, name), "utf8");
     rawTotal += raw.length;
-    if (name === "pokemon_z_guia.json") validateGuideIds(JSON.parse(raw));
 
     const size = await emit(name, JSON.parse(raw));
     outTotal += size;

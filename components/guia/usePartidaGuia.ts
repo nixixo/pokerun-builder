@@ -1,5 +1,7 @@
+import { useGuideGame } from "@/games/context";
+import { useGuidePreference } from "@/games/useGuidePreference";
 import { useMemo } from "react";
-import { codecJson, codecTexto, usePreferenciaLocal } from "@/components/shared/preferenciaLocal";
+import { codecJson, codecTexto } from "@/components/shared/preferenciaLocal";
 import { useCapturasNuzlocke } from "./capturasNuzlocke";
 import { useZonesData } from "./useZonesData";
 import { useZoneProgress } from "./useZoneProgress";
@@ -11,13 +13,14 @@ const historialCodec = codecJson<string[]>(v =>
   Array.isArray(v) ? v.filter(x => typeof x === "string") : null);
 const vacio: string[] = [];
 
-export function usePartidaZ() {
+export function usePartidaGuia() {
+  const { guide } = useGuideGame();
   const { zones: base, loading, error } = useZonesData();
-  const [nivel, setNivel] = usePreferenciaLocal("guia:f3:v1", "0", dificultadCodec);
-  const [historial, guardar] = usePreferenciaLocal("guia:capturas:v1", vacio, historialCodec);
+  const [nivel, setNivel] = useGuidePreference("guia:f3:v1", "0", dificultadCodec);
+  const [historial, guardar] = useGuidePreference("guia:capturas:v1", vacio, historialCodec);
   const nuzlocke = useCapturasNuzlocke();
   const visitas = useZoneProgress();
-  const zones = useMemo(() => ajustarF3(base, nivel), [base, nivel]);
+  const zones = useMemo(() => guide.profile === "z" ? ajustarF3(base, nivel) : base, [base, nivel, guide]);
   const localidades = useMemo(() => resolverLugares(zones), [zones]);
   const ultima = useMemo(() => {
     // El orden de inserción incluye los regresos a zonas anteriores.
@@ -32,4 +35,4 @@ export function usePartidaZ() {
   return { zones, loading, error, nivel, setNivel, historial, guardar, nuzlocke, visitas, localidades, ultima };
 }
 
-export type Partida = ReturnType<typeof usePartidaZ>;
+export type Partida = ReturnType<typeof usePartidaGuia>;

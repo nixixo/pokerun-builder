@@ -21,3 +21,9 @@ export const COLLECTION_TOTALS = {
   nidos: 18,
   habitantes: 18,
 } as const;
+
+type Totals = Record<keyof typeof COLLECTION_TOTALS, number>;
+export function totalsFor(guide: {profile?: string; collections?: Partial<Totals>}): Totals {
+  if (guide.profile === "z") return COLLECTION_TOTALS;
+  return { paginas: 0, mts: 0, habitantes: 0, nidos: 0, ...guide.collections };
+}

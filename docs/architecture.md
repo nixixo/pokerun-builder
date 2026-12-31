@@ -1,8 +1,10 @@
 # Organización y mantenimiento
 
+Para registrar un juego, consulta [Integración de juegos](multijuego.md).
+
 - `app/` compone rutas y metadatos. La interacción vive en cada funcionalidad.
 - `components/team-builder/TeamBuilder.tsx` coordina el Builder. Los catálogos
-  estándar y Z se cargan en hooks independientes; validación y control de
+  estándar y locales se cargan en hooks independientes; validación y control de
   solicitudes viven en `utils/`, sin depender de la interfaz.
 - `components/guia/Guia.tsx` compone la Guía. `useGuideCollections` adapta sus
   posiciones de navegación a IDs persistentes. `progressIdentity` contiene la
@@ -27,7 +29,7 @@ la guía sin añadir una dependencia inversa al editor estándar.
 | --- | --- |
 | El esquema del equipo activo o sus claves por juego | [useActiveTeam](../components/team-builder/hooks/useTeamStorage.ts) y [validation](../components/team-builder/utils/validation.ts) |
 | La consulta o conversión de movimientos | [moveData](../components/team-builder/data/moveData.ts) |
-| La última visita, la dificultad o las capturas de Pokémon Z | [usePartidaZ](../components/guia/usePartidaZ.ts) |
+| La última visita, la dificultad o las capturas de Pokémon Z | [usePartidaGuia](../components/guia/usePartidaGuia.ts) |
 | La identificación de capturas repetidas o los intercambios | [banquillo](../components/guia/banquillo.ts) |
 | Una habilidad defensiva, inmunidad o baya por tipo | [resolverDefensa](../components/shared/combate/defensa.ts) |
 | El recuento de debilidades, resistencias e inmunidades | [perfilDefensivo](../components/shared/combate/perfilDefensivo.ts) |
@@ -52,7 +54,7 @@ El ranking del builder recibe el perfil ya calculado por `useTeamAnalysis`.
 Las capturas y el planificador usan la habilidad elegida o la única disponible.
 Si hay varias y ninguna está elegida, no se asigna una al azar. `useBanquillo`
 vincula las fichas de la partida con el equipo y las reservas por zona o índice.
-Los movimientos de Pokémon Z se normalizan mediante `tipoMovimientoZ`.
+Los movimientos de Pokémon Z se normalizan mediante `tipoMovimientoEquipo`.
 
 El resumen de la guía estima amenazas a partir de los tipos propios del rival.
 Conserva las habilidades de los atacantes de cada tipo para detectar casos
@@ -122,3 +124,7 @@ el árbol de ESLint. La propuesta automática con `--force` retrocede ESLint y
 su configuración a versiones incompatibles; no debe aplicarse sin revisar el
 árbol de herramientas. Estos resultados son una fotografía, no una garantía
 permanente: volver a consultar la auditoría en cada actualización.
+
+## Cruce individual
+
+`Simulador.tsx` presenta los resultados de `evaluar` en dos instancias de `GrupoAtaques`. Ambas conservan el orden calculado por el motor. La primera opción eficaz del equipo se destaca. `BarraDanio` representa el intervalo y `DetalleGolpe` conserva la precisión y los efectos. Cambiar la disposición de las tarjetas no requiere modificar las reglas.

@@ -1,14 +1,14 @@
 import type { Cruce, Combatiente } from "./estrategia";
 import type { Slot } from "../team-builder/types";
 import { habilidadActiva } from "../shared/equipamiento";
-import { defensa, tipos, tipoMovimientoZ } from "@/components/shared/combate/equipo";
+import { defensa, tipos, tipoMovimientoEquipo } from "@/components/shared/combate/equipo";
 import { ventaja } from "@/components/shared/combate/defensa";
 import { ALL_TYPES, getEffectiveness, type PokeType } from "@/components/shared/combate/typeChart";
 
 export type Objetivo={tipos:PokeType[], ataques:PokeType[], inverso:boolean, habilidad:string, objeto:string};
 export function ataquesDe(s: Slot) {
   const ataques=s.moves.flatMap(m=>{
-    const t = tipoMovimientoZ(s, m);
+    const t = tipoMovimientoEquipo(s, m);
     return m.name && m.category !== "Status" && t ? [t] : [];
   });
   return [...new Set(ataques)];
@@ -40,7 +40,7 @@ export function perfil(s:Slot, combates:Objetivo[][]) {
     const resiste = r.ataques.map(t=>defensa(s,t,r.inverso,r.habilidad));
     const riesgo = resiste.some(n=>n>1);
     const potencia = Math.max(0,...s.moves.map(m=>{
-      const t = tipoMovimientoZ(s,m);
+      const t = tipoMovimientoEquipo(s,m);
       if (!m.name || !t || m.category==="Status" || !ventaja(t,r,r.inverso,habilidadActiva(s))) return 0;
       const ataque = m.category==="Physical" ? s.stats?.ATK : s.stats?.["SP.ATK"];
       const precision = (m.accuracy || 100)/100;

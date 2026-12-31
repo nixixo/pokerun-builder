@@ -1,0 +1,63 @@
+{
+  "zones": [
+    {
+      "zona": "Pradera Nimbo",
+      "id": "meadow",
+      "conexiones": [],
+      "pokemon_salvajes": [
+        {
+          "nombre": "Nimbo",
+          "porcentaje": "100%",
+          "drop": "",
+          "metodo": "Hierba"
+        }
+      ],
+      "objetos": [],
+      "mts": [],
+      "entrenadores": [],
+      "intercambios": [],
+      "notas_generales": []
+    },
+    {
+      "zona": "Faro de Alba",
+      "id": "tower",
+      "conexiones": [],
+      "pokemon_salvajes": [],
+      "objetos": [],
+      "mts": [],
+      "entrenadores": [
+        {
+          "nombre": "Guardiana Alba",
+          "tipo": "importante",
+          "equipo": [
+            {
+              "especie": "Rocío",
+              "nivel": "12",
+              "habilidad": "",
+              "objeto": "",
+              "naturaleza": null,
+              "movimientos": [
+                "Eco de prueba"
+              ]
+            }
+          ]
+        }
+      ],
+      "intercambios": [],
+      "notas_generales": []
+    }
+  ],
+  "evolutions": {
+    "evoluciones": [
+      {
+        "de": "Nimbo",
+        "a": "Rocío",
+        "nivel": 10,
+        "metodo": "nivel"
+      }
+    ]
+  },
+  "usefulItems": {
+    "1": true
+  }
+}

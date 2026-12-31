@@ -19,7 +19,7 @@ export function tipoOfensivo(s:Slot,t:PokeType){
 }
 
 
-export function tipoMovimientoZ(slot: Slot, movimiento: Move): PokeType | null {
+export function tipoMovimientoEquipo(slot: Slot, movimiento: Move): PokeType | null {
   const oculto = /hidden.?power|poder.?oculto/i.test(movimiento.name);
   const tipo = (oculto ? movimiento.hiddenPowerType : movimiento.type)?.trim().toLowerCase() as PokeType;
   return ALL_TYPES.includes(tipo) ? tipoOfensivo(slot, tipo) : null;

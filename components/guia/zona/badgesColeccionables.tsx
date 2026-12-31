@@ -14,6 +14,7 @@
 // contra el lugar fusionado, y esa resolución la sabe hacer solo quien conoce
 // la fusión.
 
+import { useGuideGame } from "@/games/context";
 import { BotonPendiente } from "../listaPendientes";
 import { crearPendiente, pendientePagina, type AccionesPendientes } from "../usePendientes";
 import { LeProdige } from "../LeProdige";
@@ -56,9 +57,10 @@ export function BadgesColeccionables({
       <BotonPendiente actions={pendientes} entry={pendientePagina(zones[o.zona],o.i)}/>;
   }
   const origenRegalo=zones.find(z=>z.regalo_pokemon===regalo) ?? zone;
+  const { guide } = useGuideGame();
   return (
     <div className="mb-3 flex flex-wrap gap-2 empty:hidden [&>*]:max-w-full max-sm:[&>*]:w-full">
-      <LeProdige zone={zone} pendientes={pendientes}/>
+      {guide.profile === "z" && <LeProdige zone={zone} pendientes={pendientes}/>}
       {alquimia?.presente && (
         <div className="flex items-start gap-2 rounded-xl border border-fuchsia-500/30 bg-fuchsia-500/10 px-3 py-2 text-[13px] leading-snug text-fuchsia-200">
           <FlaskConical className="h-3.5 w-3.5 shrink-0 mt-0.5" />

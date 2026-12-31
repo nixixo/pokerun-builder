@@ -1,8 +1,10 @@
+import { plainProgress } from "./progressIdentity";
+import { useGuideGame } from "@/games/context";
+import { useGuidePreference } from "@/games/useGuidePreference";
 import { useCallback } from "react";
 import {
   CONJUNTO_VACIO,
   useHidratado,
-  usePreferenciaLocal,
 } from "@/components/shared/preferenciaLocal";
 
 import { collectionCodecs, type CollectionCategory } from "./progressIdentity";
@@ -12,10 +14,11 @@ const STORAGE_PREFIX = "pokemon-z-guia-progreso-";
 // category: identificador estable de la colección, ej. "mts",
 // "paginas-alquimia", "nidos-alfa", "habitantes-acrilico".
 export function useCollectibleProgress(category: CollectionCategory) {
-  const [checked, setChecked] = usePreferenciaLocal(
+  const legacy = useGuideGame().id === "pokemon-z";
+  const [checked, setChecked] = useGuidePreference(
     STORAGE_PREFIX + category + ":v2",
     CONJUNTO_VACIO,
-    collectionCodecs[category],
+    legacy ? collectionCodecs[category] : plainProgress,
     STORAGE_PREFIX + category
   );
   const hydrated = useHidratado();

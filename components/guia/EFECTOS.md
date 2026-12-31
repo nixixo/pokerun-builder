@@ -1,6 +1,8 @@
 # Habilidades y objetos del simulador
 
-Pokémon Z 2.19 · Revisión de `fc71bd5` · [Resumen de la sesión](../../docs/resumen-sesion.md)
+Pokémon Z 2.19 · Inventario histórico de `fc71bd5` · [Resumen de la sesión](../../docs/resumen-sesion.md)
+
+Las cifras corresponden a esa revisión. Consulta [las reglas actuales](estrategia.ts) y [los efectos por juego](../../docs/multijuego.md). El cambio de diseño de Cruce conserva el cálculo de daño.
 
 Una entrada **con reglas** tiene al menos un efecto implementado. Puede requerir que indiques una condición. Por ejemplo, Liviano depende de haber perdido el objeto y Autoestima de los KO previos. Un **aviso** describe un riesgo sin incluirlo en el resultado numérico.
 

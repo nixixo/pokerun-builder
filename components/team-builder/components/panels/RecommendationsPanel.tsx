@@ -1,3 +1,4 @@
+import { capabilities } from "@/components/team-builder/data/gameRegistry";
 import { SectionHelp } from "../SectionHelp";
 import { Switch } from "@/components/shared/booleanControls";
 import { memo, useState } from "react";
@@ -700,7 +701,7 @@ function RecommendationsPanelImpl(props: RecommendationsPanelProps) {
                                       const base = size ? Math.min(size * 2, 112) : 80;
                                       // Zoom extra puntual para sprites cuyo arte deja margen
                                       // vacío dentro del bounding box (ver Z_SPRITE_ZOOM_OVERRIDES).
-                                      const zoom = activePokedex === "pokemon-z" ? (Z_SPRITE_ZOOM_OVERRIDES[candidate.id] ?? 1) : 1;
+                                      const zoom = capabilities(activePokedex).z ? (Z_SPRITE_ZOOM_OVERRIDES[candidate.id] ?? 1) : 1;
                                       const display = Math.min(base * zoom, 128);
                                       return { width: display, height: display, objectFit: "contain" as const };
                                     })()
@@ -1141,7 +1142,7 @@ function RecommendationsPanelImpl(props: RecommendationsPanelProps) {
           }
           onlyZOriginals={recFilterMoveOnlyZ}
           onToggleOnlyZOriginals={() => setRecFilterMoveOnlyZ(!recFilterMoveOnlyZ)}
-          showOnlyZFilter={activePokedex === "pokemon-z"}
+          showOnlyZFilter={capabilities(activePokedex).originals}
           onClearFilters={clearRecFilterMoveFilters}
           sortPower={recFilterMoveSortPower}
           onSortPowerChange={setRecFilterMoveSortPower}
@@ -1165,7 +1166,7 @@ function RecommendationsPanelImpl(props: RecommendationsPanelProps) {
           onDescSearchChange={setRecAbilityModalDescSearch}
           onlyZOriginals={recAbilityModalOnlyZ}
           onToggleOnlyZOriginals={toggleAbilityModalOnlyZ}
-          showOnlyZFilter={activePokedex === "pokemon-z"}
+          showOnlyZFilter={capabilities(activePokedex).originals}
           onSelect={selectAbilityFromModal}
           onClose={closeAbilityModal}
         />

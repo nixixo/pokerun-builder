@@ -100,7 +100,7 @@ export function MarcadorCombate({activo,rival}:{activo:LadoProps; rival:LadoProp
 }
 
 export function BarraDanio({min,max,recibido=false}:{min:number;max:number;recibido?:boolean}) {
-  const color=recibido ? max>=75?"bg-rose-400":max>=40?"bg-amber-400":"bg-sky-400" : "bg-emerald-400";
+  const color=recibido ? "bg-rose-400" : "bg-emerald-400";
   return <span aria-hidden="true" className="relative mt-1.5 block h-2 overflow-hidden rounded-full bg-slate-800">
     <span className={`absolute inset-y-0 left-0 opacity-50 ${color}`} style={{width:Math.min(100,max)+"%"}}/>
     <span className={`absolute inset-y-0 left-0 ${color}`} style={{width:Math.min(100,min)+"%"}}/>

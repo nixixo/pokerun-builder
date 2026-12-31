@@ -1,5 +1,6 @@
+import { useGuideGame } from "@/games/context";
 import { nombreCatalogoZ, spriteVariante } from "./nombresZ";
-// components/guia/usePokemonZSprites.ts
+// components/guia/useGuideSprites.ts
 //
 // La guía solo tiene nombres de especie en texto plano ("Furfrou",
 // "Mareep"...), pero getZSpriteUrl (utils/spriteHelpers.ts) necesita un
@@ -17,7 +18,7 @@ import { nombreCatalogoZ, spriteVariante } from "./nombresZ";
 import { useMemo } from "react";
 import { getZSpriteUrl } from "../team-builder/utils/spriteHelpers";
 import { claveEspecie } from "@/components/shared/normalizar";
-import { recursoJson } from "@/components/shared/recursoJson";
+import { gameResource } from "@/games/context";
 
 type PokemonZEntry = {
   name?: string;
@@ -41,12 +42,13 @@ const normalize = claveEspecie;
 // 392 KB; antes cada uno tenía su caché y hacía las dos cosas por su cuenta.
 const EMPTY_ENTRIES: PokemonZEntry[] = [];
 
-const PokedexZ = recursoJson<PokemonZEntry[]>("/generated/pokemon_z_completo.json", {
-  etiqueta: "usePokemonZSprites",
+const PokedexZ = gameResource<PokemonZEntry[]>("pokemon", {
+  etiqueta: "useGuideSprites",
 });
 
-export function usePokemonZSprites() {
+export function useGuideSprites() {
   // Si falla, se queda en lista vacía: la guía sigue funcionando sin sprites.
+  const isZ = useGuideGame().guide.profile === "z";
   const entries = PokedexZ.useRecurso().datos ?? EMPTY_ENTRIES;
 
   const byName = useMemo(() => {
@@ -64,20 +66,20 @@ export function usePokemonZSprites() {
   // "Raichu Regional", "Zigzagoon Galar" — que aparecen en la guía pero no
   // tienen entrada propia en la Pokédex Z: sin esto no hay sprite que buscar.
   function getSpriteUrl(speciesName: string, spriteBase?: string): string | null {
-    const variante = spriteVariante(speciesName);
+    const variante = isZ && spriteVariante(speciesName);
     if (variante) return variante;
-    const key = normalize(nombreCatalogoZ(speciesName));
+    const key = normalize(isZ ? nombreCatalogoZ(speciesName) : speciesName);
     const entry = byName.get(key) ?? (spriteBase ? byName.get(normalize(spriteBase)) : undefined);
     if (!entry) {
       if (process.env.NODE_ENV !== "production" && entries.length > 0 && !warnedMissing.has(key)) {
         warnedMissing.add(key);
-         
-        console.warn(`[Guía] Sin sprite para "${speciesName}" (clave normalizada: "${key}") — no está en pokemon_z_completo.json con ese nombre.`);
+
+        console.warn(`[Guía] Sin sprite para "${speciesName}" (clave normalizada: "${key}") — no está en el catálogo con ese nombre.`);
       }
       return null;
     }
-    return getZSpriteUrl(entry);
+    return isZ ? getZSpriteUrl(entry) : entry.sprite ?? null;
   }
 
-  return { idEspecie: (nombre:string)=>byName.get(normalize(nombreCatalogoZ(nombre)))?.id, entries, getSpriteUrl, ready: entries.length > 0 };
+  return { idEspecie: (nombre:string)=>byName.get(normalize(isZ ? nombreCatalogoZ(nombre) : nombre))?.id, entries, getSpriteUrl, ready: entries.length > 0 };
 }

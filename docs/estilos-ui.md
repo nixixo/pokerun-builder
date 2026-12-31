@@ -49,3 +49,7 @@ Usa [TarjetaAnalisis](../components/guia/TarjetaAnalisis.tsx) para cada Pokémon
 - Distingue los tipos del Pokémon de los tipos de ataque que le dan ventaja. Si una recomendación se deduce solo de los tipos, indica «Estimado por tipo». No inventes un veredicto si faltan datos.
 - En Claves, mantén el resumen del equipo rival separado de la ficha individual. En listas vacías usa `EstadoVacio`.
 - Revisa nombres largos, tipos dobles, sprites sin descargar y el paso de una a varias columnas en móvil y escritorio. Comprueba también que los textos de habilidades, bayas y riesgos sigan visibles.
+
+## Simulador individual
+
+Agrupa la habilidad y el objeto del rival junto al selector. Coloca las condiciones debajo. En Cruce, usa dos columnas por atacante y ajusta los grupos al ancho del panel. Distingue el daño infligido y recibido con rótulos, iconos y color. La estrella marca la recomendación. Conserva los detalles secundarios en el desplegable.

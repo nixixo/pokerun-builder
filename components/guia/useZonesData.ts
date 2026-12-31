@@ -5,9 +5,9 @@
 // es y traducir los nombres del resultado a los que ya esperaba la página.
 
 import type { Zone } from "./types";
-import { recursoJson } from "@/components/shared/recursoJson";
+import { gameResource } from "@/games/context";
 
-const Zonas = recursoJson<Zone[]>("/generated/pokemon_z_guia.json", {
+const Zonas = gameResource<Zone[]>("zones", {
   etiqueta: "useZonesData",
 });
 

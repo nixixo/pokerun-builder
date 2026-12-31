@@ -1,3 +1,4 @@
+import { useGuideGame } from "@/games/context";
 import { nombreCatalogoZ } from "./nombresZ";
 // components/guia/useEvolutions.ts
 //
@@ -15,7 +16,7 @@ import { nombreCatalogoZ } from "./nombresZ";
 
 import { useMemo } from "react";
 import { clave as normalize } from "@/components/shared/normalizar";
-import { recursoJson } from "@/components/shared/recursoJson";
+import { gameResource } from "@/games/context";
 
 export type PasoEvolucion = {
   de: string;
@@ -41,7 +42,7 @@ export function objetosEvolutivos(pasos: PasoEvolucion[]): Set<string> {
 
 type Archivo = { fuente?: string; advertencia?: string; evoluciones: PasoEvolucion[] };
 
-const Evolucion = recursoJson<PasoEvolucion[]>("/generated/evoluciones.json", {
+const Evolucion = gameResource<PasoEvolucion[]>("evolutions", {
   etiqueta: "useEvolutions",
   transformar: (a: Archivo) => a.evoluciones ?? [],
 });
@@ -55,6 +56,7 @@ export type Evoluciones = {
 };
 
 export function useEvolutions(): Evoluciones {
+  const isZ = useGuideGame().guide.profile === "z";
   const { datos: pasos } = Evolucion.useRecurso();
 
   const porOrigen = useMemo(() => {
@@ -72,10 +74,10 @@ export function useEvolutions(): Evoluciones {
 
   return useMemo(
     () => ({
-      pasosDesde: (especie: string) => porOrigen.get(normalize(nombreCatalogoZ(especie))) ?? porOrigen.get(normalize(especie)) ?? [],
+      pasosDesde: (especie: string) => porOrigen.get(normalize(isZ ? nombreCatalogoZ(especie) : especie)) ?? porOrigen.get(normalize(especie)) ?? [],
       esObjetoEvolutivo: (nombre: string) => objetos.has(normalize(nombre)),
       cargado: pasos !== null,
     }),
-    [porOrigen, objetos, pasos]
+    [porOrigen, objetos, pasos, isZ]
   );
 }

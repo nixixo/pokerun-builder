@@ -6,6 +6,7 @@ import type { ZoneTrainer } from "./types";
 import type { RivalAnalysis } from "./battlePrep";
 import { TypeBadge } from "./TipoCombate";
 import { MonCard } from "./monCard";
+import { useGuideGame } from "@/games/context";
 import { getTrainerSpriteUrl } from "./trainerSprites";
 import styles from "./nextImportantBattle.module.css";
 
@@ -15,7 +16,7 @@ export function PanelRival({ trainer, zona, rivales, getSpriteUrl }: {
   rivales: ZoneTrainer["equipo"];
   getSpriteUrl?: (speciesName: string, spriteBase?: string) => string | null;
 }) {
-  const spriteEntrenador = getTrainerSpriteUrl(trainer.nombre, zona);
+  const spriteEntrenador = useGuideGame().guide.profile === "z" ? getTrainerSpriteUrl(trainer.nombre, zona) : null;
   const esBoss = Boolean(trainer.esBoss);
   return (
     <div className={styles.roster}>

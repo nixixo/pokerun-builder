@@ -65,15 +65,21 @@ export type HitoResuelto = Hito & { zoneIndex: number };
 // Resolver los 14 hitos recorre las 200 zonas, y tanto el banner como el
 // detalle de zona lo piden en cada render. Se cachea contra el propio array de
 // zonas, que es estable mientras no se recargue el JSON.
-const cache = new WeakMap<Zone[], HitoResuelto[]>();
+const cache = new WeakMap<Zone[], WeakMap<Hito[], HitoResuelto[]>>();
+const sinHitos: Hito[] = [];
+
+export function hitosGuia(guide: {profile?: string; milestones?: Hito[]}) {
+  return guide.milestones ?? (guide.profile === "z" ? HITOS : sinHitos);
+}
 
 /** Los hitos con su índice de zona, en orden de partida. Descarta los que no existan. */
-export function resolverHitos(zones: Zone[]): HitoResuelto[] {
-  const previo = cache.get(zones);
+export function resolverHitos(zones: Zone[], tabla = HITOS): HitoResuelto[] {
+  const porTabla = cache.get(zones) ?? new WeakMap<Hito[], HitoResuelto[]>();
+  const previo = porTabla.get(tabla);
   if (previo) return previo;
 
   const resuelto: HitoResuelto[] = [];
-  for (const hito of HITOS) {
+  for (const hito of tabla) {
     // El nombre de zona solo no basta: "Misión del Campanero" repite a todos
     // los Regentes en revancha, y ahí el tope ya no aplica. Tiene que ser la
     // zona correcta Y tener a ese entrenador dentro.
@@ -86,7 +92,8 @@ export function resolverHitos(zones: Zone[]): HitoResuelto[] {
   }
 
   resuelto.sort((a, b) => a.zoneIndex - b.zoneIndex);
-  cache.set(zones, resuelto);
+  porTabla.set(tabla, resuelto);
+  cache.set(zones, porTabla);
   return resuelto;
 }
 
@@ -107,8 +114,8 @@ export type Tramo = {
  * queda en esa zona o más adelante — la zona del propio jefe entra en su tramo,
  * que es justo donde el tope todavía manda.
  */
-export function tramoDeZona(zones: Zone[], zoneIndex: number): Tramo {
-  const hitos = resolverHitos(zones);
+export function tramoDeZona(zones: Zone[], zoneIndex: number, tabla = HITOS): Tramo {
+  const hitos = resolverHitos(zones, tabla);
   const i = hitos.findIndex((h) => h.zoneIndex >= zoneIndex);
 
   if (i < 0) {

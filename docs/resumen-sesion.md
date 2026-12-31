@@ -27,3 +27,7 @@ Se separaron Rival, Claves, Tu equipo, Banquillo y Qué atrapar. Se unificaron l
 Se pueden configurar objetos y habilidades desde el builder y la guía. La pestaña **Simulador** compara tres planes de combate y propone aperturas y cambios. Para el equipo propio toma como referencia el nivel máximo rival. Por ejemplo, contra Merlot usa el 29 de Cherrilier aunque Gogoat sea de nivel 28.
 
 La estimación depende de los PS, estados, clima, terreno y activaciones indicados. No reproduce toda la batalla. Consulta el [inventario de reglas y pendientes](../components/guia/EFECTOS.md) antes de interpretar una recomendación como segura.
+
+## Actualizaciones posteriores
+
+El registro anterior describe seis commits históricos. La [guía de integración](multijuego.md) explica los catálogos, las partidas identificadas y los paquetes independientes. El [README](../README.md#guía-y-simulador) recoge la vista actual del cruce individual.

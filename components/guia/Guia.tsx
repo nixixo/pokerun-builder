@@ -2,6 +2,7 @@
 
 // Los índices sirven para navegar; la persistencia usa IDs estables y migración v1 → v2.
 
+import { useGuideGame } from "@/games/context";
 import { useState } from "react";
 import dynamic from "next/dynamic";
 import { Loader2 } from "lucide-react";
@@ -9,7 +10,7 @@ import { PanelZonas } from "./PanelZonas";
 import { useCapturasGuia } from "./useCapturasGuia";
 import { useNavegacionGuia } from "./useNavegacionGuia";
 import { useGlobalSearchIndex } from "@/components/guia/useGlobalSearchIndex";
-import { usePokemonZSprites } from "@/components/guia/usePokemonZSprites";
+import { useGuideSprites } from "@/components/guia/useGuideSprites";
 import { GlobalSearch } from "@/components/guia/globalSearch";
 import { ZoneDetail } from "@/components/guia/zoneDetail";
 import { categoriaBusqueda, type SectionRequest } from "./zona/zoneSections";
@@ -31,18 +32,19 @@ import { NextImportantBattle } from "@/components/guia/nextImportantBattle";
 
 import { ListaPendientes } from "./listaPendientes";
 import { EquipoGuia } from "./EquipoGuia";
-import { usePartidaZ } from "./usePartidaZ";
+import { usePartidaGuia } from "./usePartidaGuia";
 import { CapturasNuzlocke } from "./capturasNuzlocke";
 import { Toast } from "@/components/shared/Toast";
 import { seccionPendiente, usePendientes } from "./usePendientes";
 import { useGuideCollections } from "./useGuideCollections";
 
 export default function GuiaPage() {
-  const partida = usePartidaZ();
+  const { guide } = useGuideGame();
+  const partida = usePartidaGuia();
   const { zones, loading, error, nivel, setNivel, nuzlocke, localidades, ultima } = partida;
   const { isVisited, toggleVisited, visitedCount } = partida.visitas;
   const { search: globalSearch } = useGlobalSearchIndex(zones);
-  const { getSpriteUrl } = usePokemonZSprites();
+  const { getSpriteUrl } = useGuideSprites();
   const colecciones = useGuideCollections(zones);
   const { collection, paginasProgress, mtsProgress, nidosProgress, habitantesProgress } = colecciones;
 
@@ -87,7 +89,7 @@ export default function GuiaPage() {
 
         <div className="mb-3 grid min-w-0 gap-2 lg:grid-cols-2 lg:items-start lg:gap-3">
           <div className="contents lg:grid lg:min-w-0 lg:gap-2">
-            <ListaPendientes
+            {guide.zones && <ListaPendientes
               entries={pendientes.entries}
               getSpriteUrl={getSpriteUrl}
               onRemove={pendientes.completar}
@@ -100,9 +102,9 @@ export default function GuiaPage() {
                 setView("lista");
                 requestAnimationFrame(() => document.getElementById("guide-zone-detail")?.scrollIntoView());
               }}
-            />
+            />}
 
-            {!loading && !error && zones.length > 0 && (
+            {!loading && !error && (
               <CapturasNuzlocke isVisited={isVisited}
                 lugares={localidades}
                 zonas={zones}
@@ -116,7 +118,7 @@ export default function GuiaPage() {
               />
             )}
           </div>
-          {!loading && !error && zones.length > 0 && <EquipoGuia partida={partida} />}
+          {!loading && !error && (zones.length > 0 || !guide.zones) && <EquipoGuia partida={partida} />}
         </div>
 
         {loading && (
@@ -170,7 +172,7 @@ export default function GuiaPage() {
                       getSpriteUrl={getSpriteUrl}
                       onNavigate={irAZona}
                     />
-                    {activeIndex === zones.findIndex(z => z.zona === "TALLER QUEMADO") && (
+                    {guide.profile === "z" && activeIndex === zones.findIndex(z => z.zona === "TALLER QUEMADO") && (
                       <button className="mb-4 w-full rounded-xl border border-sky-500/40 bg-sky-950/50 p-3 text-left text-sm text-sky-200"
                         onClick={() => irAZona(zones.findIndex(z => z.id === "zone-9ab7194c5fa44617878ffd1f4f262569"))}>
                         Continuar la historia → Novarte · 2ª visita<br />

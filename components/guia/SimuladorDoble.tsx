@@ -6,7 +6,7 @@ import { ShieldAlert, Swords } from "lucide-react";
 import { EstadoVacio } from "../shared/EstadoVacio";
 import { Miniatura } from "./PlanVisual";
 import { TypeBadge } from "./TipoCombate";
-import { usePokemonZSprites } from "./usePokemonZSprites";
+import { useGuideSprites } from "./useGuideSprites";
 import type { Combatiente } from "./estrategia";
 import { planesDobles } from "./dobles";
 
@@ -14,7 +14,7 @@ type Grupo=Combatiente[];
 export function SimuladorDoble({aliados,rivales,apoyo,nombre,inverso,entrada}:{
   aliados:Grupo; rivales:Grupo; apoyo:Grupo; nombre?:string; inverso:boolean; entrada:boolean;
 }){
-  const {getSpriteUrl}=usePokemonZSprites();
+  const {getSpriteUrl}=useGuideSprites();
   const [enemigos,cambiar]=useState([0,1]);
   const [fijos,fijar]=useState<number[]>([]);
   const [invitado,elegir]=useState(0);

@@ -1,3 +1,5 @@
+import { useGameId } from "@/games/context";
+import { getGame } from "../../data/gameRegistry";
 import { Modal } from "@/components/shared/Modal";
 import { useContext, useState, useMemo, useEffect, useRef } from "react";
 import type { Lang, SavedTeam, Slot } from "../../types";
@@ -6,7 +8,7 @@ import { almacenLocal } from "@/components/shared/almacenLocal";
 import { FolderOpen, Download, Upload, Copy, Check, X } from "lucide-react";
 
 type SavedTeamsModalProps = {
-  esZ: boolean;
+  conPartida: boolean;
   show: boolean;
   onClose: () => void;
   lang: Lang;
@@ -40,7 +42,7 @@ type SavedTeamsModalProps = {
  * pendiente para una extracción separada (ej. FakemonConfigModal.tsx).
  */
 export function SavedTeamsModal({
-  esZ,
+  conPartida,
   show,
   onClose,
   lang,
@@ -67,7 +69,9 @@ export function SavedTeamsModal({
   const [importError, setImportError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
 
-  const exportJson = useMemo(() => JSON.stringify(team, null, 2), [team]);
+  const juego = useGameId();
+  const label = getGame(juego).label;
+  const exportJson = useMemo(() => JSON.stringify({ formato: "pokerun-equipo", version: 1, juego, equipo: team }, null, 2), [team, juego]);
 
   /**
    * Foco automático en el nombre de la plantilla, PERO solo con ratón.
@@ -118,10 +122,10 @@ export function SavedTeamsModal({
     setImportError(null);
     try {
       if (!archivos) return;
-      const datos = archivos.preparar(importText, es);
+      const datos = archivos.preparar(importText, es, juego);
       if (datos.cambio) {
-        if (!esZ) throw new Error(es ? "Selecciona Pokémon Z antes de restaurar la partida." : "Select Pokémon Z before restoring a save.");
-        if (!window.confirm((es ? "¿Reemplazar estos datos de Pokémon Z? " : "Replace this Pokémon Z data? ") + datos.cambio.alcance)) return;
+        if (!conPartida) throw new Error(es ? "Selecciona el juego correspondiente antes de restaurar la partida." : "Select the matching game before restoring a save.");
+        if (!window.confirm((es ? "¿Reemplazar estos datos de " + label + "? " : "Replace this " + label + " data? ") + datos.cambio.alcance)) return;
         datos.cambio.aplicar();
         if (almacenLocal.hayPendientes()) window.alert(es ? "Cambios en memoria. Conserva tu JSON." : "Changes in memory. Keep your JSON.");
       }
@@ -179,8 +183,8 @@ export function SavedTeamsModal({
           <div className="rounded-2xl border border-slate-700/60 bg-slate-900/60 p-4 -mt-2">
             <div className="mb-3 flex flex-wrap gap-2 text-sm text-sky-200">
               <button className="rounded-xl bg-sky-900 px-3 py-3" onClick={()=>descargarJson(exportJson,"equipo.json")}>{es ? "Descargar equipo" : "Download team"}</button>
-              {esZ && archivos && <button className="rounded-xl bg-sky-900 px-3 py-3" onClick={()=>{
-                try { descargarJson(archivos.exportar(),"pokerun-z.json"); }
+              {conPartida && archivos && <button className="rounded-xl bg-sky-900 px-3 py-3" onClick={()=>{
+                try { descargarJson(archivos.exportar(juego),juego === "pokemon-z" ? "pokerun-z.json" : "pokerun-" + juego + ".json"); }
                 catch(e) { window.alert(e instanceof Error ? e.message : "Error"); }
               }}>{es ? "Descargar partida completa" : "Download full save"}</button>}
             </div>

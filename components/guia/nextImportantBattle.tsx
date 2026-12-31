@@ -10,19 +10,22 @@
 // Si no hay ninguna batalla importante más adelante (por ejemplo,
 // estás en las últimas zonas), no se renderiza nada.
 
+import { battleMember } from "@/components/shared/combate/gameEffects";
+import { useGuideGame } from "@/games/context";
+import { useGuidePreference } from "@/games/useGuidePreference";
 import { esDoble } from "./dobles";
 import { Simulador } from "./Simulador";
 import { useId, useState } from "react";
 import { Lightbulb, Users, Backpack, Crosshair, ChartNoAxesCombined, Swords, ChevronRight, ChevronLeft, CornerDownRight, MapPin, ChevronDown, ChevronUp, ArrowUpNarrowWide, Repeat } from "lucide-react";
 import type { Zone } from "./types";
 import { useSpeciesData } from "./useSpeciesData";
-import { tramoDeZona, etiquetaMax } from "./levelCaps";
+import { hitosGuia, tramoDeZona, etiquetaMax } from "./levelCaps";
 import { PanelRival, ClavesRival } from "./PanelRival";
 import { PanelEquipo } from "./EquipoContraRival";
 import { PanelBanquillo } from "./PanelBanquillo";
 import { PanelCapturas } from "./PanelCapturas";
 import { analyzeRivalTeam } from "./battlePrep";
-import { codecBooleano, usePreferenciaLocal } from "@/components/shared/preferenciaLocal";
+import { codecBooleano } from "@/components/shared/preferenciaLocal";
 import { AVISO_INVERSO, DETALLE_INVERSO } from "./reglasCombate";
 import { StarterPicker } from "./starterPicker";
 import { equipoSegunInicial, tieneRanuraCondicional, useStarterChoice } from "./useStarterChoice";
@@ -69,12 +72,13 @@ export function NextImportantBattle({
   activeIndex: number;
   nivelF3: "0" | "1" | "2";
   cambiarNivel: (nivel: "0" | "1" | "2") => void;
-  partida: import("./usePartidaZ").Partida;
+  partida: import("./usePartidaGuia").Partida;
   getSpriteUrl?: (speciesName: string, spriteBase?: string) => string | null;
   onNavigate: (zoneIndex: number) => void;
 }) {
   const encontrado = findNextImportantBattle(zones, activeIndex);
-  const [colapsado, setColapsado] = usePreferenciaLocal(LS_KEY_COLAPSO, false, codecBooleano);
+  const { guide } = useGuideGame();
+  const [colapsado, setColapsado] = useGuidePreference(LS_KEY_COLAPSO, false, codecBooleano);
   const mobile = useMobile();
   const [mobileExpanded, setMobileExpanded] = useState<string | null>(null);
   const { inicial } = useStarterChoice();
@@ -110,11 +114,12 @@ export function NextImportantBattle({
   const { zoneIndex, zone, trainer } = next;
   const enEstaZona = zoneIndex === activeIndex;
   const esBoss = Boolean(trainer.esBoss);
-  const tramo = tramoDeZona(zones, zoneIndex);
-  const rivalAnalysis = analyzeRivalTeam(trainer, getSpeciesInfo, inicial);
+  const tramo = tramoDeZona(zones, zoneIndex, hitosGuia(guide));
+  const battle = guide.effects ? { ...trainer, equipo: trainer.equipo.map(m => battleMember(m, guide.effects)) } : trainer;
+  const rivalAnalysis = analyzeRivalTeam(battle, getSpeciesInfo, inicial);
   const faltanZonas = zoneIndex - activeIndex;
   const hayVarias = importantes.length > 1;
-  const rivales = equipoSegunInicial(trainer.equipo, inicial);
+  const rivales = equipoSegunInicial(battle.equipo, inicial);
   const apoyo=esDoble(trainer) && /aliad[oa]/i.test(trainer.notas ?? "")
     ? zone.entrenadores.find(t=>t.tipo==="aliado" || /aliad[oa]$/i.test(t.nombre)) : undefined;
   const siguienteBatalla = importantes[indiceActual + 1];
@@ -267,7 +272,7 @@ export function NextImportantBattle({
       {!plegado && (
         <div>
 
-      {trainer.nombre === "Regente F3" && (
+      {guide.profile === "z" && trainer.nombre === "Regente F3" && (
         <label className="mb-4 block rounded-xl border border-slate-700 bg-slate-900 p-3 text-sm text-sky-200">
           Dificultad de F3 · Modo normal
           <select aria-label="Interruptores de F3" value={nivelF3}
@@ -283,7 +288,7 @@ export function NextImportantBattle({
       )}
       {/* Solo en combates de rival: el resto de entrenadores no tienen la
           ranura que depende del inicial. */}
-      {tieneRanuraCondicional(trainer.equipo) && <StarterPicker getSpriteUrl={getSpriteUrl} />}
+      {guide.profile === "z" && tieneRanuraCondicional(trainer.equipo) && <StarterPicker getSpriteUrl={getSpriteUrl} />}
 
       {/* Un combate con la tabla del revés cambia TODO lo que hay debajo, así
           que va antes y en su propio bloque: si esto se lee después de las
@@ -335,7 +340,7 @@ export function NextImportantBattle({
         </div>
       )}
       {pestanaActiva === "rival" && (
-        <PanelRival trainer={trainer} zona={zone.zona} rivales={rivales} getSpriteUrl={getSpriteUrl} />
+        <PanelRival trainer={trainer} zona={zone.zona} rivales={equipoSegunInicial(trainer.equipo, inicial)} getSpriteUrl={getSpriteUrl} />
       )}
       {pestanaActiva === "claves" && <ClavesRival getSpriteUrl={getSpriteUrl} trainer={trainer} rivalAnalysis={rivalAnalysis} />}
       {pestanaActiva === "banco" && (

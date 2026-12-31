@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { codecBooleano, usePreferenciaLocal } from "@/components/shared/preferenciaLocal";
 import { ITEMS_ONLY_Z_KEY, ITEMS_ONLY_COMBAT_KEY } from "../utils/constants";
 import { getGameCatalog, type ItemEntry } from "../data/gameCatalog";
-import type { PokedexId } from "../data/gameRegistry";
+import { getGame, type PokedexId } from "../data/gameRegistry";
 import type { PokeApiItem } from "../types/pokeapi";
 
 // Categorías de objetos que realmente aportan a una estrategia de equipo
@@ -157,15 +157,17 @@ export function useItemsFilter(activePokedex: PokedexId) {
   // Objetos con efecto real en combate (choice items, potenciadores de tipo,
   // objetos defensivos, gemas, tablas, etc). Mapa id -> true. Cargado desde
   // un archivo aparte para no tener que tocar items_pokemon_z.json.
-  const [itemsCombatUseful, setItemsCombatUseful] = useState<Record<string, boolean>>({});
+  const [usefulByFile, setUsefulByFile] = useState<Record<string, Record<string, boolean>>>({});
+  const usefulFile = getGame(activePokedex).guide?.usefulItems
+    ?? (activePokedex === "standard" ? "items_combat_useful.json" : undefined);
+  const itemsCombatUseful = usefulFile ? usefulByFile[usefulFile] : undefined;
   useEffect(() => {
-    if (!itemsModalOpen) return;
-    if (Object.keys(itemsCombatUseful).length > 0) return;
-    fetch("/generated/items_combat_useful.json")
-      .then((r) => r.json())
-      .then((data) => setItemsCombatUseful(data))
-      .catch((err) => console.error("[PokeRun] Error loading items_combat_useful.json:", err));
-  }, [itemsModalOpen, itemsCombatUseful]);
+    if (!itemsModalOpen || !usefulFile || itemsCombatUseful) return;
+    fetch("/generated/" + usefulFile)
+      .then(r => r.json())
+      .then(data => setUsefulByFile(prev => ({ ...prev, [usefulFile]: data })))
+      .catch(err => console.error("Error al cargar " + usefulFile, err));
+  }, [itemsModalOpen, usefulFile, itemsCombatUseful]);
 
   const openItemsModal = () => setItemsModalOpen(true);
   const closeItemsModal = () => setItemsModalOpen(false);
@@ -175,7 +177,7 @@ export function useItemsFilter(activePokedex: PokedexId) {
 
   return {
     itemsData: loadedItems ?? EMPTY_ITEMS,
-    itemsCombatUseful,
+    itemsCombatUseful: itemsCombatUseful ?? {},
     itemsModalOpen,
     openItemsModal,
     closeItemsModal,

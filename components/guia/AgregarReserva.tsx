@@ -3,17 +3,19 @@ import { Plus, X } from "lucide-react";
 import { Modal } from "../shared/Modal";
 import { EstadoVacio } from "../shared/EstadoVacio";
 import { claveEspecie } from "../shared/normalizar";
+import { useGuideGame } from "@/games/context";
 import { getZDisplayName } from "../team-builder/utils/spriteHelpers";
-import { usePokemonZSprites } from "./usePokemonZSprites";
+import { useGuideSprites } from "./useGuideSprites";
 import { Miniatura } from "./PlanVisual";
 
 export function AgregarReserva({cerrar, agregar}: {cerrar:()=>void; agregar:(nombre:string)=>void}) {
   const [texto, buscar] = useState("");
-  const {entries, getSpriteUrl, ready} = usePokemonZSprites();
+  const {entries, getSpriteUrl, ready} = useGuideSprites();
+  const isZ = useGuideGame().guide.profile === "z";
   const nombres = useMemo(()=>Array.from(new Set([
-    ...entries.map(getZDisplayName), "Zigzagoon Galar", "Linoone Galar", "Farfetch'd Galar",
-    "Porygon Regional", "Pikachu Regional", "Yamask Regional", "Reuniclus Regional"
-  ])).filter(Boolean),[entries]);
+    ...entries.map(p => isZ ? getZDisplayName(p) : p.name ?? ""), ...(isZ ? ["Zigzagoon Galar", "Linoone Galar", "Farfetch'd Galar",
+    "Porygon Regional", "Pikachu Regional", "Yamask Regional", "Reuniclus Regional"] : [])
+  ])).filter(Boolean),[entries,isZ]);
   const clave = claveEspecie(texto);
   const opciones = clave && ready ? nombres.filter(n=>claveEspecie(n).includes(clave)) : [];
   const exacta = opciones.find(n=>n.toLowerCase()===texto.trim().toLowerCase());

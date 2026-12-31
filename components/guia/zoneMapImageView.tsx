@@ -20,6 +20,7 @@
 // derecha (mismo criterio de "clamp" que ZoneMapView.tsx con sus
 // labels SVG).
 
+import { useGuideGame } from "@/games/context";
 import { useRef, useState } from "react";
 import Image from "next/image";
 import { motion, AnimatePresence, useMotionValue, useSpring } from "motion/react";
@@ -103,7 +104,8 @@ export function ZoneMapImageView({
   isVisited: (zoneId: string) => boolean;
   onSelect: (zoneIndex: number) => void;
 }) {
-  const markers = useMapMarkers(zones);
+  const {guide, label} = useGuideGame();
+  const markers = useMapMarkers(zones, guide);
   const containerRef = useRef<HTMLDivElement>(null);
 
   // Marcador bajo el cursor — maneja la tarjeta flotante premium.
@@ -172,9 +174,9 @@ export function ZoneMapImageView({
         className="relative mx-auto w-full max-w-4xl overflow-hidden rounded-xl border border-slate-700/50"
       >
         <Image
-          src="/mapa.png"
+          src={"/" + guide.map}
           unoptimized
-          alt="Mapa de Pokémon Z"
+          alt={"Mapa de " + label}
           width={480}
           height={320}
           className="block w-full h-auto select-none"

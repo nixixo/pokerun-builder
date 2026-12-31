@@ -1,0 +1,36 @@
+{
+  "pokemon-z": {
+    "zones": "pokemon_z_guia.json",
+    "evolutions": "evoluciones.json",
+    "battleMoves": "moves_z_completo.json",
+    "usefulItems": "items_combat_useful.json",
+    "map": "mapa.png",
+    "offline": true,
+    "profile": "z",
+    "spritePrefix": "https://assets.fakedex.es/fakedex/z/sprites/",
+    "customBattleMoves": true
+  },
+  "catalog-test": {
+    "zones": "catalog-test/zones.json",
+    "evolutions": "catalog-test/evolutions.json",
+    "battleMoves": "catalog-test/battle-moves.json",
+    "usefulItems": "catalog-test/useful.json",
+    "offline": true,
+    "effects": {
+      "abilities": {
+        "Bruma": "Levitación"
+      },
+      "items": {
+        "Brújula de Nimbo": "Restos"
+      }
+    },
+    "milestones": [
+      {
+        "zona": "Faro de Alba",
+        "entrenador": "Guardiana Alba",
+        "etiqueta": "Faro",
+        "cap": 12
+      }
+    ]
+  }
+}

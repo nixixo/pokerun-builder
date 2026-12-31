@@ -1,3 +1,5 @@
+import { useGuideGame } from "@/games/context";
+import { battleSlot } from "@/components/shared/combate/gameEffects";
 import { EstadoVacio } from "../shared/EstadoVacio";
 import { riesgoPorTipo, resolverDefensa } from "../shared/combate/defensa";
 import { habilidadActiva } from "../shared/equipamiento";
@@ -6,7 +8,7 @@ import { useActiveTeam } from "../team-builder/hooks/useTeamStorage";
 import { useBanquillo } from "./useBanquillo";
 import { clave, reservaDe } from "./banquillo";
 import { ataquesDe } from "./planEquipo";
-import type { Partida } from "./usePartidaZ";
+import type { Partida } from "./usePartidaGuia";
 import type { Zone, ZoneTrainer } from "./types";
 import type { RivalAnalysis } from "./battlePrep";
 import { useSpeciesData } from "./useSpeciesData";
@@ -21,7 +23,8 @@ export function PanelBanquillo({ zones, partida, rivales, rivalAnalysis, getSpri
   partida: Partida;
   getSpriteUrl?: (speciesName: string, spriteBase?: string) => string | null;
 }) {
-  const [team] = useActiveTeam("pokemon-z");
+  const { id: gameId, guide: {effects} } = useGuideGame();
+  const [team] = useActiveTeam(gameId);
   const banco = useBanquillo(partida, team);
   const { getSpeciesInfo } = useSpeciesData();
   const { inverso, attackTypes } = rivalAnalysis;
@@ -29,7 +32,8 @@ export function PanelBanquillo({ zones, partida, rivales, rivalAnalysis, getSpri
   const reservas = banco.fichas.filter(f => f.puesto === undefined).map(f => {
     const { nombre } = f;
     const ficha = fichas.get(nombre);
-    const slot = reservaDe(f, banco.reservas);
+    const raw = reservaDe(f, banco.reservas);
+    const slot = raw && battleSlot(raw, effects);
     const info = getSpeciesInfo(nombre, ficha);
     const tipos = slot?.types.some(Boolean) ? tiposDe(slot) : info?.types ?? [];
     const habilidad = slot ? habilidadActiva(slot) : info?.habilidad;

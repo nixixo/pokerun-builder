@@ -1,3 +1,5 @@
+import { useGuideGame } from "@/games/context";
+import { battleSlot, battleMember } from "@/components/shared/combate/gameEffects";
 import { Desplegable } from "./Interfaz";
 import { IconoTarjetaObjeto } from "./zona/iconoTarjetaObjeto";
 import { Package, CloudSun, Sprout, ArrowRightLeft, ChartNoAxesCombined, Swords, Shield, SlidersHorizontal, Zap } from "lucide-react";
@@ -9,7 +11,7 @@ import { useFichaCombate } from "../shared/useFichaCombate";
 import { useState } from "react";
 import { clave } from "../shared/normalizar";
 import { Miniatura } from "./PlanVisual";
-import { usePokemonZSprites } from "./usePokemonZSprites";
+import { useGuideSprites } from "./useGuideSprites";
 import { habilidadActiva, opcionesHabilidad } from "../shared/equipamiento";
 import { useActiveTeam } from "../team-builder/hooks/useTeamStorage";
 import type { Move } from "../team-builder/types";
@@ -22,7 +24,7 @@ import type { TrainerMon } from "./types";
 import { aperturaIndividual, apoyos, protege } from "./aperturas";
 import { SimuladorDoble } from "./SimuladorDoble";
 import { EquipoRecomendado } from "./EquipoRecomendado";
-import type { Partida } from "./usePartidaZ";
+import type { Partida } from "./usePartidaGuia";
 import { TypeBadge } from "./TipoCombate";
 import etapas from "./data/etapasZ.json";
 import { canon } from "@/components/shared/combate/efectos";
@@ -76,6 +78,38 @@ function AvisoEfecto({estado}:{estado:string}) {
   </button>;
 }
 
+function GrupoAtaques({nombre, lista, recibido=false}: {
+  nombre: string; lista: Cruce["ataques"]; recibido?: boolean;
+}) {
+  const titulo = recibido ? "Daño que podrías recibir" : "Daño que puedes hacer";
+  const Icono = recibido ? Shield : Swords;
+  return <div role="group" aria-label={titulo} className={`min-w-0 rounded-xl border p-2 ${recibido
+    ? "border-rose-400/30 bg-rose-950/30 text-rose-200"
+    : "border-emerald-400/30 bg-emerald-950/30 text-emerald-200"}`}>
+    <div className="mb-2 flex flex-wrap items-center gap-x-1.5 text-xs font-bold">
+      <Icono className="size-4"/>{recibido ? "Recibes" : "Infliges"}
+      <span className="ml-auto break-words font-medium">{nombre}</span>
+    </div>
+    {!lista.length && <EstadoVacio titulo={recibido ? "Sin ataques rivales de daño estimable" : "Sin ataque eficaz registrado"}/>}
+    <div className="grid grid-cols-2 gap-1.5">
+      {lista.map((a,i)=>{
+        const recomendado = !recibido && i===0 && a.efectividad>0;
+        return <p key={i} className={`flex min-w-0 flex-col rounded-lg border p-2 text-xs ${lista.length===1?"col-span-2":""} ${recomendado
+          ? "border-emerald-400/70 bg-emerald-900/50"
+          : recibido ? "border-rose-400/20 bg-rose-950/40" : "border-emerald-400/20 bg-slate-950/50"}`}>
+          <strong className="[overflow-wrap:anywhere] text-slate-50">{a.nombre}</strong>
+          <span className="my-1 flex flex-wrap items-center gap-1">
+            <TypeBadge type={a.tipo}/>
+            {recomendado && <span className="text-[11px] font-semibold text-emerald-200">★ Recomendado</span>}
+          </span>
+          <span className="mt-auto font-bold tabular-nums">{rango(a)}</span>
+          <BarraDanio min={a.min} max={a.max} recibido={recibido}/>
+        </p>;
+      })}
+    </div>
+  </div>;
+}
+
 function DetalleGolpe({golpe}: {golpe:Cruce["ataques"][number]}) {
   return <div className="mt-1 rounded-lg bg-slate-900/80 p-2 text-xs text-slate-300">
     <div className="flex flex-wrap items-center gap-1"><TypeBadge type={golpe.tipo}/><strong className="text-slate-100">{golpe.nombre}</strong><span className="ml-auto tabular-nums">{rango(golpe)}</span></div>
@@ -102,7 +136,7 @@ function peligro(c: Cruce) {
 }
 
 export function Simulador({ partida, rivales, inverso, dobleInicial, apoyo, nombreApoyo }: { dobleInicial:boolean; apoyo:TrainerMon[]; nombreApoyo?:string; partida:Partida; rivales: TrainerMon[]; inverso: boolean }) {
-  const {getSpriteUrl}=usePokemonZSprites();
+  const {getSpriteUrl}=useGuideSprites();
   const [doble,modo]=useState(dobleInicial && rivales.length>=2);
   const [vista, ver] = useState("Cruce");
   const [indice, cambiar] = useState(0);
@@ -113,7 +147,8 @@ export function Simulador({ partida, rivales, inverso, dobleInicial, apoyo, nomb
   const [clima, tiempo] = useState<Combatiente["clima"]>();
   const [elecciones, escoger] = useState<Record<number,string>>({});
   const ficha = useFichaCombate();
-  const [team] = useActiveTeam("pokemon-z");
+  const { id: gameId, label, guide: {effects, profile} } = useGuideGame();
+  const [team] = useActiveTeam(gameId);
   const { getSpeciesInfo, loaded } = useSpeciesData();
   const { findMove, loaded: movimientosListos } = useMoveTypes();
   const { getAbilityDescription } = useAbilityDescriptions();
@@ -137,7 +172,7 @@ export function Simulador({ partida, rivales, inverso, dobleInicial, apoyo, nomb
         otros.push(nombre);
         continue;
       }
-      ataques.push({ nombre, tipo, codigo:m?.internalName, infalible:m?.accuracy===0, potencia, especial: (m?.categoryEn ?? propio?.category)==="Special",
+      ataques.push({ nombre, tipo, codigo:m?.internalName, rasgos:profile === "z" ? undefined : m?.flags ?? "", infalible:m?.accuracy===0, potencia, especial: (m?.categoryEn ?? propio?.category)==="Special",
         precision: m?.accuracy || propio?.accuracy || 100 });
     }
     return { ataques, otros };
@@ -147,12 +182,12 @@ export function Simulador({ partida, rivales, inverso, dobleInicial, apoyo, nomb
     const info = getSpeciesInfo(r.especie,r);
     if (!info?.stats || !Number(r.nivel)) return null;
     const id=rivales.indexOf(r);
-    return {...condiciones["r"+id], clima, terreno, evoluciones:evoluciones(r.spriteBase || r.especie), nombre:r.especie, nivel:Number(r.nivel), stats:info.stats, tipos:info.types,
-      habilidad:elecciones[id] || r.habilidad || info.habilidad || "", objeto:r.objeto || "", ...clasificar(r.movimientos)};
+    return battleMember({...condiciones["r"+id], clima, terreno, evoluciones:evoluciones(r.spriteBase || r.especie), nombre:r.especie, nivel:Number(r.nivel), stats:info.stats, tipos:info.types,
+      habilidad:elecciones[id] || r.habilidad || info.habilidad || "", objeto:r.objeto || "", ...clasificar(r.movimientos)}, effects);
   }
   const rival = enemigo(actual);
   const faltan = { "Sin datos base": [] as string[], "Elige habilidad": [] as string[], "Falta un ataque con daño estimable": [] as string[] };
-  const aliados = team.map(ficha).flatMap((s,i) => {
+  const aliados = team.map(s => battleSlot(ficha(s), effects)).flatMap((s,i) => {
     if (!s.name) return [];
     const tipos = s.types.filter((t): t is PokeType=>ALL_TYPES.includes(t as PokeType));
     const stats = s.stats ?? getSpeciesInfo(s.name.replace(/ Z$/, ""))?.stats;
@@ -204,7 +239,7 @@ export function Simulador({ partida, rivales, inverso, dobleInicial, apoyo, nomb
     </> : <>
     <div className="space-y-2 rounded-2xl border border-sky-900 bg-slate-900/90 p-2">
       <div className="flex items-center gap-2 px-1 py-1 text-xs font-bold text-sky-200">
-        <Swords className="size-4"/>Equipo de Pokémon Z · Nv. {nivel}
+        <Swords className="size-4"/>Equipo de {label} · Nv. {nivel}
       </div>
       <MarcadorCombate
         activo={{seleccion:activo?.i ?? -1, cambiar:elegir,
@@ -212,6 +247,21 @@ export function Simulador({ partida, rivales, inverso, dobleInicial, apoyo, nomb
         rival={{seleccion:indice,cambiar:i=>{cambiar(i);iniciar(true);},
           opciones:rivales.map((r,i)=>({valor:i,nombre:r.especie,nivel:r.nivel,ps:condiciones["r"+i]?.ps,
             tipos:getSpeciesInfo(r.especie,r)?.types ?? [],sprite:getSpriteUrl(r.especie,r.spriteBase)}))}}/>
+      {actual.habilidad?.includes("/") && <label className="block rounded-xl bg-amber-950/25 p-2 text-xs font-semibold text-amber-200">Habilidad rival posible
+        <select className={select} value={elecciones[indice] ?? ""} onChange={e=>escoger({...elecciones,[indice]:e.target.value})}>
+          <option value="">Sin confirmar · sin bonificación</option>
+          {actual.habilidad.split("/").map(h=><option key={h} value={h.trim()}>{h.trim()}</option>)}
+        </select></label>}
+      {rival && (rival.otros.length>0 || (rival.habilidad && rival.habilidad!=="No especificada") || (rival.objeto && !["Ninguno","No especificado"].includes(rival.objeto))) && <div className="flex flex-wrap items-center gap-2 rounded-xl border border-rose-400/20 bg-rose-950/15 p-2 text-xs text-slate-300">
+        {rival.habilidad && rival.habilidad!=="No especificada" && <HoverDescription label={rival.habilidad} description={getAbilityDescription(rival.habilidad)}>
+          <span className="inline-flex items-center gap-1 rounded-lg border border-amber-400/30 bg-amber-950/40 px-2 py-1.5 font-semibold text-amber-200"><Zap aria-hidden="true" className="size-4 shrink-0"/>{rival.habilidad}</span>
+        </HoverDescription>}
+        {rival.objeto && !["Ninguno","No especificado"].includes(rival.objeto) && <HoverDescription objeto sprite={getItemSpriteUrl(rival.objeto)} label={rival.objeto}
+          description={profile === "z" && canon(rival.objeto)==="coraza asalto" ? "En v2.19 aumenta la Defensa Especial un 40 %, aunque la ficha indica Defensa." : getItemDescription(rival.objeto)}>
+          <span className="inline-flex items-center gap-1 rounded-lg border border-sky-400/30 bg-sky-950/40 px-2 py-1.5 font-semibold text-sky-200"><IconoTarjetaObjeto sprite={getItemSpriteUrl(rival.objeto)} fallback={<Package className="size-4"/>}/>{rival.objeto}{(rival.consumido || rival.seguro) && " (inactivo)"}</span>
+        </HoverDescription>}
+        {!!rival.otros.length && <p className="w-full rounded-lg bg-slate-950/40 px-2 py-1 text-slate-400">Sin estimar · {rival.otros.join(", ")}</p>}
+      </div>}
       {rival && activo && <div className="rounded-xl border border-slate-700 bg-slate-950/50 px-2">
       <Checkbox className="w-full py-2 text-xs" checked={entrada} onChange={iniciar}>Primer turno tras entrar</Checkbox>
       <details className="border-t border-slate-700 open:pb-2">
@@ -234,22 +284,7 @@ export function Simulador({ partida, rivales, inverso, dobleInicial, apoyo, nomb
         </div>
         <button type="button" className="mt-2 min-h-11 w-full rounded-xl bg-sky-950 text-xs text-sky-200" onClick={()=>{ajustar({}); campo(undefined); tiempo(undefined); iniciar(true); escoger({});}}>Restablecer condiciones</button>
       </details></div>}
-      {actual.habilidad?.includes("/") && <label>Habilidad rival posible
-        <select className={select} value={elecciones[indice] ?? ""} onChange={e=>escoger({...elecciones,[indice]:e.target.value})}>
-          <option value="">Sin confirmar · sin bonificación</option>
-          {actual.habilidad.split("/").map(h=><option key={h} value={h.trim()}>{h.trim()}</option>)}
-        </select></label>}
-      {rival && (rival.otros.length>0 || (rival.habilidad && rival.habilidad!=="No especificada") || (rival.objeto && !["Ninguno","No especificado"].includes(rival.objeto))) && <div className="flex flex-wrap items-center gap-2 rounded-xl border border-slate-700 bg-slate-950/60 p-2 text-xs text-slate-300">
-        <strong className="w-full text-rose-200">{rival.nombre}</strong>
-        {rival.habilidad && rival.habilidad!=="No especificada" && <HoverDescription label={rival.habilidad} description={getAbilityDescription(rival.habilidad)}>
-          <span className="rounded-lg border border-amber-400/30 bg-amber-950/40 px-2 py-1.5 font-semibold text-amber-200">{rival.habilidad}</span>
-        </HoverDescription>}
-        {rival.objeto && !["Ninguno","No especificado"].includes(rival.objeto) && <HoverDescription objeto sprite={getItemSpriteUrl(rival.objeto)} label={rival.objeto}
-          description={canon(rival.objeto)==="coraza asalto" ? "En v2.19 aumenta la Defensa Especial un 40 %, aunque la ficha indica Defensa." : getItemDescription(rival.objeto)}>
-          <span className="rounded-lg border border-sky-400/30 bg-sky-950/40 px-2 py-1.5 font-semibold text-sky-200">{rival.objeto}{(rival.consumido || rival.seguro) && " (inactivo)"}</span>
-        </HoverDescription>}
-        {!!rival.otros.length && <p className="w-full rounded-lg bg-amber-950/30 p-2 text-amber-200">Sin estimar · {rival.otros.join(", ")}</p>}
-      </div>}
+
     </div>
     {!rival && <EstadoVacio titulo="Faltan estadísticas del rival"/>}
     {!aliados.length && <EstadoVacio titulo="Equipo vacío" detalle="Añade un Pokémon con movimientos en Mi equipo para simular el combate."/>}
@@ -262,18 +297,17 @@ export function Simulador({ partida, rivales, inverso, dobleInicial, apoyo, nomb
         {vistas.map(nombre=><button key={nombre} aria-pressed={abierta===nombre} onClick={()=>ver(nombre)}
           className="min-h-11 min-w-0 flex-1 rounded-lg text-xs font-bold text-slate-300 aria-pressed:bg-sky-700 aria-pressed:text-white">{nombre}</button>)}
       </div>
-      <section hidden={abierta!=="Cruce"} className={caja}>
+      <section hidden={abierta!=="Cruce"} className={caja+" @container"}>
         <h3 className="flex items-center gap-2 font-bold"><Swords className="size-4 text-sky-300"/>Primer cruce</h3>
         <p className="mt-2 rounded-lg bg-sky-950 p-2 text-xs text-sky-200"><Zap className="mr-1 inline size-4"/>{frente.velocidadRelativa>0 ? "Tienes ventaja de Velocidad" : frente.velocidadRelativa<0 ? "El rival es más rápido" : "Empate de Velocidad"} · sin prioridad</p>
-        <div className="my-2 rounded-xl border border-emerald-500/30 bg-emerald-950/30 p-3">
-          <div className="text-xs font-semibold text-emerald-300"><Swords className="mr-1 inline size-4"/>Ataque recomendado</div>
-          <div className="mt-1 flex flex-wrap items-center gap-2"><strong>{resumen(frente)}</strong>{!!frente.ataques[0]?.efectividad && <TypeBadge type={frente.ataques[0].tipo}/>}</div>
-          {frente.ataques[0] && <BarraDanio min={frente.ataques[0].min} max={frente.ataques[0].max}/>}
+        <div className="my-2 grid gap-2 @[42rem]:grid-cols-2">
+          <GrupoAtaques nombre={activo.nombre} lista={frente.ataques}/>
+          <GrupoAtaques nombre={rival.nombre} lista={frente.peligros} recibido/>
         </div>
         <details className="my-2 rounded-xl bg-slate-950/50 px-2"><Desplegable>Comparar ataques y ver efectos</Desplegable>
           {[{mon:activo,lista:frente.ataques},{mon:rival,lista:frente.peligros}].map(({mon,lista},i)=>
             <div key={i} className="mb-3">
-              <p className="font-semibold text-emerald-200">Ataca {mon.nombre}</p>
+              <p className={i ? "font-semibold text-rose-200" : "font-semibold text-emerald-200"}>Ataca {mon.nombre}</p>
               {lista.map((g,j)=><DetalleGolpe key={j} golpe={g}/>)}
             </div>)}
           {[...new Set([...aviso(activo),...aviso(rival)])].map(texto=><p key={texto} className="pb-2 text-xs text-slate-400">Sin simular · {texto}</p>)}
@@ -283,12 +317,6 @@ export function Simulador({ partida, rivales, inverso, dobleInicial, apoyo, nomb
           {tactica.motivo}
         </div>}
         {proteger && <p className="my-2 rounded-lg bg-emerald-950 p-2 text-emerald-200">Para agotar Acometida, abre con {proteger.nombre} y usa {apoyos(proteger).find(o=>protege(o.clave))?.nombre}. Después desmarca el primer turno para comparar.</p>}
-        <p className="mt-3 font-semibold text-rose-200"><Shield className="mr-1 inline size-4"/>Daño que podrías recibir</p>
-        {!frente.peligros.length && <EstadoVacio titulo="Sin ataques rivales de daño estimable"/>}
-        {frente.peligros.map((a,i)=><p key={i} className="my-1.5 rounded-lg bg-slate-950/60 p-2">
-          <span className="flex flex-wrap items-center gap-1"><strong>{a.nombre}</strong><TypeBadge type={a.tipo}/></span> <span className={a.max>=75?"text-rose-300":a.max>=40?"text-amber-200":"text-emerald-300"}>{rango(a)}</span>
-          <BarraDanio min={a.min} max={a.max} recibido/>
-        </p>)}
         {probable && cambios.length>0 && <div className="mt-3 rounded-xl border border-sky-900 bg-sky-950/40 p-2">
           <div className="flex flex-wrap items-center gap-2 text-xs"><Shield className="size-4 text-sky-300"/>Si esperas
             <TypeBadge type={probable.tipo}/><strong className="text-sm text-white">{probable.nombre}</strong>

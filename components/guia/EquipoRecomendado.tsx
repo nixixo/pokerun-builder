@@ -1,3 +1,5 @@
+import { useGuideGame } from "@/games/context";
+import { battleSlot } from "@/components/shared/combate/gameEffects";
 import { EstadoVacio } from "../shared/EstadoVacio";
 import { useState } from "react";
 import { ChevronDown, Users } from "lucide-react";
@@ -18,11 +20,11 @@ import { Miniatura } from "./PlanVisual";
 
 import { useBanquillo } from "./useBanquillo";
 import { useMoveTypes } from "./useMoveTypes";
-import type { Partida } from "./usePartidaZ";
-import { usePokemonZSprites } from "./usePokemonZSprites";
+import type { Partida } from "./usePartidaGuia";
+import { useGuideSprites } from "./useGuideSprites";
 import { useSpeciesData } from "./useSpeciesData";
 
-const useLearnsets = getGameCatalog("pokemon-z")!.useLearnsets;
+
 type Props = Pick<Combatiente,"clima"|"terreno"> & {
   partida: Partida; rivales: Combatiente[]; inverso: boolean; entrada:boolean; nivel:number;
   condiciones:Record<string,Pick<Combatiente,"ps"|"estado"|"consumido"|"impactos"|"seguro"|"bajas">>;
@@ -45,12 +47,14 @@ export function EquipoRecomendado(props: Props) {
 function Propuesta({ partida, rivales, inverso, nivel, entrada, condiciones, clima, terreno, evoluciones, clasificar }: Props) {
   const ficha = useFichaCombate();
   const {checked} = useCollectibleProgress("mts");
+  const { id: gameId, guide: {effects} } = useGuideGame();
+  const useLearnsets = getGameCatalog(gameId)!.useLearnsets;
   const {datos,cargando,error} = useLearnsets();
-  const [team] = useActiveTeam("pokemon-z");
+  const [team] = useActiveTeam(gameId);
   const {fichas,reservas} = useBanquillo(partida,team);
   const {getSpeciesInfo,loaded} = useSpeciesData();
   const {findMove,porCodigo,loaded:listo} = useMoveTypes();
-  const {idEspecie} = usePokemonZSprites();
+  const {idEspecie} = useGuideSprites();
   if (!loaded || !listo || cargando) return <p>Cargando datos del combate…</p>;
   const mts = new Map<string,string>();
   for(const zona of partida.zones) for(const mt of zona.mts) {
@@ -70,7 +74,7 @@ function Propuesta({ partida, rivales, inverso, nivel, entrada, condiciones, cli
       ...EMPTY_SLOT(), name:f.nombre, types:info?.types ?? [], stats:info?.stats,
       abilities:info?.habilidad ? [info.habilidad] : [],
     };
-    const slot = ficha({...base,types:tipos(base).length?base.types:info?.types ?? [],stats:base.stats ?? info?.stats});
+    const slot = battleSlot(ficha({...base,types:tipos(base).length?base.types:info?.types ?? [],stats:base.stats ?? info?.stats}), effects);
     if (!tipos(slot).length || !slot.stats) {omitidos.push(f.nombre);return [];}
     const id = / Galar$/i.test(f.nombre) ? undefined : idEspecie(f.nombre);
     const registro = id && datos?.[id];
@@ -96,7 +100,7 @@ function EquipoAjustable({candidatos,rivales,inicial,nivel,cantidadMT,omitidos,e
   candidatos:Candidato[]; rivales:Combatiente[]; inicial:number[]; nivel:number;
   cantidadMT:number; omitidos:string[]; error:boolean;
 }){
-  const {getSpriteUrl}=usePokemonZSprites();
+  const {getSpriteUrl}=useGuideSprites();
   const [cambios,guardar]=useState<Refuerzo[]>([]);
   const elegidos=cambios.at(-1)?.equipo ?? inicial;
   const titulares=candidatos.filter(c=>c.f.puesto!==undefined).length;

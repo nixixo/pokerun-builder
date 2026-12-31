@@ -11,7 +11,7 @@ import { computeDefensiveProfile } from "../utils/defensiveCalculations";
 // vistazo de qué depende cada cálculo, y deja de estar mezclado con el estado
 // de la interfaz.
 
-import { defensa, tipoMovimientoZ } from "@/components/shared/combate/equipo";
+import { defensa, tipoMovimientoEquipo } from "@/components/shared/combate/equipo";
 import type { PokeType } from "@/components/shared/combate/typeChart";
 import { useMemo } from "react";
 import type { Slot } from "../types";
@@ -27,13 +27,13 @@ export function useTeamAnalysis(
   typeRelations: Record<string, DamageRelations>,
   /** Los 18 tipos jugables, en el orden de la API. */
   allTypes: string[],
-  pokemonZ = false,
+  equipmentEnabled = false,
 ) {
   // Analysis: weaknesses & strengths
   const analysis = useMemo(() => {
     const datos = team.map(poke => {
       if (!poke.types.some(Boolean)) return null;
-      return pokemonZ ? (t: string) => defensa(poke, t as PokeType)
+      return equipmentEnabled ? (t: string) => defensa(poke, t as PokeType)
         : porTipos(poke.types, typeRelations);
     });
     const { perfil, respuestas, weakMemberIdx, resistMemberIdx } = perfilDefensivo(
@@ -44,11 +44,11 @@ export function useTeamAnalysis(
         .filter(([, p]) => p[campo] > 0).map(([tipo, p]) => [tipo, p[campo]]));
     }
     return {
-      perfil, respuestas, pokemonZ,
+      perfil, respuestas, equipmentEnabled,
       weaknesses: contar("weak"), strengths: contar("resist"), immunes: contar("immune"),
       weakMemberIdx, resistMemberIdx,
     };
-  }, [team, typeRelations, pokemonZ]);
+  }, [team, typeRelations, equipmentEnabled]);
 
   // ─── Tipos recomendados para agregar (sección "Tipos") ────────────────────
   // Sugiere qué tipo(s) le convendría tener al PRÓXIMO Pokémon del equipo,
@@ -137,7 +137,7 @@ export function useTeamAnalysis(
         if (!m.name || m.category === "Status") return;
         // For Hidden Power, use the chosen hiddenPowerType; otherwise use m.type
         const isHP = /hidden.?power|poder.?oculto/i.test(m.name);
-        const effectiveType = pokemonZ ? tipoMovimientoZ(slot, m) : isHP ? m.hiddenPowerType : m.type;
+        const effectiveType = equipmentEnabled ? tipoMovimientoEquipo(slot, m) : isHP ? m.hiddenPowerType : m.type;
         if (!effectiveType) return;
         const rel = typeRelations[effectiveType];
         if (!rel) return;
@@ -150,7 +150,7 @@ export function useTeamAnalysis(
     const supCount = Object.values(canHitSupereffective).filter((v) => v > 0).length;
     const redCount = Object.values(canHitReduced).filter((v) => v > 0).length;
     return { supCount, redCount, canHitSupereffective, canHitReduced };
-  }, [team, typeRelations, pokemonZ]);
+  }, [team, typeRelations, equipmentEnabled]);
 
   // ─── Sistema de "aporte al equipo" (quién conviene reemplazar) ───────────
   // Para cada miembro del equipo calcula qué tanto aporta de verdad, en vez
@@ -314,7 +314,7 @@ export function useTeamAnalysis(
       slot.moves.forEach((m) => {
         if (!m.name || m.category === "Status") return;
         const isHP = /hidden.?power|poder.?oculto/i.test(m.name);
-        const effectiveType = pokemonZ ? tipoMovimientoZ(slot, m) : isHP ? m.hiddenPowerType : m.type;
+        const effectiveType = equipmentEnabled ? tipoMovimientoEquipo(slot, m) : isHP ? m.hiddenPowerType : m.type;
         if (!effectiveType) return;
         countByType[effectiveType] = (countByType[effectiveType] ?? 0) + 1;
         const names = (byType[effectiveType] ??= []);
@@ -326,7 +326,7 @@ export function useTeamAnalysis(
       .filter(([, count]) => count >= 3)
       .sort((a, b) => b[1] - a[1])
       .map(([atkType, count]) => ({ atkType, count, pokemonNames: byType[atkType] }));
-  }, [team, pokemonZ]);
+  }, [team, equipmentEnabled]);
 
   // Debilidades compartidas del equipo (fusiona lo que antes estaban eran dos
   // cosas separadas: el resumen "debilidad más compartida" acá en Tipos, y la

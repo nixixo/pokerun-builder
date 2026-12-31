@@ -51,3 +51,6 @@ next-env.d.ts
 # Resultados de pruebas de navegador
 /playwright-report/
 /test-results/
+
+/public/offline-*-offline.json
+/public/offline-*-sw.js

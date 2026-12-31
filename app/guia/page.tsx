@@ -1,5 +1,5 @@
-import Guia from "@/components/guia/Guia";
+import GuideRoot from "@/components/guia/GuideRoot";
 
 export default function Page() {
-  return <Guia />;
+  return <GuideRoot id="pokemon-z" />;
 }

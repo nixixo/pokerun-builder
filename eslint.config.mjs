@@ -24,6 +24,7 @@ const eslintConfig = defineConfig([
     "test-results/**",
     "playwright-report/**",
     "public/guia-sw.js",
+    "public/offline-*-sw.js",
   ]),
   {
     rules: {

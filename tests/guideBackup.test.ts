@@ -78,3 +78,28 @@ test("partida Z completa, plantilla y guía antigua conservan su alcance", () =>
   restaurarPartida(leerPartida(JSON.stringify(Array(36).fill(slot))),otro);
   equal(Object.keys(JSON.parse(otro.datos.get("guia:reservas:v1")!)).length,30);
 });
+
+test("el tercer juego no restaura ni modifica partidas de Z o Global", () => {
+  const id = "catalog-test";
+  const equipo = Array(6).fill({ name:"Nimbo", types:["water"], isFake:false, moves:Array(4).fill({name:"Eco",category:"Special"}) });
+  const db = memoria({"guia:capturas:v1":'["Banette"]', "pokerun-builder-team-standard":"global",
+    "pokerun-builder-team-pokemon-z":"z"});
+  const partida = exportarProgreso(db, id);
+  deepEqual(partida.progreso.capturas, []);
+  partida.progreso.capturas = ["Nimbo"];
+  restaurarPartida({guia:partida, equipo}, db, id);
+  const copia = exportarPartida(db, id);
+  equal(copia.juego, id);
+  equal(copia.version, 2);
+  deepEqual(copia.progreso.capturas, ["Nimbo"]);
+  equal(db.datos.get("guia:capturas:v1"), '["Banette"]');
+  equal(db.datos.get("pokerun-builder-team-standard"), "global");
+  equal(db.datos.get("pokerun-builder-team-pokemon-z"), "z");
+  const antes = new Map(db.datos);
+  throws(() => leerPartida(JSON.stringify(copia)));
+  throws(() => restaurarPartida({guia:partida},db));
+  const archivo = JSON.stringify({formato:"pokerun-equipo",version:1,juego:id,equipo});
+  throws(() => leerPartida(archivo, "standard"));
+  equal(leerPartida(archivo, id).equipo?.[0].name, "Nimbo");
+  deepEqual(db.datos, antes);
+});

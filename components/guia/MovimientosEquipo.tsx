@@ -1,3 +1,4 @@
+import { useGameId } from "@/games/context";
 import { Desplegable } from "./Interfaz";
 import { TYPE_COLORS } from "./typeColors";
 import { useState } from "react";
@@ -40,7 +41,8 @@ function TarjetaMovimiento({m, editar, detalle=false}:{m:Move; editar?:boolean; 
   </span>;
 }
 
-export function MovimientosZ({slot, cambiar}:{slot:Slot; cambiar?:(moves:Move[])=>void}){
+export function MovimientosEquipo({slot, cambiar}:{slot:Slot; cambiar?:(moves:Move[])=>void}){
+  const gameId = useGameId();
   const [lista, cargar]=useState<MoveZ[]>();
   const [indice, elegir]=useState(-1);
   const [texto,buscar]=useState("");
@@ -48,7 +50,7 @@ export function MovimientosZ({slot, cambiar}:{slot:Slot; cambiar?:(moves:Move[])
   async function catalogo(){
     if(lista) return;
     avisar(false);
-    try { cargar(await getGameCatalog("pokemon-z")!.moves()); } catch { avisar(true); }
+    try { cargar(await getGameCatalog(gameId)!.moves()); } catch { avisar(true); }
   }
   function aplicar(m:Move){
     cambiar?.(slot.moves.map((anterior,i)=>i===indice?m:anterior));

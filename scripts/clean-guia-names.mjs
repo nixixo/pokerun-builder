@@ -12,7 +12,7 @@
 //   "Solosis Z (Psíquico Veneno), nivel 25. Bomba Ácida, Luz Decadente (Hada)"
 //
 // Eso rompe dos cosas: el nombre se muestra crudo en la tarjeta de zona, y
-// usePokemonZSprites no encuentra la especie en la Pokédex Z, así que no hay
+// useGuideSprites no encuentra la especie en la Pokédex Z, así que no hay
 // sprite (sin request de red, por eso tampoco hay 404 que seguir).
 //
 // Este script parte cada nombre en sus campos propios y, para las variantes
@@ -159,7 +159,7 @@ async function leerCrudo() {
 
 // --- índice de la Pokédex Z -------------------------------------------------
 
-/** Misma normalización que components/guia/usePokemonZSprites.ts. */
+/** Misma normalización que components/guia/useGuideSprites.ts. */
 function normalize(name) {
   return name
     .toLowerCase()

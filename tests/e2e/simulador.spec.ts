@@ -59,6 +59,11 @@ for (const width of [360,1280]) {
     await opciones.first().click();
     await expect(panel).toContainText("Acometida");
     await expect(panel.locator("h4")).toHaveCount(3);
+    for (const name of ["Daño que puedes hacer","Daño que podrías recibir"]) {
+      const grupo = panel.getByRole("group",{name});
+      await expect(grupo).toBeVisible();
+      expect(await grupo.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBe(true);
+    }
     const golpe=panel.locator("p").filter({hasText:/^Terratemblor/}).first();
     await expect(golpe).toContainText("×4");
     const anterior=await golpe.textContent();

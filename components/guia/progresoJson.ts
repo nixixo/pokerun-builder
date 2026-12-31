@@ -1,3 +1,4 @@
+import { guideKey } from "@/games/storage";
 import { MAX_COPIA_BYTES } from "../shared/archivosPartida";
 import { isValidSlot } from "../team-builder/utils/validation";
 import { almacenLocal } from "../shared/almacenLocal";
@@ -31,16 +32,16 @@ const campos: Record<string, Campo> = {
   modo: { key: "guia:lastModo", defecto: "historia", validar: opcion("historia", "zonas") },
 };
 
-export type CopiaProgreso = { formato: "pokerun-guia"; version: 1; juego: "pokemon-z"; fecha: string; progreso: Record<string, unknown> };
+export type CopiaProgreso = { formato: "pokerun-guia"; version: 1; juego: string; fecha: string; progreso: Record<string, unknown> };
 type Almacen = Pick<typeof almacenLocal, "leer" | "escribir">;
 
 
-export function exportarProgreso(almacen: Almacen = almacenLocal): CopiaProgreso {
+export function exportarProgreso(almacen: Almacen = almacenLocal, id = "pokemon-z"): CopiaProgreso {
   const progreso = Object.fromEntries(Object.entries(campos).map(([name, campo]) => {
-    const raw = almacen.leer(campo.key, campo.anterior);
+    const raw = almacen.leer(guideKey(id, campo.key), campo.anterior && guideKey(id, campo.anterior));
     let value = campo.defecto;
     if (raw !== null) {
-      if (campo.migrar) value = campo.migrar(raw);
+      if (id === "pokemon-z" && campo.migrar) value = campo.migrar(raw);
       else if (typeof campo.defecto === "boolean") value = raw === "1";
       else if (typeof campo.defecto === "string") value = raw;
       else { try { value = JSON.parse(raw); } catch { throw new Error(`No se pudo leer ${name}.`); } }
@@ -48,15 +49,15 @@ export function exportarProgreso(almacen: Almacen = almacenLocal): CopiaProgreso
     if (!campo.validar(value)) throw new Error(`El progreso de ${name} no es válido.`);
     return [name, value];
   }));
-  return { formato: "pokerun-guia", version: 1, juego: "pokemon-z", fecha: new Date().toISOString(), progreso };
+  return { formato: "pokerun-guia", version: 1, juego: id, fecha: new Date().toISOString(), progreso };
 }
 
-export function leerCopiaProgreso(texto: string): CopiaProgreso {
+export function leerCopiaProgreso(texto: string, id = "pokemon-z"): CopiaProgreso {
   if (new TextEncoder().encode(texto).length > MAX_COPIA_BYTES) throw new Error("El archivo supera los 2 MB.");
   let copia: unknown;
   try { copia = JSON.parse(texto); } catch { throw new Error("El archivo no contiene un JSON válido."); }
-  if (!registro(copia) || copia.formato !== "pokerun-guia" || copia.version !== 1 || copia.juego !== "pokemon-z" || typeof copia.fecha !== "string" || !Number.isFinite(Date.parse(copia.fecha)) || !registro(copia.progreso)) {
-    throw new Error("No es una copia compatible del progreso de la Guía de Pokémon Z.");
+  if (!registro(copia) || copia.formato !== "pokerun-guia" || copia.version !== 1 || copia.juego !== id || typeof copia.fecha !== "string" || !Number.isFinite(Date.parse(copia.fecha)) || !registro(copia.progreso)) {
+    throw new Error("No es una copia compatible del progreso de este juego.");
   }
   const progreso = copia.progreso;
   if (!Object.hasOwn(progreso,"reservas")) progreso.reservas={};
@@ -70,11 +71,11 @@ export function leerCopiaProgreso(texto: string): CopiaProgreso {
   return copia as CopiaProgreso;
 }
 
-export function importarProgreso(copia: CopiaProgreso, almacen: Almacen = almacenLocal) {
+export function importarProgreso(copia: CopiaProgreso, almacen: Almacen = almacenLocal, id = "pokemon-z") {
   // Validación completa antes de la primera escritura, también para otros consumidores.
-  const validada = leerCopiaProgreso(JSON.stringify(copia));
+  const validada = leerCopiaProgreso(JSON.stringify(copia), id);
   for (const [name, campo] of Object.entries(campos)) {
     const value = validada.progreso[name];
-    almacen.escribir(campo.key, typeof value === "boolean" ? (value ? "1" : "0") : typeof value === "string" ? value : JSON.stringify(value));
+    almacen.escribir(guideKey(id, campo.key), typeof value === "boolean" ? (value ? "1" : "0") : typeof value === "string" ? value : JSON.stringify(value));
   }
 }

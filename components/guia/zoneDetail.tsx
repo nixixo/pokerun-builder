@@ -41,10 +41,11 @@ import { typeEsChipStyle } from "./typeColors";
 import { useSpeciesData } from "./useSpeciesData";
 import { useEvolutions } from "./useEvolutions";
 import { lineaPorNivel } from "./battlePrep";
-import { etiquetaMax, textoMax, tramoDeZona } from "./levelCaps";
+import { etiquetaMax, textoMax, hitosGuia, tramoDeZona } from "./levelCaps";
 import { findNextImportantBattle } from "./nextImportantBattle";
 import { nombreZona, sinSufijoOpcional } from "./formato";
 import { construirDisponibilidad, requisitosPendientes } from "./requisitos";
+import { useGuideGame } from "@/games/context";
 import { StarterPicker } from "./starterPicker";
 import { MonCard } from "./monCard";
 import { equipoSegunInicial, STARTER_TIPO, tieneRanuraCondicional, useStarterChoice } from "./useStarterChoice";
@@ -172,6 +173,8 @@ export function ZoneDetail({
     : [];
   const regalo = zone.regalo_pokemon;
   const visited = isVisited?.(zone.id) ?? false;
+  const { guide } = useGuideGame();
+  const isZ = guide.profile === "z";
   const { inicial } = useStarterChoice();
   // Los getters de objetos los piden ahora SeccionObjetos y MonCard por su
   // cuenta; aquí solo queda lo que usa el resto del detalle de zona.
@@ -180,12 +183,12 @@ export function ZoneDetail({
 
   // Nivel MÁXIMO del tramo en el que cae esta zona: es lo que decide hasta
   // dónde evoluciona lo que atrapes aquí antes del próximo jefe.
-  const tramo = useMemo(() => tramoDeZona(zones, zoneIndex), [zones, zoneIndex]);
+  const tramo = useMemo(() => tramoDeZona(zones, zoneIndex, hitosGuia(guide)), [zones, zoneIndex, guide]);
 
   // En un lugar fusionado cada cosa se mide con el tramo de SU visita: en la
   // Ruta 8 Parte 3 llevas veinte niveles más de tope que en la primera, y con
   // ellos evoluciona lo que antes no llegaba.
-  const tramoDe = (zonaOrigen: number) => (zonaOrigen === zoneIndex ? tramo : tramoDeZona(zones, zonaOrigen));
+  const tramoDe = (zonaOrigen: number) => (zonaOrigen === zoneIndex ? tramo : tramoDeZona(zones, zonaOrigen, hitosGuia(guide)));
 
   // Las variantes del romhack quedan fuera: se resuelven por `spriteBase` o
   // traen sus propios `tipos`, y su línea evolutiva no tiene por qué ser la de
@@ -580,7 +583,7 @@ export function ZoneDetail({
       {inicialesRival.length > 0 && (
         <div className="mb-6">
           <SectionHead icon={<Sparkles className="h-3.5 w-3.5" />} color="text-sky-300" title="Inicial del rival" count={inicialesRival.length} />
-          <StarterPicker getSpriteUrl={getSpriteUrl} />
+          {isZ && <StarterPicker getSpriteUrl={getSpriteUrl} />}
           <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,16rem),1fr))] gap-2.5">
             {inicialesRival.map((i) => (
               <div key={i.siTuInicial} className={tarjetaGuia}>
@@ -706,7 +709,7 @@ export function ZoneDetail({
                 </div>
                 {/* Solo en combates de rival: el resto de entrenadores no
                     tienen la ranura que depende del inicial. */}
-                {tieneRanuraCondicional(t.equipo) && <StarterPicker getSpriteUrl={getSpriteUrl} />}
+                {tieneRanuraCondicional(t.equipo) && isZ && <StarterPicker getSpriteUrl={getSpriteUrl} />}
                 <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,16rem),1fr))] gap-2.5">
                   {equipoSegunInicial(t.equipo, inicial).map((m, j) => (
                     <MonCard key={`${m.especie}-${j}`} mon={m} getSpriteUrl={getSpriteUrl} variante="zona" />

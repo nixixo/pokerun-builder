@@ -1,3 +1,5 @@
+import { useGameId } from "@/games/context";
+import { getGame } from "@/components/team-builder/data/gameRegistry";
 import { botonGuia as boton, herramienta } from "./Interfaz";
 import { useRef, useState } from "react";
 import { Download, Upload, Save, X } from "lucide-react";
@@ -10,6 +12,7 @@ import { useStarterChoice, type Starter } from "./useStarterChoice";
 
 
 export function ProgresoTransfer() {
+  const id = useGameId();
   const [abierto, setAbierto] = useState(false);
   const [copia, setCopia] = useState<Importacion | null>(null);
   const [mensaje, setMensaje] = useState("");
@@ -21,8 +24,8 @@ export function ProgresoTransfer() {
   function descargar() {
     setError("");
     try {
-      const copia = exportarPartida();
-      descargarJson(JSON.stringify(copia), "pokerun-z-" + copia.fecha.slice(0,10) + ".json");
+      const copia = exportarPartida(undefined, id);
+      descargarJson(JSON.stringify(copia), (id === "pokemon-z" ? "pokerun-z-" : "pokerun-" + id + "-") + copia.fecha.slice(0,10) + ".json");
       setMensaje("Copia de progreso exportada.");
     } catch (e) { setError(e instanceof Error ? e.message : "No se pudo exportar el progreso."); }
   }
@@ -32,14 +35,14 @@ export function ProgresoTransfer() {
     setLeyendo(true);
     try {
       if (file.size > MAX_COPIA_BYTES) throw new Error("El archivo supera los 2 MB.");
-      setCopia(leerPartida(await file.text()));
+      setCopia(leerPartida(await file.text(), id));
     } catch (e) { setError(e instanceof Error ? e.message : "No se pudo leer el archivo."); }
     finally { setLeyendo(false); }
   }
   function restaurar() {
     if (!copia) return;
     try {
-      restaurarPartida(copia);
+      restaurarPartida(copia, undefined, id);
       if (copia.guia) setInicial((copia.guia.progreso.inicial || null) as Starter | null);
       setCopia(null);
       setMensaje(almacenLocal.hayPendientes() ? "Progreso restaurado en esta sesión. El navegador aún no pudo guardarlo; conserva tu copia JSON." : "Progreso importado y guardado en este navegador.");
@@ -50,7 +53,7 @@ export function ProgresoTransfer() {
     {abierto && <Modal label="Guardar o restaurar progreso" onClose={cerrar} className="flex items-center justify-center bg-slate-950/80 p-2 backdrop-blur-sm sm:p-4">
       <div className="max-h-full w-full max-w-lg overflow-y-auto rounded-2xl border border-slate-700 bg-slate-950 p-3 shadow-xl sm:p-5">
         <div className="flex items-start justify-between gap-3"><h2 className="text-lg font-bold text-slate-100">Progreso de la Guía</h2><button type="button" className={boton} onClick={cerrar} aria-label="Cerrar"><X className="size-4" /></button></div>
-        <p className="mt-3 text-sm leading-relaxed text-slate-300">Guarda tu partida de Pokémon Z con el equipo, el banquillo y el progreso de la guía.</p>
+        <p className="mt-3 text-sm leading-relaxed text-slate-300">Guarda tu partida de {getGame(id).label} con el equipo, el banquillo y el progreso de la guía.</p>
         <div className="mt-5 flex flex-wrap gap-2">
           <button type="button" className={boton} onClick={descargar}><Download className="size-4" />Exportar JSON</button>
           <button type="button" className={boton} disabled={leyendo} onClick={() => input.current?.click()}><Upload className="size-4" />{leyendo ? "Leyendo…" : "Importar JSON"}</button>

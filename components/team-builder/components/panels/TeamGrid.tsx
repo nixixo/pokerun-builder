@@ -1,3 +1,4 @@
+import { capabilities } from "@/components/team-builder/data/gameRegistry";
 import { SectionHelp } from "../SectionHelp";
 import { EquipoCombate } from "@/components/shared/EquipoCombate";
 import { Checkbox, Switch } from "@/components/shared/booleanControls";
@@ -718,8 +719,8 @@ export function TeamGrid(props: TeamGridProps) {
                     ) : null}
                   </div>
                 </div>
-                {activePokedex === "pokemon-z" && slot.name && !slot.isFake && (
-                  <EquipoCombate key={slot.name} slot={slot} index={idx} lang={lang} update={patch => updateSlot(idx, patch)} />
+                {capabilities(activePokedex).party && slot.name && !slot.isFake && (
+                  <EquipoCombate key={activePokedex + ":" + slot.name} slot={slot} index={idx} lang={lang} update={patch => updateSlot(idx, patch)} />
                 )}
                 {!slot.isFake && (
                   <AnchoredDropdown
@@ -1133,7 +1134,7 @@ const enSlug =
           onToggleType={toggleMoveFilterType}
           onlyZOriginals={moveFilterOnlyZ}
           onToggleOnlyZOriginals={toggleMoveFilterOnlyZ}
-          showOnlyZFilter={activePokedex === "pokemon-z"}
+          showOnlyZFilter={capabilities(activePokedex).originals}
           onClearFilters={clearMoveFilters}
           sortPower={moveFilterSortPower[moveFilterTarget.slotIdx] ?? null}
           onSortPowerChange={(v) => {

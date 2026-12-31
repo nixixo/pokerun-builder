@@ -3,13 +3,13 @@
 // Un JSON estático de /public, pedido una vez y compartido por todos.
 //
 // Este patrón estaba copiado a mano en nueve sitios (useZonesData, useMoveTypes,
-// useSpeciesData, useEvolutions, useAbilityDescriptions, usePokemonZSprites,
+// useSpeciesData, useEvolutions, useAbilityDescriptions, useGuideSprites,
 // useItemSprites, useItemsFilter y staticPokeData): siempre las mismas ~25
 // líneas de `let cache` + `let inflight` + un useEffect que hace setState al
 // resolver. Nueve copias es nueve sitios donde arreglar un fallo.
 //
 // Y traía un defecto que solo se ve juntándolas: useSpeciesData y
-// usePokemonZSprites piden EL MISMO archivo (pokemon_z_completo.json, 392 KB)
+// useGuideSprites piden EL MISMO archivo (pokemon_z_completo.json, 392 KB)
 // con dos cachés distintas, así que se descargaba y se parseaba dos veces y se
 // quedaba dos veces en memoria. Aquí el registro va por RUTA, de modo que dos
 // recursos sobre el mismo archivo comparten descarga y parseo aunque cada uno

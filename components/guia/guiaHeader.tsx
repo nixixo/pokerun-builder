@@ -1,9 +1,10 @@
+import { useGuideGame } from "@/games/context";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowLeft, List, Map as MapIcon, Sparkles, Users, Disc3, Egg, Compass } from "lucide-react";
 import { POKEDEX_KEY } from "../team-builder/utils/constants";
 
-import { COLLECTION_TOTALS } from "./collectionTotals";
+import { totalsFor } from "./collectionTotals";
 import { ProgresoTransfer } from "./progresoTransfer";
 import { OfflineGuia } from "./offlineGuia";
 
@@ -25,46 +26,45 @@ export function GuiaHeader({
   collection: { paginas: number; mts: number; nidos: number; habitantes: number };
   children?: React.ReactNode;
 }) {
+  const { id, label, guide } = useGuideGame();
+  const totals = totalsFor(guide);
   const pct = totalZones > 0 ? Math.round((visitedCount / totalZones) * 100) : 0;
 
   const statBadges = [
     {
       label: "Páginas",
       value: collection.paginas,
-      total: COLLECTION_TOTALS.paginas,
+      total: totals.paginas,
       Icon: Sparkles,
       className: "border-violet-500/40 bg-violet-500/10 text-violet-300",
     },
     {
       label: "Habitantes",
       value: collection.habitantes,
-      total: COLLECTION_TOTALS.habitantes,
+      total: totals.habitantes,
       Icon: Users,
       className: "border-teal-500/40 bg-teal-500/10 text-teal-300",
     },
     {
       label: "MTs",
       value: collection.mts,
-      total: COLLECTION_TOTALS.mts,
+      total: totals.mts,
       Icon: Disc3,
       className: "border-indigo-500/40 bg-indigo-500/10 text-indigo-300",
     },
     {
       label: "Nidos Alfa",
       value: collection.nidos,
-      total: COLLECTION_TOTALS.nidos,
+      total: totals.nidos,
       Icon: Egg,
       className: "border-rose-500/40 bg-rose-500/10 text-rose-300",
     },
   ];
 
-  // Antes de volver al Builder, forzamos la pokédex activa a "Pokémon Z"
-  // (la Guía es 100% de ese juego, no tiene sentido volver con otra dex
-  // seleccionada). Guardamos en el mismo localStorage key que usa el
-  // Builder para persistir la pokédex entre sesiones.
+  // El Builder debe abrir el catálogo de esta partida.
   function handleBackToBuilder() {
     try {
-      localStorage.setItem(POKEDEX_KEY, "pokemon-z");
+      localStorage.setItem(POKEDEX_KEY, id);
     } catch {
       // localStorage no disponible (SSR/modo privado): la navegación
       // sigue funcionando igual, solo no se fuerza la dex.
@@ -77,7 +77,7 @@ export function GuiaHeader({
         <div className="col-start-1 row-start-1 flex items-center gap-1.5">
           <Image src="/logo.png" unoptimized alt="Pokerun Builder" width={48} height={48}
             className="size-8 shrink-0 object-contain sm:size-12"/>
-          <h1 className="text-sm font-extrabold tracking-tight sm:text-lg lg:text-xl">PokeRun <span className="text-sky-300">Guía</span></h1>
+          <h1 className="text-sm font-extrabold tracking-tight sm:text-lg lg:text-xl">PokeRun <span className="text-sky-300">{guide.profile === "z" ? "Guía" : label}</span></h1>
         </div>
         <div className="col-start-1 col-end-3 row-start-2 mr-28 min-w-0 sm:mr-0 sm:flex-1">{children}</div>
           {/* Toggle lista / mapa — mismo patrón que el toggle simple/advanced del Builder */}
@@ -85,7 +85,7 @@ export function GuiaHeader({
             {([
               ["lista", List],
               ["mapa", MapIcon],
-            ] as const).map(([mode, Icon]) => (
+            ] as const).filter(([mode]) => mode === "lista" || guide.map).map(([mode, Icon]) => (
               <button
                 key={mode}
                 aria-pressed={view===mode}
@@ -127,10 +127,10 @@ export function GuiaHeader({
             </a>
           </div>
 
-          {/* Volver al Builder — fuerza la pokédex a "Pokémon Z" antes de navegar */}
+          {/* Volver al Builder — conserva el juego activo antes de navegar */}
           <Link
             href="/"
-            aria-label="Builder de Pokémon Z"
+            aria-label={"Builder de " + label}
             onClick={handleBackToBuilder}
             className="col-start-2 row-start-2 ml-auto flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-xl border border-slate-700/60 bg-slate-900/70 px-3 py-1.5 text-slate-300 transition hover:border-sky-500/50 hover:text-sky-300 shrink-0"
           >
@@ -139,10 +139,10 @@ export function GuiaHeader({
           </Link>
       </div>
       <div className="grid grid-cols-[1fr_1.15fr_0.95fr] gap-1.5 sm:flex sm:justify-end sm:gap-2">
-        <OfflineGuia />
+        {guide.offline && <OfflineGuia />}
         <ProgresoTransfer />
       </div>
-      <section aria-label="Progreso de Pokémon Z" className="col-span-full grid items-center gap-3 rounded-2xl border border-sky-800/60 bg-linear-to-br from-sky-950 via-slate-900 to-slate-950 p-3 lg:grid-cols-[1fr_2fr] lg:gap-6 lg:px-4">
+      {guide.zones && <section aria-label={"Progreso de " + label} className="col-span-full grid items-center gap-3 rounded-2xl border border-sky-800/60 bg-linear-to-br from-sky-950 via-slate-900 to-slate-950 p-3 lg:grid-cols-[1fr_2fr] lg:gap-6 lg:px-4">
         <div>
           <div className="flex items-center gap-2 text-xs font-semibold text-slate-200">
             <Compass className="size-4 text-sky-300"/> Zonas exploradas
@@ -154,14 +154,14 @@ export function GuiaHeader({
           </div>
         </div>
         <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
-          {statBadges.map(({label,value,total,Icon,className})=>(
+          {statBadges.filter(b => b.total > 0).map(({label,value,total,Icon,className})=>(
             <span key={label} className={`flex flex-wrap items-center gap-x-1.5 rounded-lg border px-1.5 py-1.5 text-xs font-medium ${className}`}>
               <Icon className="size-3.5 shrink-0 max-[350px]:hidden"/>{label}
               <strong className="ml-auto tabular-nums text-slate-100">{value}/{total}</strong>
             </span>
           ))}
         </div>
-      </section>
+      </section>}
     </header>
   );
 }

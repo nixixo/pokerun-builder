@@ -8,12 +8,8 @@
 // que toca y, sobre todo, meterlo en el análisis de debilidades, del que hasta
 // ahora quedaba fuera por no poder saber cuál era (ver battlePrep.ts).
 //
-// A diferencia de useCollectibleProgress, esto NO puede ser estado local del
-// hook: lo consumen a la vez el banner de próxima batalla y el detalle de zona,
-// y cambiarlo en uno tiene que verse en el otro al instante. De ahí el store de
-// módulo con useSyncExternalStore en vez de useState.
-
-import { useCallback, useSyncExternalStore } from "react";
+import { useGuidePreference } from "@/games/useGuidePreference";
+import type { Codec } from "@/components/shared/preferenciaLocal";
 
 const STORAGE_KEY = "pokemon-z-guia-inicial";
 
@@ -28,51 +24,13 @@ export const STARTER_TIPO: Record<Starter, string> = {
   Froakie: "Agua",
 };
 
-let valor: Starter | null = null;
-let hidratado = false;
-const suscriptores = new Set<() => void>();
-
-function leerDeStorage(): Starter | null {
-  try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
-    return STARTERS.includes(raw as Starter) ? (raw as Starter) : null;
-  } catch {
-    return null;
-  }
-}
-
-function subscribe(cb: () => void) {
-  // La primera lectura va aquí y no en el módulo: en el render del servidor no
-  // hay localStorage, y leerlo durante el render del cliente daría un snapshot
-  // distinto al del HTML servido. React vuelve a pedir el snapshot justo
-  // después de suscribirse, así que el valor real entra sin parpadeo.
-  if (!hidratado) {
-    hidratado = true;
-    valor = leerDeStorage();
-  }
-  suscriptores.add(cb);
-  return () => {
-    suscriptores.delete(cb);
-  };
-}
-
-const getSnapshot = () => valor;
-const getServerSnapshot = (): Starter | null => null;
+const codecInicial: Codec<Starter | null> = {
+  leer: raw => STARTERS.includes(raw as Starter) ? raw as Starter : null,
+  escribir: value => value ?? "",
+};
 
 export function useStarterChoice() {
-  const inicial = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
-
-  const setInicial = useCallback((elegido: Starter | null) => {
-    valor = elegido;
-    try {
-      if (elegido) window.localStorage.setItem(STORAGE_KEY, elegido);
-      else window.localStorage.removeItem(STORAGE_KEY);
-    } catch {
-      // Sin localStorage la elección vale para esta sesión y ya.
-    }
-    for (const cb of suscriptores) cb();
-  }, []);
-
+  const [inicial, setInicial] = useGuidePreference(STORAGE_KEY, null, codecInicial);
   return { inicial, setInicial };
 }
 

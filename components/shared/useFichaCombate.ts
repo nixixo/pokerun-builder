@@ -1,12 +1,12 @@
 import type { Slot } from "../team-builder/types";
 import type { PokemonZEntry } from "../team-builder/types/pokemonZ";
-import { recursoJson } from "./recursoJson";
+import { gameResource } from "@/games/context";
 import { clave } from "./normalizar";
 import { tipoEsAApi } from "./tipos";
 
 // Los equipos antiguos conservan una copia de las habilidades y estadísticas.
 // Actualizar la vista de combate sin escribir en el equipo ni en las plantillas.
-const fichas = recursoJson<Map<string, PokemonZEntry>>("/generated/pokemon_z_completo.json", {
+const fichas = gameResource<Map<string, PokemonZEntry>>("pokemon", {
   transformar: (datos: PokemonZEntry[]) => new Map(datos.map(p=>[clave(p.name),p])),
   etiqueta: "fichasCombate",
 });

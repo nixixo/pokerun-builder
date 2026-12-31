@@ -1,24 +1,26 @@
+import { useGuideGame } from "@/games/context";
 import { ChevronsUp, Trash2 } from "lucide-react";
 import { Miniatura } from "./PlanVisual";
-import { usePokemonZSprites } from "./usePokemonZSprites";
+import { useGuideSprites } from "./useGuideSprites";
 import { useSpeciesData } from "./useSpeciesData";
 import { CajaEquipo } from "./CajaEquipo";
 import { CabeceraFicha } from "./CabeceraFicha";
-import { MovimientosZ } from "./MovimientosZ";
+import { MovimientosEquipo } from "./MovimientosEquipo";
 import { useBanquillo } from "./useBanquillo";
 import { EquipoCombate } from "@/components/shared/EquipoCombate";
 import { habilidadActiva } from "@/components/shared/equipamiento";
 import { useState } from "react";
 import { especieEquipo, clave, intercambiar, reservaDe, type Cambio, type Ficha } from "./banquillo";
 import { EMPTY_SLOT, useActiveTeam } from "@/components/team-builder/hooks/useTeamStorage";
-import type { Partida } from "./usePartidaZ";
+import type { Partida } from "./usePartidaGuia";
 import { datosParaGuia } from "./capturarParaBuilder";
 import { useEvolutions } from "./useEvolutions";
 
 export function EquipoGuia({ partida }: { partida: Partida }) {
   const { historial, guardar, nuzlocke: progreso, localidades: lugares } = partida;
-  const [team, setTeam] = useActiveTeam("pokemon-z");
-  const {getSpriteUrl} = usePokemonZSprites();
+  const { id: gameId, label } = useGuideGame();
+  const [team, setTeam] = useActiveTeam(gameId);
+  const {getSpriteUrl} = useGuideSprites();
   const {getSpeciesInfo} = useSpeciesData();
   const { pasosDesde } = useEvolutions();
   const [ocupado, bloquear] = useState(false);
@@ -32,7 +34,7 @@ export function EquipoGuia({ partida }: { partida: Partida }) {
     try {
       const lote = await Promise.all(cambios.map(async cambio => ({
         ...cambio,
-        entrada: reserva(cambio.f) ?? { ...EMPTY_SLOT(), ...await datosParaGuia({ nombre: cambio.f.nombre }) },
+        entrada: reserva(cambio.f) ?? { ...EMPTY_SLOT(), ...await datosParaGuia({ nombre: cambio.f.nombre }, gameId) },
       })));
       const { nuevo, copia, altas, manuales } = intercambiar(team, fichas, reservas, lote, historial.length, progreso.activo);
       setTeam(prev=>{
@@ -61,11 +63,11 @@ export function EquipoGuia({ partida }: { partida: Partida }) {
 
   async function cambiar({ nombre, zona, indice, puesto }: Ficha, destino?: string, limpiar?:()=>void) {
     if (ocupado) return;
-    if (!destino && !window.confirm(`¿Descartar a ${nombre}?${puesto !== undefined ? " Saldrá del equipo de Pokémon Z." : ""}${zona && !zona.startsWith("manual:") ? " La localidad quedará como perdida." : ""}`)) return;
+    if (!destino && !window.confirm(`¿Descartar a ${nombre}?${puesto !== undefined ? " Saldrá del equipo de " + label + "." : ""}${zona && !zona.startsWith("manual:") ? " La localidad quedará como perdida." : ""}`)) return;
     bloquear(true);
     avisar("");
     try {
-      const datos = destino ? await datosParaGuia({ nombre: destino }) : null;
+      const datos = destino ? await datosParaGuia({ nombre: destino }, gameId) : null;
       if (puesto !== undefined) {
         setTeam(actual => {
           if (JSON.stringify(actual[puesto]) !== JSON.stringify(team[puesto])) throw new Error();
@@ -118,8 +120,8 @@ export function EquipoGuia({ partida }: { partida: Partida }) {
             {[["Habilidad",slot?.activeAbility || info?.habilidad],["Objeto",slot?.heldItem]].map(([nombre,valor])=>valor &&
               <div key={nombre} className="rounded-xl bg-sky-900/30 p-2"><span className="block text-xs text-sky-300">{nombre}</span>{valor}</div>)}
           </div>
-          {slot && <MovimientosZ slot={slot}/>}
-        </> : <MovimientosZ key={f.nombre} slot={team[f.puesto]} cambiar={moves=>setTeam(prev=>prev.map((s,i)=>i===f.puesto && s.name===team[i].name?{...s,moves}:s))}/>}
+          {slot && <MovimientosEquipo slot={slot}/>}
+        </> : <MovimientosEquipo key={f.nombre} slot={team[f.puesto]} cambiar={moves=>setTeam(prev=>prev.map((s,i)=>i===f.puesto && s.name===team[i].name?{...s,moves}:s))}/>}
         {pasos.map(p => {
           const requisito = p.nivel ? `Nv. ${p.nivel}` : p.metodo;
           return <button key={p.a + ":" + requisito} disabled={ocupado} onClick={() => cambiar(f, p.a)}

@@ -1,4 +1,4 @@
-import { recursoJson } from "@/components/shared/recursoJson";
+import { gameResource } from "@/games/context";
 
 type AbilityEntry = {
   description: string;
@@ -7,8 +7,8 @@ type AbilityEntry = {
   customAbility?: boolean;
 };
 
-const Habilidades = recursoJson<Record<string, AbilityEntry>>(
-  "/generated/abilities_descriptions.json",
+const Habilidades = gameResource<Record<string, AbilityEntry>>(
+  "abilities",
   { etiqueta: "useAbilityDescriptions" }
 );
 

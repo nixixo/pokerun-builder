@@ -3,16 +3,17 @@ import { EstadoVacio } from "../shared/EstadoVacio";
 import { Search, FlaskConical, Disc, Sparkles, UserPlus, BookOpen, MapPin, History } from "lucide-react";
 import { FilterCheckbox } from "@/components/shared/booleanControls";
 import { ChipOpcional } from "./zona/opcional";
-import { COLLECTION_TOTALS } from "./collectionTotals";
+import { useGuideGame } from "@/games/context";
+import { totalsFor } from "./collectionTotals";
 import { nombreZona } from "./formato";
 import { fusionarLugar } from "./lugares";
 import { useItemSprites } from "./useItemSprites";
 import { AvisoPorMarcar, CollectionRow, EtiquetaFila, ZoneBadgeDots } from "./FilasZona";
 import type { CollectionFilterKey } from "./filtrosZona";
 import type { Modo, NavegacionGuia } from "./useNavegacionGuia";
-import type { Partida } from "./usePartidaZ";
+import type { Partida } from "./usePartidaGuia";
 import type { useGuideCollections } from "./useGuideCollections";
-import type { usePokemonZSprites } from "./usePokemonZSprites";
+import type { useGuideSprites } from "./useGuideSprites";
 
 const MODOS: { key: Modo; label: string; icon: React.ComponentType<{ className?: string }>; title: string }[] = [
   {
@@ -71,8 +72,9 @@ export function PanelZonas({ partida, navegacion, colecciones, getSpriteUrl }: {
   partida: Partida;
   navegacion: NavegacionGuia;
   colecciones: ReturnType<typeof useGuideCollections>;
-  getSpriteUrl: ReturnType<typeof usePokemonZSprites>["getSpriteUrl"];
+  getSpriteUrl: ReturnType<typeof useGuideSprites>["getSpriteUrl"];
 }) {
+  const totals = totalsFor(useGuideGame().guide);
   const { zones, visitas: { isVisited } } = partida;
   const { paginasProgress, mtsProgress, nidosProgress, habitantesProgress } = colecciones;
   const { zonaMostrada, modo, setModo, lugares, indiceMostrado, setActiveZoneIndex, activeIndex } = navegacion;
@@ -133,7 +135,7 @@ export function PanelZonas({ partida, navegacion, colecciones, getSpriteUrl }: {
         />
       </div>
       <div className="mb-2.5 grid grid-cols-2 gap-1.5">
-        {COLLECTION_FILTERS.map(({ key, label, icon: Icon, activeClass, hoverClass }) => {
+        {COLLECTION_FILTERS.filter(f => totals[f.key] > 0).map(({ key, label, icon: Icon, activeClass, hoverClass }) => {
           const active = activeFilters.has(key);
           return (
             <button
@@ -282,41 +284,41 @@ export function PanelZonas({ partida, navegacion, colecciones, getSpriteUrl }: {
         })}
       </div>
 
-      {/* Resumen de colección */}
+      {Object.values(totals).some(n => n > 0) && (
       <div className="mt-3 shrink-0 border-t border-slate-800/70 pt-3 space-y-2.5">
         <h3 className="mb-1 flex items-center gap-1.5 text-sm font-semibold uppercase tracking-[0.15em] text-slate-400">
           <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 shadow-[0_0_5px_#34d399]" />
           Colección
         </h3>
-        <CollectionRow
+        {totals.paginas > 0 && <CollectionRow
           icon={FlaskConical}
           label="Páginas de alquimia"
           color="text-fuchsia-400"
           count={paginasProgress.checkedCount}
-          total={COLLECTION_TOTALS.paginas}
-        />
-        <CollectionRow
+          total={totals.paginas}
+        />}
+        {totals.mts > 0 && <CollectionRow
           icon={Disc}
           label="MTs"
           color="text-sky-400"
           count={mtsProgress.checkedCount}
-          total={COLLECTION_TOTALS.mts}
-        />
-        <CollectionRow
+          total={totals.mts}
+        />}
+        {totals.nidos > 0 && <CollectionRow
           icon={Sparkles}
           label="Nidos Alfa"
           color="text-orange-400"
           count={nidosProgress.checkedCount}
-          total={COLLECTION_TOTALS.nidos}
-        />
-        <CollectionRow
+          total={totals.nidos}
+        />}
+        {totals.habitantes > 0 && <CollectionRow
           icon={UserPlus}
           label="Habitantes Acrílico"
           color="text-indigo-400"
           count={habitantesProgress.checkedCount}
-          total={COLLECTION_TOTALS.habitantes}
-        />
-      </div>
+          total={totals.habitantes}
+        />}
+      </div>)}
       </div>
     </aside>
   );

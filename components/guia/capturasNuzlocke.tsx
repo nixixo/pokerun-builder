@@ -1,7 +1,8 @@
+import { useGuidePreference } from "@/games/useGuidePreference";
 import { Desplegable, panelGuia } from "./Interfaz";
 import { Checkbox, Switch } from "@/components/shared/booleanControls";
 import { Check, ChevronDown, MapPin, Target } from "lucide-react";
-import { codecBooleano, codecJson, usePreferenciaLocal } from "@/components/shared/preferenciaLocal";
+import { codecBooleano, codecJson } from "@/components/shared/preferenciaLocal";
 import type { Lugar } from "./lugares";
 import type { Zone } from "./types";
 import styles from "./capturasNuzlocke.module.css";
@@ -23,8 +24,8 @@ const codecRegistro = codecJson<Registro[]>((value) => Array.isArray(value)
   : null);
 
 export function useCapturasNuzlocke() {
-  const [activo, setActivo] = usePreferenciaLocal("guia:nuzlocke:activo:v1", false, codecBooleano);
-  const [registro, setRegistro] = usePreferenciaLocal("guia:nuzlocke:capturas:v1", REGISTRO_VACIO, codecRegistro);
+  const [activo, setActivo] = useGuidePreference("guia:nuzlocke:activo:v1", false, codecBooleano);
+  const [registro, setRegistro] = useGuidePreference("guia:nuzlocke:capturas:v1", REGISTRO_VACIO, codecRegistro);
   function registrar(clave: string, resultado: Resultado | "pendiente", pokemon?: string) {
     setRegistro((previo) => {
       const restantes = previo.filter(([id]) => id !== clave);
@@ -44,8 +45,8 @@ export function CapturasNuzlocke({ lugares, zonas, onNavigate, progreso, isVisit
   progreso: ReturnType<typeof useCapturasNuzlocke>;
 }) {
   const { activo, setActivo, estados, registrar, registro } = progreso;
-  const [plegado, setPlegado] = usePreferenciaLocal("guia:nuzlocke:plegado:v1", false, codecBooleano);
-  const [verTodas, setVerTodas] = usePreferenciaLocal("guia:nuzlocke:resueltas:v1", false, codecBooleano);
+  const [plegado, setPlegado] = useGuidePreference("guia:nuzlocke:plegado:v1", false, codecBooleano);
+  const [verTodas, setVerTodas] = useGuidePreference("guia:nuzlocke:resueltas:v1", false, codecBooleano);
   const capturables = activo
     ? lugares.filter(({ entradas }) => entradas.some((index) => zonas[index].pokemon_salvajes.length > 0))
     : [];
@@ -54,9 +55,8 @@ export function CapturasNuzlocke({ lugares, zonas, onNavigate, progreso, isVisit
 
   return (
     <details aria-label="Capturas Nuzlocke" open={!plegado}
-      onToggle={(event) => setPlegado(!event.currentTarget.open)}
       className={panelGuia}>
-      <Desplegable principal>
+      <Desplegable principal onActivate={() => setPlegado(prev => !prev)}>
           <Target size={16} aria-hidden="true" className="text-emerald-300" />
           Capturas Nuzlocke
       </Desplegable>
@@ -64,7 +64,7 @@ export function CapturasNuzlocke({ lugares, zonas, onNavigate, progreso, isVisit
           <Switch checked={activo} onChange={setActivo} className="text-sm text-slate-200">
             Modo Nuzlocke
           </Switch>
-      {activo && (
+      {activo && zonas.length > 0 && (
         <div className="pt-2">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p aria-live="polite" className="text-sm tabular-nums text-slate-200">

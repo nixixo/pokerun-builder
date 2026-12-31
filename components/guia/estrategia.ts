@@ -3,7 +3,7 @@ import { resolverDefensa } from "@/components/shared/combate/defensa";
 import { type PokeType } from "@/components/shared/combate/typeChart";
 import { conversion, canon, rasgos, limites, inmunidad, bayas, gemas, avisos } from "@/components/shared/combate/efectos";
 
-export type Ataque = { codigo?: string; infalible?: boolean; nombre: string; tipo: PokeType; potencia: number; especial: boolean; precision: number };
+export type Ataque = { rasgos?: string; codigo?: string; infalible?: boolean; nombre: string; tipo: PokeType; potencia: number; especial: boolean; precision: number };
 export type Combatiente = {
   impactos?: number; seguro?: boolean; bajas?: number;
   ps?: number; evoluciones?: number; consumido?: boolean;
@@ -112,7 +112,7 @@ export function estimar(a:Combatiente,d:Combatiente,m:Ataque,inverso:boolean,ent
   const ha=canon(a.habilidad), hd=canon(d.habilidad), item=objeto(a), defensa=objeto(d);
   const rompe=ha==="rompemoldes", clima=tiempo(a,d);
   const activo=rompe ? "" : hd;
-  const datos=rasgos(m.codigo), puno=datos.includes("j");
+  const datos=m.rasgos ?? rasgos(m.codigo), puno=datos.includes("j");
   const contacto=datos.includes("a") && !(puno && item==="guante de boxeo");
   const bruta=ha==="potencia bruta" && datos.includes("s");
   const ps=a.ps ?? 100, vida=d.ps ?? 100;

@@ -1,3 +1,4 @@
+import { useGuideGame } from "@/games/context";
 import { nombreCatalogoZ } from "./nombresZ";
 // components/guia/useSpeciesData.ts
 //
@@ -16,7 +17,7 @@ import { useMemo } from "react";
 import type { PokeType } from "@/components/shared/combate/typeChart";
 import { clave as normalize } from "@/components/shared/normalizar";
 import { tipoEsAApi } from "@/components/shared/tipos";
-import { recursoJson } from "@/components/shared/recursoJson";
+import { gameResource } from "@/games/context";
 
 type SpeciesEntry = {
   abilities?: string[];
@@ -42,15 +43,16 @@ function normalizeTypeToApi(esType: string): PokeType | null {
   return tipoEsAApi(esType) as PokeType | null;
 }
 
-// La descarga se comparte con usePokemonZSprites, que quiere el mismo archivo:
+// La descarga se comparte con useGuideSprites, que quiere el mismo archivo:
 // recursoJson va por RUTA, así que pokemon_z_completo.json se pide y se parsea
 // una sola vez. Antes cada hook tenía su caché propia y hacía las dos cosas por
 // su cuenta, con los 392 KB duplicados en memoria.
-const PokedexZ = recursoJson<SpeciesEntry[]>("/generated/pokemon_z_completo.json", {
+const PokedexZ = gameResource<SpeciesEntry[]>("pokemon", {
   etiqueta: "useSpeciesData",
 });
 
 export function useSpeciesData() {
+  const isZ = useGuideGame().guide.profile === "z";
   const { datos: species } = PokedexZ.useRecurso();
 
   const byName = useMemo(() => {
@@ -78,7 +80,7 @@ export function useSpeciesData() {
     hints?: { tipos?: string[]; spriteBase?: string }
   ): SpeciesInfo | null {
     const base =
-      byName.get(normalize(nombreCatalogoZ(speciesName))) ??
+      byName.get(normalize(isZ ? nombreCatalogoZ(speciesName) : speciesName)) ??
       (hints?.spriteBase ? byName.get(normalize(hints.spriteBase)) : undefined) ??
       null;
 
@@ -87,7 +89,7 @@ export function useSpeciesData() {
     const typesEs = hints.tipos.filter((t) => normalizeTypeToApi(t) !== null).slice(0, 2);
     const types = typesEs.map(normalizeTypeToApi).filter((t): t is PokeType => t !== null);
     if (types.length === 0) return base;
-    return { types, typesEs, habilidad: byName.get(normalize(nombreCatalogoZ(speciesName)))?.habilidad, stats: base?.stats ?? null };
+    return { types, typesEs, habilidad: byName.get(normalize(isZ ? nombreCatalogoZ(speciesName) : speciesName))?.habilidad, stats: base?.stats ?? null };
   }
 
   return { getSpeciesInfo, loaded: species !== null };

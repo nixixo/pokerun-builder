@@ -1,8 +1,10 @@
+import { plainProgress } from "./progressIdentity";
+import { useGuideGame } from "@/games/context";
+import { useGuidePreference } from "@/games/useGuidePreference";
 import { useCallback } from "react";
 import {
   CONJUNTO_VACIO,
   useHidratado,
-  usePreferenciaLocal,
 } from "@/components/shared/preferenciaLocal";
 
 import { visitCodec } from "./progressIdentity";
@@ -10,7 +12,8 @@ import { visitCodec } from "./progressIdentity";
 const STORAGE_KEY = "pokemon-z-guia-zonas-visitadas";
 
 export function useZoneProgress() {
-  const [visited, setVisited] = usePreferenciaLocal(`${STORAGE_KEY}:v2`, CONJUNTO_VACIO, visitCodec, STORAGE_KEY);
+  const legacy = useGuideGame().id === "pokemon-z";
+  const [visited, setVisited] = useGuidePreference(`${STORAGE_KEY}:v2`, CONJUNTO_VACIO, legacy ? visitCodec : plainProgress, STORAGE_KEY);
   const hydrated = useHidratado();
 
   const toggleVisited = useCallback(

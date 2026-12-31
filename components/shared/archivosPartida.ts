@@ -4,8 +4,8 @@ import type { Slot } from "../team-builder/types";
 export const MAX_COPIA_BYTES = 2 * 1024 * 1024;
 
 export const ArchivosPartida = createContext<{
-  exportar: () => string;
-  preparar: (texto: string, es: boolean) => {
+  exportar: (id: string) => string;
+  preparar: (texto: string, es: boolean, id: string) => {
     equipo?: Slot[];
     cambio?: { alcance: string; aplicar: () => void };
   };

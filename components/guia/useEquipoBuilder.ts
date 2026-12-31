@@ -1,8 +1,10 @@
+import { useGuideGame } from "@/games/context";
+import { battleSlot } from "@/components/shared/combate/gameEffects";
 import { useMemo } from "react";
 import { useActiveTeam } from "@/components/team-builder/hooks/useTeamStorage";
 import type { BaseStats, Move, Slot } from "@/components/team-builder/types";
 import { habilidadActiva } from "@/components/shared/equipamiento";
-import { tipoMovimientoZ, tipos } from "@/components/shared/combate/equipo";
+import { tipoMovimientoEquipo, tipos } from "@/components/shared/combate/equipo";
 import type { PokeType } from "@/components/shared/combate/typeChart";
 
 export type MovimientoEquipo = {
@@ -35,15 +37,17 @@ function movimientosDeSlot(slot: Slot): MovimientoEquipo[] {
       // Poder Oculto guarda su tipo en `hiddenPowerType`, no en `type`: es el
       // único movimiento cuyo tipo se elige por Pokémon, y en el Builder se
       // configura aparte.
-      tipo: tipoMovimientoZ(slot, m),
+      tipo: tipoMovimientoEquipo(slot, m),
       categoria: m.category,
     }));
 }
 
 // El mismo equipo validado que usan la guía, el simulador y el builder.
 export function useEquipoBuilder() {
-  const [team] = useActiveTeam("pokemon-z");
-  const miembros = useMemo(() => team.flatMap((slot, indice): MiembroEquipo[] => {
+  const { id: gameId, guide: {effects} } = useGuideGame();
+  const [team] = useActiveTeam(gameId);
+  const miembros = useMemo(() => team.flatMap((raw, indice): MiembroEquipo[] => {
+    const slot = battleSlot(raw, effects);
     const tiposValidos = tipos(slot);
     if (!slot.name.trim() || !tiposValidos.length) return [];
     return [{
@@ -52,6 +56,6 @@ export function useEquipoBuilder() {
       stats: slot.stats ?? null, movimientos: movimientosDeSlot(slot),
       sprite: slot.sprite ?? null, esFake: slot.isFake,
     }];
-  }), [team]);
+  }), [team, effects]);
   return { miembros };
 }

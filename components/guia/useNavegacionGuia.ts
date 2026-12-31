@@ -1,11 +1,14 @@
+import { plainZone } from "./progressIdentity";
+import { useGuideGame } from "@/games/context";
+import { useGuidePreference } from "@/games/useGuidePreference";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { codecTexto, usePreferenciaLocal } from "@/components/shared/preferenciaLocal";
+import { codecTexto } from "@/components/shared/preferenciaLocal";
 import { activeZoneCodec } from "./progressIdentity";
 import { fusionarLugar, lugarQueContiene } from "./lugares";
 import { visitasDeGuia } from "./visitas";
 import { normalizarBusqueda } from "./useGlobalSearchIndex";
 import { sinNadaQueMostrar, zoneMatchesFilter, type CollectionFilterKey, type PorMarcar } from "./filtrosZona";
-import type { Partida } from "./usePartidaZ";
+import type { Partida } from "./usePartidaGuia";
 import { idMt, type usePendientes } from "./usePendientes";
 import type { useGuideCollections } from "./useGuideCollections";
 
@@ -26,14 +29,17 @@ export function useNavegacionGuia(
   collection: ReturnType<typeof useGuideCollections>["collection"],
   pendientes: ReturnType<typeof usePendientes>,
 ) {
+  const {id, guide} = useGuideGame();
+  const legacy = id === "pokemon-z";
   const { zones, localidades, nuzlocke } = partida;
   const { isVisited, toggleVisited } = partida.visitas;
   const [search, setSearch] = useState("");
-  const [activeZoneId, setActiveZoneId] = usePreferenciaLocal(`${LS_KEY_ZONE}:v2`, null, activeZoneCodec, LS_KEY_ZONE);
+  const [activeZoneId, setActiveZoneId] = useGuidePreference(`${LS_KEY_ZONE}:v2`, null, legacy ? activeZoneCodec : plainZone, LS_KEY_ZONE);
   const activeZoneIndex = zones.findIndex((zone) => zone.id === activeZoneId);
   const setActiveZoneIndex = (index: number) => setActiveZoneId(zones[index]?.id ?? null);
-  const [view, setView] = usePreferenciaLocal(LS_KEY_VIEW, "lista", codecVista);
-  const [modo, setModo] = usePreferenciaLocal(LS_KEY_MODO, "historia", codecModo);
+  const [savedView, setView] = useGuidePreference(LS_KEY_VIEW, "lista", codecVista);
+  const view = guide.map ? savedView : "lista";
+  const [modo, setModo] = useGuidePreference(LS_KEY_MODO, "historia", codecModo);
   const [activeFilters, setActiveFilters] = useState<Set<CollectionFilterKey>>(new Set());
   const [soloVisitadasIncompletas, setSoloVisitadasIncompletas] = useState(false);
   const lugares = useMemo(() => visitasDeGuia(localidades, zones), [localidades, zones]);

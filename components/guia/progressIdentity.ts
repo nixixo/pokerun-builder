@@ -22,6 +22,8 @@ export function progressCodec(mapping: Record<string, string | string[]>): Codec
   };
 }
 
+export const plainProgress = progressCodec({});
+export const plainZone: Codec<string | null> = { leer: raw => raw, escribir: id => id ?? "" };
 export const visitCodec = progressCodec(legacy.visits);
 export const collectionCodecs = {
   mts: progressCodec(legacy.mts),

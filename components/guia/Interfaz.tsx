@@ -9,8 +9,11 @@ export const dialogoGuia = "flex items-center justify-center bg-slate-950/80 p-3
 export const fichaGuia = "max-h-full w-full max-w-sm overflow-y-auto rounded-2xl border bg-slate-950 text-slate-100 shadow-2xl";
 export const campoGuia = "min-h-11 w-full rounded-xl border border-slate-700 bg-slate-950/70 py-2 pl-8 pr-8 text-base text-slate-100 outline-none focus:border-sky-400";
 
-export function Desplegable({children, principal=false}:{children:ReactNode; principal?:boolean}) {
-  return <summary className={`flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-xl py-2 font-semibold hover:text-sky-200 [&::-webkit-details-marker]:hidden [details[open]>&>svg:last-child]:rotate-180 ${principal?"px-3 text-sm text-slate-100":"px-1 text-[13px] text-sky-200"}`}>
+export function Desplegable({children, principal=false, onActivate}:{children:ReactNode; principal?:boolean; onActivate?:()=>void}) {
+  return <summary onClick={onActivate ? event => {
+    event.preventDefault();
+    onActivate();
+  } : undefined} className={`flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-xl py-2 font-semibold hover:text-sky-200 [&::-webkit-details-marker]:hidden [details[open]>&>svg:last-child]:rotate-180 ${principal?"px-3 text-sm text-slate-100":"px-1 text-[13px] text-sky-200"}`}>
     {children}
     <ChevronDown aria-hidden="true" className="ml-auto size-4 shrink-0 text-sky-300 motion-safe:transition-transform"/>
   </summary>;

@@ -9,9 +9,10 @@
 
 import { useMemo } from "react";
 import { clave as normalize } from "@/components/shared/normalizar";
-import { recursoJson } from "@/components/shared/recursoJson";
+import { useGuideGame, gameResource } from "@/games/context";
 
 export type MoveEntry = {
+  flags?: string;
   internalName: string;
   name: string;
   type: string;
@@ -43,7 +44,7 @@ export type MoveCategory = string;
 
 // Compartido por el detalle de zona y el panel de próxima batalla, que lo usan
 // a la vez: recursoJson se encarga de que se pida una sola vez.
-const MovimientosZ = recursoJson<MoveEntry[]>("/generated/moves_z_completo.json", {
+const MovimientosEquipo = gameResource<MoveEntry[]>("battleMoves", {
   etiqueta: "useMoveTypes",
 });
 
@@ -61,7 +62,8 @@ const equivalencias = new Map(Object.entries({
 }).map(([nombre, codigo]) => [normalizeLoose(nombre), codigo]));
 
 export function useMoveTypes() {
-  const { datos: moves } = MovimientosZ.useRecurso();
+  const isZ = useGuideGame().guide.profile === "z";
+  const { datos: moves } = MovimientosEquipo.useRecurso();
 
   const { porCodigo, byName, byLooseName } = useMemo(() => {
     const exact = new Map<string, MoveEntry>();
@@ -74,12 +76,12 @@ export function useMoveTypes() {
       if (!loose.has(k)) loose.set(k, mv);
     }
     const porCodigo = new Map(moves?.map(m => [m.internalName, m]));
-    for (const [nombre, codigo] of equivalencias) {
+    for (const [nombre, codigo] of isZ ? equivalencias : []) {
       const movimiento = porCodigo.get(codigo);
       if (movimiento && !loose.has(nombre)) loose.set(nombre, movimiento);
     }
     return { porCodigo, byName: exact, byLooseName: loose };
-  }, [moves]);
+  }, [moves, isZ]);
 
   function findMove(moveName: string): MoveEntry | null {
     return byName.get(normalize(moveName)) ?? byLooseName.get(normalizeLoose(moveName)) ?? null;

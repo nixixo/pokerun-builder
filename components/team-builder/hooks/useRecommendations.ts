@@ -5,6 +5,8 @@ import { isLegendary } from "../utils/pokemonHelpers";
 import { normalizeApostrophe } from "../utils/stringNormalization";
 import { formatForDisplay, typeMatchesRole } from "../utils/typeHelpers";
 import { getEffectiveRole, getRole, matchesRole, scoreAllRoles } from "../utils/roleCalculations";
+import { mappedEffect } from "@/components/shared/combate/gameEffects";
+import type { EffectAliases } from "@/components/shared/combate/gameEffects";
 import { habilidadActiva } from "@/components/shared/equipamiento";
 import { scorePokemonCandidate } from "../utils/defensiveCalculations";
 import { useLearnsets } from "../data/staticPokeData";
@@ -49,7 +51,8 @@ export function useRecommendations(
   lang: "es" | "en",
   catalogRules: CatalogRules | undefined,
   abilitiesStandardData: { slug: string; nameEs: string; nameEn: string; descriptionEs: string; descriptionEn: string }[],
-  recFilterAbility: string
+  recFilterAbility: string,
+  effects?: EffectAliases
 ) {
   // ─── Descartados / expandidos ──────────────────────────────────────────
   const [recDiscarded, setRecDiscarded] = useState<Set<string>>(new Set());
@@ -286,7 +289,7 @@ export function useRecommendations(
       })
       .map(({ candidate, realRole, roleMatch }) => {
         const result = scorePokemonCandidate(analysis.perfil, candidate.types, typeRelations,
-          analysis.pokemonZ ? habilidadActiva(candidate) : undefined);
+          analysis.equipmentEnabled ? mappedEffect(habilidadActiva(candidate) ?? "", effects?.abilities) : undefined);
         // Bonus de priorización hacia el rol que el equipo necesita.
         // Graduado según qué tan bien encaja el candidato en el rol:
         //   exact   → rol #1 del Pokémon coincide con el buscado  → bonus máximo
@@ -432,7 +435,7 @@ export function useRecommendations(
     return result;
   }, [
     team,
-    analysis,
+    analysis, effects,
     typeRelations,
     activeCandidates,
     lang,

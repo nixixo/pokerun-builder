@@ -7,7 +7,7 @@ import { useState } from "react";
 import type { Opcion } from "./prepararEquipo";
 import type { Ficha } from "./banquillo";
 import { Miniatura } from "./PlanVisual";
-import { usePokemonZSprites } from "./usePokemonZSprites";
+import { useGuideSprites } from "./useGuideSprites";
 import { TypeBadge } from "./TipoCombate";
 
 export type Candidato={slot:Slot; retirados:string[]; f:Ficha; sugerencias:Opcion[]; cruces:Cruce[]; p:ReturnType<typeof perfilSimulado>};
@@ -16,7 +16,7 @@ const rango=(g:Cruce["ataques"][number])=>g.efectividad ? Math.floor(g.min)+"–
 export function PlanPorRival({rivales,candidatos,elegidos,cambios,aplicar}:{
   cambios:Refuerzo[]; aplicar:(c:Refuerzo)=>void; rivales:Combatiente[]; candidatos:Candidato[]; elegidos:number[];
 }){
-  const {getSpriteUrl}=usePokemonZSprites();
+  const {getSpriteUrl}=useGuideSprites();
   const [objetivo,ver]=useState<number|null>(null);
   const propuesta=objetivo===null ? null : buscarRefuerzo(candidatos.map(c=>c.p),elegidos,objetivo,
     cambios.flatMap(c=>[c.principal,c.entra]));

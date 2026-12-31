@@ -1,3 +1,4 @@
+import { capabilities } from "@/components/team-builder/data/gameRegistry";
 import { useMemo, useState } from "react";
 import { codecBooleano, usePreferenciaLocal } from "@/components/shared/preferenciaLocal";
 import { formatForDisplay } from "../utils/typeHelpers";
@@ -61,7 +62,7 @@ export function useAbilityFilter(
   // ignora. Se calcula al vuelo en vez de apagarlo con un efecto, que era lo que
   // había: aquello ESCRIBÍA `false` en localStorage, de modo que pasar por la
   // dex estándar y volver perdía el ajuste para siempre. Así sobrevive.
-  const recAbilityModalOnlyZ = activePokedex === "pokemon-z" && soloZGuardado;
+  const recAbilityModalOnlyZ = capabilities(activePokedex).originals && soloZGuardado;
 
   // Lista de nombres de habilidad únicos entre todos los candidatos activos,
   // usada para las sugerencias del autocompletado del filtro por habilidad.
