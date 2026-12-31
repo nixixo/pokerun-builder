@@ -47,13 +47,15 @@ export function useRecommendations(
   team: Slot[],
   analysis: TeamAnalysis,
   typeRelations: Record<string, DamageRelations>,
-  activeCandidates: AvailablePokemon[],
+  catalog: AvailablePokemon[],
   lang: "es" | "en",
   catalogRules: CatalogRules | undefined,
   abilitiesStandardData: { slug: string; nameEs: string; nameEn: string; descriptionEs: string; descriptionEn: string }[],
   recFilterAbility: string,
+  source: ReturnType<typeof import("./useRecommendationBox").useRecommendationBox>,
   effects?: EffectAliases
 ) {
+  const activeCandidates = source.enabled ? source.box : catalog;
   // ─── Descartados / expandidos ──────────────────────────────────────────
   const [recDiscarded, setRecDiscarded] = useState<Set<string>>(new Set());
   const [expandedRec, setExpandedRec] = useState<Set<string>>(new Set());
@@ -63,10 +65,13 @@ export function useRecommendations(
   const [recFilterTypes, setRecFilterTypes] = useState<string[]>([]); // tipos incluidos (vacío = todos)
   const [recFilterType2, setRecFilterType2] = useState<string>(""); // segundo tipo para filtro dual
   const [recFilterGen, setRecFilterGen] = useState<number | null>(null); // null = todas las gens
-  const [recFilterFinalEvo, setRecFilterFinalEvo] = useState(true); // solo últimas evoluciones
-  const [recFilterLegendary, setRecFilterLegendary] = useState(false); // ocultar legendarios por defecto
+  const boxFinalEvo = useState(false);
+  const catalogFinalEvo = useState(true); // solo últimas evoluciones
+  const boxLegendary = useState(true);
+  const catalogLegendary = useState(false); // ocultar legendarios por defecto
   const [recFilterOnlyOriginals, setRecFilterOnlyOriginals] = useState(false); // solo originales de Pokémon Z
-  const [recFilterNoDupTypes, setRecFilterNoDupTypes] = useState(true); // evitar duplicados de tipo
+  const boxNoDupTypes = useState(false);
+  const catalogNoDupTypes = useState(true); // evitar duplicados de tipo
   const [recFilterMatchRole, setRecFilterMatchRole] = useState(false); // solo Pokémon cuyo rol REAL coincida con el recomendado
   const [recFilterPrioritizeCoverage, setRecFilterPrioritizeCoverage] = useState(true); // priorizar cobertura de debilidades en el scoring
   const [recFilterRoleManual, setRecFilterRoleManual] = useState<string | null>(null); // filtro manual de rol (null = cualquier rol)
@@ -78,6 +83,9 @@ export function useRecommendations(
   const [recFilterZShowMega, setRecFilterZShowMega] = useState(true);
   const [recFilterZShowGmax, setRecFilterZShowGmax] = useState(true);
 
+  const [recFilterFinalEvo, setRecFilterFinalEvo] = source.enabled ? boxFinalEvo : catalogFinalEvo;
+  const [recFilterLegendary, setRecFilterLegendary] = source.enabled ? boxLegendary : catalogLegendary;
+  const [recFilterNoDupTypes, setRecFilterNoDupTypes] = source.enabled ? boxNoDupTypes : catalogNoDupTypes;
   // ─── Filtro por movimiento (hasta 4 a la vez, AND) ─────────────────────
   // Distinto del filtro de movimiento de un slot (useMoveFilter): este es
   // el filtro "el candidato debe poder aprender estos movimientos" del
@@ -467,6 +475,7 @@ export function useRecommendations(
   // dependencias son los handlers de más arriba, que se redefinen en cada
   // render, así que se recalculaba siempre. Mismo caso que useAbilityFilter.
   return {
+    source,
     pokemonRecommendations,
     recDiscarded,
     setRecDiscarded,

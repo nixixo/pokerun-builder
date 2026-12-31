@@ -1,15 +1,11 @@
-import { nombreCatalogoZ } from "./nombresZ";
+import { especieEquipo } from "../shared/nombresZ";
+export { especieEquipo } from "../shared/nombresZ";
 import type { Slot } from "@/components/team-builder/types";
 
-import { claveEspecie } from "@/components/shared/normalizar";
 
 export type Ficha = { nombre: string; zona?: string; indice?: number; puesto?: number };
 export type Reservas = Record<string, Slot>;
 export type Cambio = { f: Ficha; puesto: number };
-
-export function especieEquipo(nombre: string) {
-  return claveEspecie(/ Galar$/i.test(nombre) ? nombre : nombreCatalogoZ(nombre));
-}
 
 export function clave(f: Ficha) {
   return f.zona ? "z:" + f.zona : "n:" + f.indice;

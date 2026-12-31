@@ -1,7 +1,8 @@
 import { useGuideGame } from "@/games/context";
 import { useGuidePreference } from "@/games/useGuidePreference";
 import { useMemo } from "react";
-import { codecJson, codecTexto } from "@/components/shared/preferenciaLocal";
+import { historialCodec, vacio } from "../shared/registroCapturas";
+import { codecTexto } from "@/components/shared/preferenciaLocal";
 import { useCapturasNuzlocke } from "./capturasNuzlocke";
 import { useZonesData } from "./useZonesData";
 import { useZoneProgress } from "./useZoneProgress";
@@ -10,10 +11,6 @@ import { resolverLugares } from "./lugares";
 import { ajustarF3 } from "./regenteF3";
 
 const dificultadCodec = codecTexto(["0", "1", "2"] as const);
-const historialCodec = codecJson<string[]>(v =>
-  Array.isArray(v) ? v.filter(x => typeof x === "string") : null);
-const vacio: string[] = [];
-
 export function usePartidaGuia() {
   const { guide } = useGuideGame();
   const { zones: base, loading, error } = useZonesData();

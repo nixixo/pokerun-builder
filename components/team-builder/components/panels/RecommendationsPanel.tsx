@@ -19,7 +19,7 @@ import type { useRecommendations } from "../../hooks/useRecommendations";
 import type { useAbilityFilter } from "../../hooks/useAbilityFilter";
 import { FloatingTooltip } from "../FloatingTooltip";
 import {
-  Star, Search, BookOpen, Sparkles, Shield, Ban, Crown, Diamond,
+  Box, Star, Search, BookOpen, Sparkles, Shield, Ban, Crown, Diamond,
   RefreshCw, X, CheckCircle2, AlertTriangle,
 } from "lucide-react";
 import { RoleBadge } from "../RoleBadge";
@@ -90,7 +90,7 @@ type RecommendationsPanelProps = {
 function RecommendationsPanelImpl(props: RecommendationsPanelProps) {
   const {
     rec: {
-      pokemonRecommendations,
+      source, pokemonRecommendations,
       recDiscarded, setRecDiscarded,
       expandedRec, setExpandedRec,
       recShowFilters, setRecShowFilters,
@@ -182,6 +182,20 @@ function RecommendationsPanelImpl(props: RecommendationsPanelProps) {
                 <SectionHelp lang={lang}>{t.guideRecommendedSection}</SectionHelp>
               )}
 
+              {source.available && (
+                <div role="group" aria-label={lang === "es" ? "Origen de recomendaciones" : "Recommendation source"}
+                  className="grid w-full max-w-sm grid-cols-2 gap-1 rounded-xl border border-slate-700/70 bg-slate-950/60 p-1">
+                  {[false,true].map(box => {
+                    const Icon = box ? Box : BookOpen;
+                    return <button type="button" key={String(box)} aria-pressed={source.enabled === box}
+                      onClick={() => source.setEnabled(box)}
+                      className="flex min-h-10 items-center justify-center gap-1.5 rounded-lg text-sm font-semibold text-slate-400 transition hover:text-white aria-pressed:bg-sky-900/70 aria-pressed:text-sky-100">
+                      <Icon size={16}/>{box ? (lang === "es" ? "Mi caja" : "My box") : "Pokédex"}
+                      {box && <span aria-hidden className="rounded-full bg-slate-950/60 px-2 text-xs tabular-nums">{source.box.length}</span>}
+                    </button>;
+                  })}
+                </div>
+              )}
               {/* Panel de filtros desplegable */}
               {recShowFilters && (
                 <div className="rounded-xl border border-slate-700/60 bg-slate-900/80 p-2.5">
@@ -1113,7 +1127,12 @@ function RecommendationsPanelImpl(props: RecommendationsPanelProps) {
                   </span>
                 </div>
               ) : (
-                <div className="text-[13px] text-slate-500 text-center py-2">{t.recFilterNoResults}</div>
+                <div className="flex flex-col items-center gap-2 rounded-xl border border-slate-700/70 bg-slate-950/40 p-4 text-center text-sm text-slate-300">
+                  {source.enabled ? <Box className="size-5 text-sky-300"/> : <Search className="size-5 text-sky-300"/>}
+                  {source.enabled && !source.box.length
+                    ? (lang === "es" ? "Registra una captura o añade un Pokémon a la caja de la guía." : "Register a catch or add a Pokémon to the guide’s box.")
+                    : t.recFilterNoResults}
+                </div>
               )}
             </div>
           </div>

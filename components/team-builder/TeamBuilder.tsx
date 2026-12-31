@@ -76,6 +76,7 @@ import { useItemsFilter } from "./hooks/useItemsFilter";
 import { useAbilityFilter } from "./hooks/useAbilityFilter";
 import { useDragDrop } from "./hooks/useDragDrop";
 import { useSpriteEditor } from "./hooks/useSpriteEditor";
+import { useRecommendationBox } from "./hooks/useRecommendationBox";
 import { useRecommendations } from "./hooks/useRecommendations";
 import { useTeamAnalysis } from "./hooks/useTeamAnalysis";
 import { useTeamSummary } from "./hooks/useTeamSummary";
@@ -368,6 +369,7 @@ export default function TeamBuilder() {
   }, [abilitiesStandardBySlug, lang]);
 
   // ─── Motor de recomendaciones (panel "Pokémon recomendados") ───────────
+  const source = useRecommendationBox(activePokedex, team, activeCandidates);
   const rec = useRecommendations(
     battleTeam,
     analysis,
@@ -376,7 +378,7 @@ export default function TeamBuilder() {
     lang,
     catalogRules,
     abilitiesStandardData,
-    recFilterAbility, effects
+    recFilterAbility, source, effects
   );
   // pokemonRecommendations: lo lee otro useMemo (candidatos prioritarios).
   // setRecFilterMoves: lo usa el header al cambiar de pokédex.

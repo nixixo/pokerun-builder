@@ -2,26 +2,22 @@ import { useGuidePreference } from "@/games/useGuidePreference";
 import { Desplegable, panelGuia } from "./Interfaz";
 import { Checkbox, Switch } from "@/components/shared/booleanControls";
 import { Check, ChevronDown, MapPin, Target } from "lucide-react";
-import { codecBooleano, codecJson } from "@/components/shared/preferenciaLocal";
+import { codecBooleano } from "@/components/shared/preferenciaLocal";
 import type { Lugar } from "./lugares";
 import type { Zone } from "./types";
 import styles from "./capturasNuzlocke.module.css";
 
-type Resultado = "capturado" | "perdido";
+import { codecRegistro, REGISTRO_VACIO } from "../shared/registroCapturas";
 import { unificarPirineos, type Registro } from "./pirineos";
+
+type Resultado = "capturado" | "perdido";
+
 
 const ESTILOS_ESTADO = {
   pendiente: "border-amber-400/30 bg-amber-400/10 text-amber-200",
   capturado: "border-emerald-400/30 bg-emerald-400/10 text-emerald-200",
   perdido: "border-rose-400/30 bg-rose-400/10 text-rose-200",
 };
-
-const REGISTRO_VACIO: Registro[] = [];
-const codecRegistro = codecJson<Registro[]>((value) => Array.isArray(value)
-  ? value.filter((entry): entry is Registro => Array.isArray(entry) &&
-    typeof entry[0] === "string" && (entry[1] === "capturado" || entry[1] === "perdido") &&
-    (entry[2] === undefined || typeof entry[2] === "string"))
-  : null);
 
 export function useCapturasNuzlocke(esZ: boolean) {
   const [activo, setActivo] = useGuidePreference("guia:nuzlocke:activo:v1", false, codecBooleano);
