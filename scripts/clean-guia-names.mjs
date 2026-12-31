@@ -27,7 +27,9 @@
 // Uso:
 //   node scripts/clean-guia-names.mjs           — dry-run, solo reporta
 //   node scripts/clean-guia-names.mjs --apply   — regenera el JSON limpio
+import { aplicarEquiposZ } from "./limpieza/equipos-z.mjs";
 
+import { corregirAltoMandoI } from "./limpieza/alto-mando-i.mjs";
 import { preserveGuideIds } from "./guia-identities.mjs";
 import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -2606,7 +2608,13 @@ async function main() {
     tablas,
     zonaNueva,
   });
+  corregirAltoMandoI(zonas);
   preserveGuideIds(zonas, JSON.parse(await readFile(GUIA, "utf8")));
+  aplicarEquiposZ(zonas);
+  const frontera = zonas.find(z => z.id === "zone-ba0d134c979246d69d063fedd82f89f7");
+  if (frontera && !frontera.notas_generales.some(n => /Le Prodige/i.test(n))) {
+    frontera.notas_generales.push("Le Prodige está en la costa, en la frontera con Paldea.");
+  }
   if (!APPLY) {
     console.log("\nDry-run. Nada escrito. Usa --apply para guardar.");
     return;

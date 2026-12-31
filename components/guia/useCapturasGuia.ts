@@ -2,16 +2,15 @@ import { useGameId } from "@/games/context";
 import { useRef, useState } from "react";
 import type { WildPokemon } from "./types";
 import type { Partida } from "./usePartidaGuia";
-import { lugarQueContiene } from "./lugares";
 import { capturarParaBuilder } from "./capturarParaBuilder";
 
-export function useCapturasGuia({ zones, nuzlocke, guardar }: Partida) {
+export function useCapturasGuia({ localidades, nuzlocke, guardar }: Partida) {
   const gameId = useGameId();
   const [capturando, setCapturando] = useState(false);
   const capturaEnCurso = useRef(false);
   const [mensajeCaptura, setMensajeCaptura] = useState("");
   function estadoCaptura(index: number) {
-    const lugar = lugarQueContiene(zones, index);
+    const lugar = localidades.find(l => l.entradas.includes(index));
     return lugar ? nuzlocke.estados.get(lugar.clave) : undefined;
   }
   async function capturarPokemon(pokemon: WildPokemon, index: number) {
@@ -21,7 +20,7 @@ export function useCapturasGuia({ zones, nuzlocke, guardar }: Partida) {
     setMensajeCaptura("");
     try {
       const resultado = await capturarParaBuilder(pokemon, gameId);
-      const lugar = lugarQueContiene(zones, index);
+      const lugar = localidades.find(l => l.entradas.includes(index));
       if (!nuzlocke.activo) guardar(prev => [...prev, pokemon.nombre]);
       if (nuzlocke.activo && lugar) nuzlocke.registrar(lugar.clave, "capturado", pokemon.nombre);
       setMensajeCaptura(resultado === "agregado"
@@ -35,7 +34,7 @@ export function useCapturasGuia({ zones, nuzlocke, guardar }: Partida) {
     }
   }
   function perderCaptura(index: number) {
-    const lugar = lugarQueContiene(zones, index);
+    const lugar = localidades.find(l => l.entradas.includes(index));
     if (!nuzlocke.activo || !lugar || capturaEnCurso.current || estadoCaptura(index)) return;
     nuzlocke.registrar(lugar.clave, "perdido");
     setMensajeCaptura(`Captura perdida en ${lugar.nombre}.`);

@@ -21,7 +21,7 @@ test("Explorar y abrir fichas sin red en pantalla pequeña",async({page,context}
   await search.fill("Regente F3");
   await search.press("Enter");
   await page.getByRole("button",{name:"Ver",exact:true}).click();
-  for (const label of ["Calco","Mineral Evolutivo","Triataque"]) {
+  for (const label of ["Rastro","Mineral Evolutivo","Triataque"]) {
     const info=page.getByLabel("Información de "+label,{exact:true}).first();
     await expect(info.locator(":scope > svg")).toHaveCount(label==="Triataque"?0:1);
     if(await page.evaluate(()=>navigator.maxTouchPoints)) await info.tap({timeout:5000});
@@ -108,4 +108,14 @@ test("La batalla importante no tiene marcador de pendientes",async({page})=>{
   await expect(zona).toContainText("Rival Melia");
   await expect(zona.getByRole("button",{name:"Guardar pendiente: Rival Melia",exact:true})).toHaveCount(0);
   await expect(zona.getByRole("button",{name:"Guardar pendiente: Krabby",exact:true}).first()).toBeVisible();
+});
+
+for(const width of [360,1280]) test("Le Prodige en la frontera con Paldea a "+width,async({page})=>{
+  await page.setViewportSize({width,height:740});
+  await page.addInitScript(()=>localStorage.setItem("guia:lastZoneIndex","105"));
+  await page.goto("/guia");
+  const aviso=page.locator("#guide-zone-detail details").filter({hasText:"Cualquier Pokémon · Una sola oferta"});
+  await aviso.locator("summary").click();
+  await expect(aviso).toContainText("en la costa");
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });

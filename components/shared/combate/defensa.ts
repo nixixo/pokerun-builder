@@ -37,6 +37,7 @@ export function resolverDefensa(tipo: PokeType, defensor: Defensa, contexto: Con
   const baya = bayas[objeto] === tipo && (efectividad > 1 || tipo === "normal")
     && atacante !== "nerviosismo";
   let factor = 1;
+  if (habilidad === "sal purificadora" && tipo === "ghost") factor = 0.5;
   if (habilidad === "sebo" && tipo === "ice") factor = 0.5;
   if (tipo === "fire") {
     if (["sebo", "ignifugo", "pompa"].includes(habilidad)) factor = 0.5;

@@ -750,7 +750,7 @@ export function ZoneDetail({
               sueltos — es lo más largo que se lee en toda la página. */}
           <ul className="divide-y divide-slate-700/60 rounded-xl border border-slate-700/60 bg-slate-950/45 px-3 text-sm leading-relaxed text-slate-200 [&>li]:py-3">
             {zone.notas_generales.map((n, i) => (
-              <li key={i} className={n.startsWith("Lente de la Verdad ·") ? "list-none rounded-xl border border-sky-500/30 bg-sky-950/50 p-3 text-sky-100" : undefined}>{n.replace(/^-\s*/, "")} {pendientes && n.startsWith("Lente de la Verdad ·") && <BotonPendiente actions={pendientes}
+              <li key={i} className={n.startsWith("Lente de la Verdad ·") ? "list-none rounded-xl border border-sky-500/30 bg-sky-950/50 p-3 text-sky-100" : "relative pl-4 before:absolute before:left-0.5 before:top-[calc(0.75rem+0.8em)] before:size-1.5 before:-translate-y-1/2 before:rounded-full before:bg-sky-400/80"}>{n.replace(/^\s*[-•–]\s*/, "")} {pendientes && n.startsWith("Lente de la Verdad ·") && <BotonPendiente actions={pendientes}
                 entry={crearPendiente(visitaOriginal(z=>z.notas_generales.includes(n)),"Nota","Nota de la guía",n)}/>}</li>
             ))}
           </ul>

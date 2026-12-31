@@ -4,7 +4,7 @@ import { useGuidePreference } from "@/games/useGuidePreference";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { codecTexto } from "@/components/shared/preferenciaLocal";
 import { activeZoneCodec } from "./progressIdentity";
-import { fusionarLugar, lugarQueContiene } from "./lugares";
+import { fusionarLugar, lugarQueContiene, resolverLugares } from "./lugares";
 import { visitasDeGuia } from "./visitas";
 import { normalizarBusqueda } from "./useGlobalSearchIndex";
 import { sinNadaQueMostrar, zoneMatchesFilter, type CollectionFilterKey, type PorMarcar } from "./filtrosZona";
@@ -42,7 +42,7 @@ export function useNavegacionGuia(
   const [modo, setModo] = useGuidePreference(LS_KEY_MODO, "historia", codecModo);
   const [activeFilters, setActiveFilters] = useState<Set<CollectionFilterKey>>(new Set());
   const [soloVisitadasIncompletas, setSoloVisitadasIncompletas] = useState(false);
-  const lugares = useMemo(() => visitasDeGuia(localidades, zones), [localidades, zones]);
+  const lugares = useMemo(() => visitasDeGuia(resolverLugares(zones), zones), [zones]);
   const pendientesGuardados = new Set(pendientes.entries.map((entry) => entry.zonaId));
   const capturasPendientes = new Set(
     nuzlocke.activo

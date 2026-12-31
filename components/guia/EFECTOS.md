@@ -6,19 +6,27 @@ Las cifras corresponden a esa revisión. Consulta [las reglas actuales](estrateg
 
 Una entrada **con reglas** tiene al menos un efecto implementado. Puede requerir que indiques una condición. Por ejemplo, Liviano depende de haber perdido el objeto y Autoestima de los KO previos. Un **aviso** describe un riesgo sin incluirlo en el resultado numérico.
 
+## Equipos de Pokémon Z v2.19
+
+La [tabla revisada](../../scripts/limpieza/entrenadores-z-219.json) cubre 77 combates importantes y 384 fichas, incluidas alternativas según el inicial. Se contrastaron con `Data/trainers.dat`, las tablas PBS y los datos de habilidades por forma. Furfrou jefe conserva la ficha de la guía. Las megas representan la forma evolucionada prevista, sin simular el turno de transformación.
+
+La limpieza aplica la tabla después de restaurar los identificadores de zona. Si cambia el nombre, tamaño u orden de un equipo, revisar el cruce antes de regenerar. [F3](regenteF3.ts) ajusta las variantes de los interruptores.
+
+El simulador usa los IV del entrenador en modo normal y EV por atributo iguales al menor entre 85 y el nivel multiplicado por 1,5 redondeado hacia abajo. Aplica la naturaleza fija del rival y estima las variables como neutras. El equipo propio mantiene el perfil medio. Los modos Fácil y Heroico tienen otros valores. Las 31 fichas con habilidades alternativas permiten elegir la observada.
+
 ## Cobertura de combates importantes
 
 Cada fila cuenta apariciones en los equipos rivales, incluidas las repeticiones. Las listas posteriores cuentan nombres distintos y también incluyen reglas disponibles para el equipo propio.
 
 | Campo | Con reglas | Solo aviso | Alternativas sin confirmar | Sin especificar o ninguno | Total |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Habilidad | 249 | 103 | 26 | 7 | 385 |
-| Objeto | 261 | 70 | 0 | 54 | 385 |
+| Habilidad | 244 | 110 | 31 | 0 | 385 |
+| Objeto | 260 | 71 | 0 | 54 | 385 |
 
 ## Pendientes generales
 
-- [ ] Confirmar las habilidades de las 26 entradas con alternativas. Las listas de avisos incluyen cada alternativa por separado cuando corresponde.
-- [ ] Revisar los datos ausentes distinguiendo los rivales sin objeto de aquellos cuyo objeto se desconoce.
+- [ ] Distinguir las habilidades variables al elegir la observada en cada partida. Las listas de avisos incluyen cada alternativa por separado cuando corresponde.
+- [ ] Verificar el evento de Furfrou jefe fuera de la tabla de entrenadores.
 - [ ] Para efectos de varios turnos, contemplar la duración y el orden de activación. Actualmente se estima un intercambio con el estado indicado.
 - [ ] Mantener separados los riesgos aleatorios, como críticos y estados por contacto, de los efectos garantizados. Las decisiones de la IA siguen siendo inciertas.
 

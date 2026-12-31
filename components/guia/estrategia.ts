@@ -5,6 +5,7 @@ import { conversion, canon, rasgos, limites, inmunidad, bayas, gemas, avisos } f
 
 export type Ataque = { rasgos?: string; codigo?: string; infalible?: boolean; nombre: string; tipo: PokeType; potencia: number; especial: boolean; precision: number };
 export type Combatiente = {
+  ivNormal?: number; naturaleza?: string | null;
   impactos?: number; seguro?: boolean; bajas?: number;
   ps?: number; evoluciones?: number; consumido?: boolean;
   estado?: "normal" | "quemado" | "paralizado" | "envenenado" | "dormido";
@@ -14,7 +15,7 @@ export type Combatiente = {
   habilidad: string; objeto: string; ataques: Ataque[]; otros: string[];
 };
 
-export const habilidades = new Set(["acometida","pedante","intimidacion","sebo","robustez","compensacion",
+export const habilidades = new Set(["sal purificadora","acometida","pedante","intimidacion","sebo","robustez","compensacion",
   "levitacion","absorbe agua","absorbe fuego","absorbe elec.","pararrayos","colector","herbivoro","rompemoldes",
   "liviano","firmeza","tenacidad","competitivo","autoestima","relincho negro",...Object.keys(limites),...Object.keys(inmunidad),"pelaje recio","energia pura","potencia","adaptable",
   "experto","puno ferreo","cortante","garra dura","megadisparador","potencia bruta","antibalas","pompa",
@@ -50,10 +51,25 @@ export function nivelEquipo(rivales: { nivel: string }[]) {
   return Math.max(0,...rivales.map(r => Number(r.nivel)).filter(n => n > 0 && n <= 100));
 }
 
-// Un perfil medio común para ambos lados. El intervalo es orientativo, no una probabilidad.
+// Orden de PBNatures en Z. Cada fila aumenta una estadística y cada columna reduce otra.
+const naturalezas = [
+  "Fuerte","Huraña","Audaz","Firme","Pícara",
+  "Osada","Dócil","Plácida","Agitada","Floja",
+  "Miedosa","Activa","Seria","Alegre","Ingenua",
+  "Modesta","Afable","Mansa","Tímida","Alocada",
+  "Serena","Amable","Grosera","Cauta","Rara",
+];
+const atributos = ["ATK","DEF","SPE","SP.ATK","SP.DEF"];
 function stat(c: Combatiente, nombre: keyof BaseStats) {
   if (nombre==="HP" && canon(c.nombre)==="shedinja") return 1;
-  return Math.floor((2*c.stats[nombre]+15)*c.nivel/100) + (nombre === "HP" ? c.nivel+10 : 5);
+  // PTrainer_NPCTrainers de Z 2.19, modo normal. Sin datos se mantiene el perfil medio.
+  const ev = c.ivNormal == null ? 0 : Math.min(85, Math.floor(c.nivel*3/2));
+  const base = Math.floor((2*c.stats[nombre]+(c.ivNormal ?? 15)+Math.floor(ev/4))*c.nivel/100);
+  if (nombre==="HP") return base+c.nivel+10;
+  const n = naturalezas.indexOf(c.naturaleza ?? "");
+  const aumento = atributos[Math.floor(n/5)]===nombre ? 10 : 0;
+  const perdida = atributos[n%5]===nombre ? 10 : 0;
+  return Math.floor((base+5)*(100+aumento-perdida)/100);
 }
 
 function objeto(c:Combatiente) {
@@ -146,7 +162,7 @@ export function estimar(a:Combatiente,d:Combatiente,m:Ataque,inverso:boolean,ent
   if (a.tipos.includes(tipo)) mult(ha==="adaptable" ? "Adaptable" : "Mismo tipo",ha==="adaptable"?2:1.5);
   if (ha==="realeza") mult(a.habilidad,1.5);
   if (ha==="acometida" && entrada && fisico) mult(a.habilidad,1.2,"ataque");
-  if (ha==="descarga" && (d.stats.DEF<d.stats["SP.DEF"])===fisico) mult(a.habilidad,1.5,"ataque");
+  if (ha==="descarga" && (stat(d,"DEF")<stat(d,"SP.DEF"))===fisico) mult(a.habilidad,1.5,"ataque");
   const bajada=hd==="espanto" || (hd==="intimidacion" && ha!=="corte fuerte");
   let etapas=0;
   if (bajada && ha!=="cuerpo puro") {

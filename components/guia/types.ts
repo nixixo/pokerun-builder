@@ -56,6 +56,7 @@ export type TrainerMon = {
   objeto: string;
   habilidad: string;
   naturaleza: string | null;
+  ivNormal?: number;
   movimientos: string[];
   nota?: string;
   // Cómo plantarle cara a ESTE Pokémon: sale del bloque "Consejos de batalla"

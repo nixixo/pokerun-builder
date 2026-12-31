@@ -9,6 +9,8 @@ export function rasgos(codigo?: string): string {
 }
 
 const alias: Record<string,string> = {
+  bolaluminosa:"bola luminosa", "lodo liquido":"lodoliquido",
+  espejomagico:"espejo magico", "elec. estatica":"electricidad estatica",
   "absorber agua":"absorbe agua","absorber elec.":"absorbe elec.","absorber fuego":"absorbe fuego",
   "rompemold es":"rompemoldes","multiescam a":"compensacion",multiescama:"compensacion",
   "cromolente123":"cromolente","fuerza neuronal":"fuerza cerebral","ojo compuesto":"ojocompuesto",
@@ -48,6 +50,10 @@ export const inmunidad: Record<string,PokeType> = {
 
 // Los avisos nunca se suman al daño garantizado.
 export const avisos: Record<string,string> = {
+  corrosion:"Permite envenenar incluso a Acero y Veneno.",
+  llamasfera:"Puede provocar quemaduras al final del turno.",
+  allanamiento:"Puede ignorar barreras defensivas.",
+  "baba magica":"El contacto reduce la Defensa Especial del atacante.",
   alerta:"Puede revelar un ataque del adversario.", madrugar:"Reduce el tiempo dormido.",
   lodoliquido:"Puede dañar a quien intente absorber PS.", "punto toxico":"Puede envenenar por contacto.",
   ventosas:"Evita el cambio forzado.", fuga:"No modifica el daño de este combate.", cacheo:"Puede revelar el objeto rival.",

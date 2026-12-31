@@ -8,7 +8,7 @@ import type { Zone } from "./types";
 import styles from "./capturasNuzlocke.module.css";
 
 type Resultado = "capturado" | "perdido";
-type Registro = [clave: string, resultado: Resultado, pokemon?: string];
+import { unificarPirineos, type Registro } from "./pirineos";
 
 const ESTILOS_ESTADO = {
   pendiente: "border-amber-400/30 bg-amber-400/10 text-amber-200",
@@ -23,12 +23,13 @@ const codecRegistro = codecJson<Registro[]>((value) => Array.isArray(value)
     (entry[2] === undefined || typeof entry[2] === "string"))
   : null);
 
-export function useCapturasNuzlocke() {
+export function useCapturasNuzlocke(esZ: boolean) {
   const [activo, setActivo] = useGuidePreference("guia:nuzlocke:activo:v1", false, codecBooleano);
-  const [registro, setRegistro] = useGuidePreference("guia:nuzlocke:capturas:v1", REGISTRO_VACIO, codecRegistro);
+  const [guardado, setRegistro] = useGuidePreference("guia:nuzlocke:capturas:v1", REGISTRO_VACIO, codecRegistro);
+  const registro = esZ ? unificarPirineos(guardado) : guardado;
   function registrar(clave: string, resultado: Resultado | "pendiente", pokemon?: string) {
     setRegistro((previo) => {
-      const restantes = previo.filter(([id]) => id !== clave);
+      const restantes = (esZ ? unificarPirineos(previo) : previo).filter(([id]) => id !== clave);
       if (resultado === "pendiente") return restantes;
       const nuevo: Registro = pokemon ? [clave, resultado, pokemon] : [clave, resultado];
       return [...restantes, nuevo];

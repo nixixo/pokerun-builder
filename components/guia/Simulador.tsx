@@ -182,7 +182,7 @@ export function Simulador({ partida, rivales, inverso, dobleInicial, apoyo, nomb
     const info = getSpeciesInfo(r.especie,r);
     if (!info?.stats || !Number(r.nivel)) return null;
     const id=rivales.indexOf(r);
-    return battleMember({...condiciones["r"+id], clima, terreno, evoluciones:evoluciones(r.spriteBase || r.especie), nombre:r.especie, nivel:Number(r.nivel), stats:info.stats, tipos:info.types,
+    return battleMember({...condiciones["r"+id], clima, terreno, evoluciones:evoluciones(r.spriteBase || r.especie), nombre:r.especie, ivNormal:r.ivNormal, naturaleza:r.naturaleza, nivel:Number(r.nivel), stats:info.stats, tipos:info.types,
       habilidad:elecciones[id] || r.habilidad || info.habilidad || "", objeto:r.objeto || "", ...clasificar(r.movimientos)}, effects);
   }
   const rival = enemigo(actual);
@@ -414,7 +414,7 @@ export function Simulador({ partida, rivales, inverso, dobleInicial, apoyo, nomb
         </div>
       </details>
     </>}
-    {activo && <p className="rounded-xl border border-slate-700 bg-slate-950/70 p-3 text-xs text-slate-300"><ChartNoAxesCombined className="mr-1 inline size-4"/>Daño estimado por golpe con estadísticas medias. No incluye críticos, prioridad ni curas.</p>}
+    {activo && <p className="rounded-xl border border-slate-700 bg-slate-950/70 p-3 text-xs text-slate-300"><ChartNoAxesCombined className="mr-1 inline size-4"/>Daño estimado por golpe. {actual.ivNormal != null ? "Rival en modo normal, con IV y EV del juego. Naturaleza variable estimada como neutra." : "Estadísticas medias."} No incluye críticos, prioridad ni curas.</p>}
     </>}
   </div>;
 }

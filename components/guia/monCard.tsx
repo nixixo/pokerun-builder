@@ -181,7 +181,7 @@ export function MonCard({
           </HoverDescription>}
         </div>}
 
-        <NaturalezaLine naturaleza={mon.naturaleza} />
+        <NaturalezaLine naturaleza={mon.ivNormal == null ? mon.naturaleza : `${mon.naturaleza} · ${mon.ivNormal} IV (normal)`} />
 
         {enZona && mon.nota && (
           <div className="text-[13px] leading-snug text-slate-300">{mon.nota}</div>

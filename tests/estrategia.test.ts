@@ -140,3 +140,15 @@ test("Pyroar contra los dos Ariados de Wolfram: sin terreno no hay bono Normal",
   equal(evaluar(joven,{...novarte,consumido:true},false,true).ataques[0].nombre,"Lanzallamas");
   equal(evaluar({...joven,habilidad:"Nerviosismo"},novarte,false,true).ataques[0].nombre,"Lanzallamas");
 });
+
+test("Alto Mando I de Z 2.19 conserva los objetos y la inmunidad de Gengar",()=>{
+  const zonas: Zone[]=JSON.parse(readFileSync("data-src/pokemon_z_guia.json","utf8"));
+  const rivales=zonas.flatMap(z=>z.entrenadores).filter(t=>t.secuencia==="Alto Mando I");
+  const equipo=rivales.flatMap(t=>t.equipo);
+  equal(equipo.find(m=>m.especie==="Haxorus")?.objeto,"Nudillo Púas");
+  const mon=equipo.find(m=>m.especie==="Gengar")!;
+  equal(mon.objeto,"Globo Helio");
+  const gengar: Combatiente={...crobat,nombre:"Gengar",nivel:58,tipos:["ghost","poison"],habilidad:mon.habilidad ?? "",objeto:mon.objeto ?? ""};
+  equal(estimar(gogoat,gengar,tierra,false,false).max,0);
+  ok(estimar(gogoat,{...gengar,objeto:""},tierra,false,false).max>0);
+});
