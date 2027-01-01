@@ -1,3 +1,4 @@
+import { analyzeDefense } from "./useTeamAnalysis";
 import { useMemo, useState } from "react";
 import { GEN_RANGES, ROLES } from "../utils/constants";
 import type { CatalogRules } from "../data/catalogRules";
@@ -45,7 +46,8 @@ export const EMPTY_STAT_INPUT: BaseStatsInput = {
  */
 export function useRecommendations(
   team: Slot[],
-  analysis: TeamAnalysis,
+  fullAnalysis: TeamAnalysis,
+  replacement: number | undefined,
   typeRelations: Record<string, DamageRelations>,
   catalog: AvailablePokemon[],
   lang: "es" | "en",
@@ -149,6 +151,10 @@ export function useRecommendations(
     const hasTeam = team.some((s) => s.types.filter(Boolean).length > 0);
     if (!hasTeam) return [];
 
+    // Se puntúa contra los cinco que quedan. La exclusión de duplicados sí usa los seis.
+    const remaining = replacement === undefined ? team : team.filter((_,i)=>i!==replacement);
+    const analysis = replacement === undefined ? fullAnalysis
+      : analyzeDefense(remaining, typeRelations, fullAnalysis.equipmentEnabled);
     const teamWeaknesses = analysis.weaknesses;
 
     // Pokémon ya presentes en el equipo (no recomendar duplicados)
@@ -158,7 +164,7 @@ export function useRecommendations(
     // de statsAnalysis que se declara después) usando la misma lógica: score cada rol
     // contra el promedio de stats del equipo y tomar el de menor puntuación ponderada
     // (el más carente). Si no hay suficientes Pokémon con stats, queda en null.
-    const slotsWithStats = team.filter((s) => s.stats !== null && s.stats !== undefined);
+    const slotsWithStats = remaining.filter((s) => s.stats !== null && s.stats !== undefined);
     let neededRole: { label: string; color: string } | null = null;
     if (slotsWithStats.length >= 3) {
       const STAT_KEYS: (keyof BaseStats)[] = ["HP", "ATK", "DEF", "SP.ATK", "SP.DEF", "SPE"];
@@ -443,7 +449,7 @@ export function useRecommendations(
     return result;
   }, [
     team,
-    analysis, effects,
+    fullAnalysis, replacement, effects,
     typeRelations,
     activeCandidates,
     lang,
@@ -475,7 +481,7 @@ export function useRecommendations(
   // dependencias son los handlers de más arriba, que se redefinen en cada
   // render, así que se recalculaba siempre. Mismo caso que useAbilityFilter.
   return {
-    source,
+    source, replacement,
     pokemonRecommendations,
     recDiscarded,
     setRecDiscarded,

@@ -22,15 +22,7 @@ function porTipos(types: string[], relations: Record<string, DamageRelations>) {
   return (tipo: string) => perfil[tipo];
 }
 
-export function useTeamAnalysis(
-  team: Slot[],
-  typeRelations: Record<string, DamageRelations>,
-  /** Los 18 tipos jugables, en el orden de la API. */
-  allTypes: string[],
-  equipmentEnabled = false,
-) {
-  // Analysis: weaknesses & strengths
-  const analysis = useMemo(() => {
+export function analyzeDefense(team: Slot[], typeRelations: Record<string, DamageRelations>, equipmentEnabled = false) {
     const datos = team.map(poke => {
       if (!poke.types.some(Boolean)) return null;
       return equipmentEnabled ? (t: string) => defensa(poke, t as PokeType)
@@ -48,6 +40,18 @@ export function useTeamAnalysis(
       weaknesses: contar("weak"), strengths: contar("resist"), immunes: contar("immune"),
       weakMemberIdx, resistMemberIdx,
     };
+}
+
+export function useTeamAnalysis(
+  team: Slot[],
+  typeRelations: Record<string, DamageRelations>,
+  /** Los 18 tipos jugables, en el orden de la API. */
+  allTypes: string[],
+  equipmentEnabled = false,
+) {
+  // Analysis: weaknesses & strengths
+  const analysis = useMemo(() => {
+    return analyzeDefense(team, typeRelations, equipmentEnabled);
   }, [team, typeRelations, equipmentEnabled]);
 
   // ─── Tipos recomendados para agregar (sección "Tipos") ────────────────────

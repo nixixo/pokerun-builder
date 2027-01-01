@@ -90,7 +90,7 @@ type RecommendationsPanelProps = {
 function RecommendationsPanelImpl(props: RecommendationsPanelProps) {
   const {
     rec: {
-      source, pokemonRecommendations,
+      source, replacement, pokemonRecommendations,
       recDiscarded, setRecDiscarded,
       expandedRec, setExpandedRec,
       recShowFilters, setRecShowFilters,
@@ -139,6 +139,7 @@ function RecommendationsPanelImpl(props: RecommendationsPanelProps) {
 
   const [roleFilterLegendOpen, setRoleFilterLegendOpen] = useState(false);
 
+  const outgoing = replacement === undefined ? undefined : team[replacement]?.name;
   const game = getGame(activePokedex);
   const usesCatalog = game.source === "catalog";
 
@@ -182,6 +183,11 @@ function RecommendationsPanelImpl(props: RecommendationsPanelProps) {
                 <SectionHelp lang={lang}>{t.guideRecommendedSection}</SectionHelp>
               )}
 
+              {outgoing && <div className="flex flex-wrap items-center gap-2 rounded-xl border border-sky-500/30 bg-sky-950/40 px-3 py-2 text-sm text-sky-100">
+                <span>{lang === "es" ? "Reemplazos para" : "Replacements for"}</span>
+                <strong className="break-all">{outgoing}</strong>
+                <span className="text-xs text-slate-300">{lang === "es" ? "Según los otros cinco" : "Based on the other five"}</span>
+              </div>}
               {source.available && (
                 <div role="group" aria-label={lang === "es" ? "Origen de recomendaciones" : "Recommendation source"}
                   className="grid w-full max-w-sm grid-cols-2 gap-1 rounded-xl border border-slate-700/70 bg-slate-950/60 p-1">
@@ -895,9 +901,10 @@ function RecommendationsPanelImpl(props: RecommendationsPanelProps) {
                                 <button
                                   type="button"
                                   onClick={() => addCandidateToTeam(candidate)}
-                                  title={lang === "es" ? "Agregar al equipo" : "Add to team"}
-                                  className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-emerald-600/20 text-emerald-400 ring-1 ring-emerald-500/40 hover:bg-emerald-500 hover:text-white hover:ring-emerald-400 transition text-[14px] leading-none font-semibold"
-                                >+</button>
+                                  title={outgoing ? (lang==="es" ? `Reemplazar a ${outgoing} por ${name}` : `Replace ${outgoing} with ${name}`) : lang === "es" ? "Agregar al equipo" : "Add to team"}
+                                  aria-label={outgoing ? (lang==="es" ? `Reemplazar a ${outgoing} por ${name}` : `Replace ${outgoing} with ${name}`) : lang==="es" ? `Agregar a ${name}` : `Add ${name}`}
+                                  className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-emerald-600/20 text-emerald-400 ring-1 ring-emerald-500/40 hover:bg-emerald-500 hover:text-white hover:ring-emerald-400 transition text-[14px] leading-none font-semibold"
+                                >{outgoing ? "⇄" : "+"}</button>
                                 <button
                                   type="button"
                                   onClick={() => setRecDiscarded((prev) => new Set([...prev, candidate.slug]))}

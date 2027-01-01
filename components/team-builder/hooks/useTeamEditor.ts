@@ -155,7 +155,7 @@ export function useTeamEditor({
     });
   };
 
-  const fetchPokemon = async (name: string, idx: number) => {
+  const fetchPokemon = async (name: string, idx: number, prepare?: (entry: Slot) => Slot) => {
     if (!name) return;
     const isCurrent = requests.begin(`pokemon:${idx}`);
     let zEntries = pokemonZData;
@@ -171,7 +171,14 @@ export function useTeamEditor({
 
     try {
       const data = await resolvePokemon(name, zEntries, catalogRules);
-      if (isCurrent()) updateSlot(idx, data);
+      if (!isCurrent()) return;
+      if (prepare) {
+        const entry = prepare({...EMPTY_SLOT(), ...data});
+        clearPokemon(idx);
+        resetMoveRow(idx);
+        requests.invalidateSlot(idx);
+        setTeamRaw(prev=>prev.map((s,i)=>i===idx ? entry : s));
+      } else updateSlot(idx, data);
     } catch {
       if (isCurrent()) showToast("Pokémon no encontrado: " + name);
     }
@@ -260,6 +267,6 @@ export function useTeamEditor({
     team, setTeam, updateSlot, swapMoves, swapSlots, setSlotManualRole,
     savedTeams, saveCurrentTeamAs, deleteSavedTeam, overwriteSavedTeam,
     loadSavedTeamRaw, cancelPending: requests.invalidateAll,
-    moveFilter, getMoveLearnBadge, slotSearchValue, clearDrafts,
+    moveFilter, getMoveLearnBadge, slotSearchValue, clearDrafts, fetchPokemon,
   };
 }

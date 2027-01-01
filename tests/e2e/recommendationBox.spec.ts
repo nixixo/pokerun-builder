@@ -33,3 +33,37 @@ for (const width of [360,1280]) test("Mi caja usa capturas, excluye bajas y titu
   await group.getByRole("button",{name:"Pokédex"}).click();
   await expect(source).toHaveAttribute("aria-pressed","false");
 });
+
+for(const width of [360,1280]) test("Reemplazo confirmado conserva las fichas de la caja a "+width,async({page})=>{
+  await page.setViewportSize({width,height:800});
+  await page.addInitScript(()=>{
+    localStorage.setItem("pokerun-builder-active-pokedex","pokemon-z");
+    localStorage.setItem("pokerun-builder-rec-box-z","1");
+    const names=["Gastly","Pikachu","Charizard","Gengar","Lapras","Scizor"];
+    const make=(name:string,stat:number)=>({name,isFake:false,types:["electric"],abilities:["Levitación"],
+      stats:{HP:stat,ATK:stat,DEF:stat,"SP.ATK":stat,"SP.DEF":stat,SPE:stat},
+      moves:Array.from({length:4},()=>({name:"",category:"Special",type:null}))});
+    const team=names.map((name,i)=>make(name,i===0?10:90));
+    localStorage.setItem("pokerun-builder-team-pokemon-z",JSON.stringify(team));
+    localStorage.setItem("guia:capturas:v1",JSON.stringify([...names,"Krabby"]));
+    localStorage.setItem("guia:reservas:v1",JSON.stringify({"n:6":{...make("Krabby",55),heldItem:"Globo Helio"}}));
+  });
+  await page.goto("/");
+  const panel=page.locator(".pokedex-panel").filter({has:page.getByRole("group",{name:"Origen de recomendaciones"})}).last();
+  await expect(panel).toContainText("Reemplazos para");
+  const swap=panel.getByRole("button",{name:"Reemplazar a Gastly por Krabby"});
+  const read=()=>page.evaluate(()=>JSON.parse(localStorage.getItem("pokerun-builder-team-pokemon-z")!));
+  const before=await read();
+  page.once("dialog",d=>d.dismiss());
+  await swap.click();
+  expect(await read()).toEqual(before);
+  page.once("dialog",d=>d.accept());
+  await swap.click();
+  await expect.poll(async()=> (await read())[0].name).toBe("Krabby");
+  const after=await read();
+  expect(after[0].heldItem).toBe("Globo Helio");
+  expect(after.slice(1).map((s:{name:string})=>s.name)).toEqual(before.slice(1).map((s:{name:string})=>s.name));
+  const reserves=await page.evaluate(()=>JSON.parse(localStorage.getItem("guia:reservas:v1")!));
+  expect(reserves["n:0"].name).toBe("Gastly");
+  expect(reserves["n:6"]).toBeUndefined();
+});

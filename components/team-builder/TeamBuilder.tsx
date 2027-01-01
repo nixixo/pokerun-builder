@@ -194,12 +194,12 @@ export default function TeamBuilder() {
     team, setTeam, updateSlot, swapMoves, swapSlots, setSlotManualRole,
     savedTeams, saveCurrentTeamAs, deleteSavedTeam, overwriteSavedTeam,
     loadSavedTeamRaw, cancelPending, moveFilter, getMoveLearnBadge,
-    slotSearchValue, clearDrafts,
+    slotSearchValue, clearDrafts, fetchPokemon,
   } = useTeamEditor({
     activePokedex, lang, catalog, catalogRules, pokemonZData, movesZData,
     pokemonList, moveList, moveEsDisplay, showToast,
   });
-  const { setPokemonOpen, setMoveOpen, selectPokemonSuggestion } = slotSearchValue;
+  const { setPokemonOpen, setMoveOpen } = slotSearchValue;
   const [showPlantillas, setShowPlantillas] = useState(false);
   const [plantillaDraftName, setPlantillaDraftName] = useState("");
   const [savingNew, setSavingNew] = useState(false);
@@ -370,9 +370,11 @@ export default function TeamBuilder() {
 
   // ─── Motor de recomendaciones (panel "Pokémon recomendados") ───────────
   const source = useRecommendationBox(activePokedex, team, activeCandidates);
+  const replacement = team.every(s => s.name.trim()) ? teamContribution[0]?.idx : undefined;
   const rec = useRecommendations(
     battleTeam,
     analysis,
+    replacement,
     typeRelations,
     activeCandidates,
     lang,
@@ -383,10 +385,9 @@ export default function TeamBuilder() {
   // pokemonRecommendations: lo lee otro useMemo (candidatos prioritarios).
   // setRecFilterMoves: lo usa el header al cambiar de pokédex.
   // setRecFilterSortStat/setRecFilterMinStats: los usa toggleRecFilterSortStat.
-  // setRecDiscarded: lo usa addCandidateToTeam (deja de recomendar lo ya agregado).
   // El resto del retorno de useRecommendations vive encapsulado dentro de
   // RecommendationsPanel.
-  const { pokemonRecommendations, setRecFilterMoves, setRecFilterSortStat, setRecFilterMinStats, setRecDiscarded } = rec;
+  const { pokemonRecommendations, setRecFilterMoves, setRecFilterSortStat, setRecFilterMinStats } = rec;
 
   // ─── Lo que depende de fetchPokemon y de useRecommendations ─────────────
   // Estos tres estaban declarados mucho más arriba, antes que las cosas que
@@ -404,31 +405,19 @@ export default function TeamBuilder() {
     });
   }, [setRecFilterSortStat, setRecFilterMinStats]);
 
-  // Agrega un candidato de "Pokémon recomendados" directo al primer slot
-  // vacío del equipo (si hay lugar). Reutiliza el mismo pipeline de fetch
-  // que usa el buscador normal (selectPokemonSuggestion → fetchPokemon),
-  // así el sprite/stats/tipos quedan idénticos a como si lo hubieras
-  // buscado a mano.
-  // useCallback: prop de RecommendationsPanel (memoizado).
-  const addCandidateToTeam = useCallback((candidate: AvailablePokemon) => {
-    const emptyIdx = team.findIndex((s) => s.name.trim() === "");
-    if (emptyIdx === -1) {
-      showToast(
-        lang === "es"
-          ? "Tu equipo ya está completo (6/6). Elimina alguno primero."
-          : "Your team is already full (6/6). Remove one first."
-      );
-      return;
+  function addCandidateToTeam(candidate: AvailablePokemon) {
+    const index = replacement ?? team.findIndex(s => !s.name.trim());
+    if (index < 0) return;
+    if (replacement !== undefined) {
+      const out = team[index].name;
+      if (!window.confirm(lang === "es"
+        ? `¿Reemplazar a ${out} por ${candidate.name} en el puesto ${index+1}?`
+        : `Replace ${out} with ${candidate.name} in slot ${index+1}?`)) return;
     }
-    const encodedName =
-      catalog && pokemonZData.length > 0
-        ? `${candidate.name}#z:${candidate.id}`
-        : candidate.slug;
-    selectPokemonSuggestion(emptyIdx, encodedName);
-    // Ya no tiene sentido seguir recomendándolo una vez que está en el equipo
-    setRecDiscarded((prev) => new Set([...prev, candidate.slug]));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [team, lang, activePokedex, pokemonZData, showToast, setRecDiscarded]);
+    const name = catalog ? `${candidate.name}#z:${candidate.id}` : candidate.slug;
+    void fetchPokemon(name, index, entry => source.exchange(index, entry));
+  }
+
 
   const {
     zSpritesCache, zSpriteNaturalSizes, zSpritesTrimmed,
